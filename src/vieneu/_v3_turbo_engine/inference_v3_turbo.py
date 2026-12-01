@@ -38,6 +38,17 @@ import logging
 # Reference clips longer than this are trimmed before enrollment.
 _MAX_REF_SECONDS = 8.0
 
+# Chỉ repo MOSS chính thức được chạy mã Python đi kèm (modeling_moss_audio_tokenizer.py,
+# khai báo qua auto_map) - mô hình này cần mã đó mới nạp được. Mọi repo khác nạp với
+# trust_remote_code=False: repo có auto_map giả sẽ không chạy được code trên máy người
+# dùng (GHSA-v89x-433c-4w5r của VieNeu-TTS, vá ở upstream 3.8.6).
+TRUSTED_MOSS_TOKENIZER = "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano"
+
+
+def moss_trust_remote_code(moss_tokenizer_path) -> bool:
+    """True chỉ với đúng tên repo MOSS chính thức (không nhận thư mục local hay repo khác)."""
+    return str(moss_tokenizer_path) == TRUSTED_MOSS_TOKENIZER
+
 
 class VieNeuTTSv3Turbo:
     """High-level text-to-speech interface (48 kHz, instant voice cloning).
@@ -66,7 +77,9 @@ class VieNeuTTSv3Turbo:
         from transformers import AutoTokenizer, AutoModel
         tok_path = tokenizer_path or checkpoint_path
         tok_sub = None if tokenizer_path else (model_subfolder or None)
-        self.tokenizer = AutoTokenizer.from_pretrained(tok_path, subfolder=tok_sub or "", trust_remote_code=True)
+        # Tokenizer của VieNeu (gốc và d3) là PreTrainedTokenizerFast chuẩn, không có
+        # auto_map: không cần và không được chạy mã từ repo mô hình.
+        self.tokenizer = AutoTokenizer.from_pretrained(tok_path, subfolder=tok_sub or "", trust_remote_code=False)
         self.config = VieNeuV3TurboConfig.from_pretrained(checkpoint_path, subfolder=model_subfolder or "")
         # Weights live in a subfolder, so the Hub's download counter (which keys on the
         # root config.json) wouldn't register the load — touch the root file once so each
@@ -78,7 +91,9 @@ class VieNeuTTSv3Turbo:
             except Exception:
                 pass
         self.model = load_v3_turbo_checkpoint(checkpoint_path, device=self.device, dtype=self.dtype, subfolder=model_subfolder).eval()
-        self.audio_tokenizer = AutoModel.from_pretrained(moss_tokenizer_path, trust_remote_code=True).to(self.device).eval()
+        self.audio_tokenizer = AutoModel.from_pretrained(
+            moss_tokenizer_path, trust_remote_code=moss_trust_remote_code(moss_tokenizer_path)
+        ).to(self.device).eval()
 
         self.default_style = "tu_nhien"
 
