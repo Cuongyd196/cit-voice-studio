@@ -37,10 +37,16 @@ Không cần tài khoản · Không cần Internet sau khi cài · Văn bản v�
 | 🎧 **Podcast, hội thoại** | 🎬 **Lồng tiếng theo phụ đề** | 🔌 **API cho phần mềm khác** |
 | Mỗi nhân vật một giọng, ghép thành một file audio. | Thả file `.srt`, giọng đọc khớp đúng mốc thời gian của video. | Gọi từ script, phần mềm khác hay AI Agent qua `http://127.0.0.1:8001`. |
 
+### Có gì mới ở 1.0.8
+
+- **Vá lỗi bảo mật** ở bản GPU NVIDIA, theo bản vá của VieNeu-TTS 3.8.6 ([GHSA-v89x-433c-4w5r](https://github.com/pnnbao97/VieNeu-TTS/security/advisories/GHSA-v89x-433c-4w5r)): mô hình tải về không còn chạy được mã kèm theo trên máy bạn. Ứng dụng chỉ tải mô hình từ các nguồn cố định nên trước đó chưa bị khai thác, bản này chặn hẳn.
+- **Giọng Ngọc Huyền** hết đọc lặp ở câu rất ngắn (theo VieNeu-TTS 3.8.6).
+- Bản Windows 1.0.7 trở lên: cập nhật bằng nút **Tải về & cài đặt** ngay trong ứng dụng.
+
 ### Có gì mới ở 1.0.7
 
 - **Cập nhật ngay trong ứng dụng** (Windows): có bản mới thì bấm **Tải về & cài đặt**, ứng dụng tự tải, kiểm tra file, cài đè và mở lại. Không phải vào trang Releases tìm file nữa. Áp dụng từ bản 1.0.7 trở đi; bản 1.0.6 trở về trước cần tải bản này bằng tay một lần.
-- **Mô hình VieNeu-TTS d3 của Blaze AI** (tải thêm trong **Cài đặt → Mô hình**): đọc sai ít hơn, câu rất ngắn không còn bị nói thêm. Có bản CPU và GPU NVIDIA.
+- **Mô hình blaze-voice-ai/vienue-v3-turbo-enhanced của Blaze AI**, trong ứng dụng tên **VieNeu-TTS v3 Turbo d3** (tải thêm trong **Cài đặt → Mô hình**, có bản CPU và GPU NVIDIA). Thông tin và đánh giá: [trang của Blaze AI](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced).
 - **Nhân bản giọng dễ hơn**: chọn đúng đoạn giọng mẫu trên dạng sóng (file dài không còn bị lấy vài giây đầu), tạo xong nghe thử ngay; không ưng thì bấm **Bỏ giọng này** và chọn lại, không phải sang danh sách giọng để xoá.
 
 Chi tiết từng phiên bản: [trang Releases](../../releases).
@@ -53,10 +59,10 @@ Chi tiết từng phiên bản: [trang Releases](../../releases).
 
 | Máy của bạn | File tải | Dung lượng |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.7-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.7-amd64.deb` | ~457 MB |
-| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.0.7-macos-arm64.dmg` | ~425 MB |
-| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.0.7-macos-x86_64.dmg` | ~443 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.8-win-x86_64.exe` | ~361 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.8-amd64.deb` | ~457 MB |
+| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.0.8-macos-arm64.dmg` | ~425 MB |
+| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.0.8-macos-x86_64.dmg` | ~443 MB |
 
 Mọi bản đều kèm sẵn mô hình giọng nói: cài xong dùng được ngay, không cần Internet, dữ liệu lưu trực tiếp trên máy bạn.
 
@@ -87,7 +93,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 
 ### Windows
 
-1. Tải file `CIT-Voice-Studio-v1.0.7-win-x86_64.exe`.
+1. Tải file `CIT-Voice-Studio-v1.0.8-win-x86_64.exe`.
 2. Bấm đúp và làm theo hướng dẫn. Bộ cài không đòi quyền quản trị (Administrator).
 3. Mở ứng dụng từ biểu tượng ngoài Desktop hoặc trong Start Menu.
 
@@ -100,7 +106,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 Cài file `.deb` (Ubuntu, Debian, Linux Mint và các bản dựa trên Debian):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.0.7-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.0.8-amd64.deb
 ```
 
 Mở bằng mục **CIT Voice Studio** trong menu ứng dụng, hoặc gõ `cit-voice-studio` trong Terminal. Gỡ: `sudo apt remove cit-voice-studio`.
@@ -225,7 +231,7 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 |---|---|---|
 | Máy thường, laptop văn phòng, **máy yếu** | **v3 Turbo INT8** (mặc định) | Có sẵn trong bộ cài. Nhanh nhất khi chạy bằng CPU, âm thanh 48 kHz |
 | Máy có **card NVIDIA** (Windows, Linux) | **v3 Turbo GPU NVIDIA** | Bấm **Cài hỗ trợ GPU** ngay tại mô hình đó |
-| Cần **đọc chuẩn hơn** (ít đọc sai, câu rất ngắn không bị nói thêm) | **v3 Turbo d3 - by Blaze AI** | Bản cải tiến của Blaze AI. Tải thêm ~520 MB (CPU) hoặc ~625 MB (GPU NVIDIA). Chậm như FP32, giọng hơi trầm/tối hơn |
+| Muốn thử bản tinh chỉnh của Blaze AI | **v3 Turbo d3 - by Blaze AI** | Mô hình blaze-voice-ai/vienue-v3-turbo-enhanced. Tải thêm ~520 MB (CPU) hoặc ~625 MB (GPU NVIDIA), tốc độ như FP32. Thông tin: [trang của Blaze AI](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) |
 | Muốn thử mô hình nhỏ | v3 Nano (thử nghiệm) | Tải thêm ~400 MB, âm thanh 24 kHz, đọc tiếng Anh kém hơn |
 | Đọc văn bản **tiếng nước ngoài** bằng giọng bản xứ | **Kokoro** | Tải thêm ~350 MB; Anh, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi, thêm Nhật/Trung. Không đọc tiếng Việt; chưa có trên macOS |
 | Cần ngôn ngữ Kokoro không có (Hàn, Đức, Nga…) | **Supertonic 3** | Tải thêm ~400 MB, 31 ngôn ngữ, 10 giọng dùng chung |
@@ -504,7 +510,7 @@ Thêm từ đó vào **Từ điển** với cách đọc mong muốn, ví dụ `
 CIT Voice Studio do **Cường IT** phát triển. Ứng dụng dùng các mô hình giọng nói của bên thứ ba:
 
 - **VieNeu-TTS** của tác giả **Phạm Nguyễn Ngọc Bảo** - giọng tiếng Việt, nhân bản giọng; kèm sẵn trong bộ cài. Đây là nền tảng của CIT Voice Studio.
-- **VieNeu-TTS d3** của **Blaze AI** (Apache-2.0) - bản cải tiến từ VieNeu-TTS v3 Turbo, đọc chuẩn hơn; chỉ tải khi bạn chọn. Ứng dụng tải từ bản sao trên Hugging Face, được Blaze AI cho phép phân phối lại.
+- **blaze-voice-ai/vienue-v3-turbo-enhanced** của **Blaze AI** (Apache-2.0), trong ứng dụng tên VieNeu-TTS v3 Turbo d3 - bản tinh chỉnh từ VieNeu-TTS v3 Turbo; chỉ tải khi bạn chọn. Ứng dụng tải từ bản sao trên Hugging Face, được Blaze AI cho phép phân phối lại.
 - **Supertonic 3** của **Supertone Inc.** - giọng nước ngoài 31 ngôn ngữ; chỉ tải khi bạn chọn (từ 1.0.3).
 - **Kokoro-82M** của **hexgrad** (Apache-2.0) - giọng bản xứ 8 ngôn ngữ; chỉ tải khi bạn chọn.
 

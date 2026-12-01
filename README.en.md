@@ -39,10 +39,16 @@ No account · No Internet needed after install · Your text and voices never lea
 | 🎧 **Podcasts, dialogues** | 🎬 **Dubbing from subtitles** | 🔌 **API for other apps** |
 | One voice per character, merged into a single audio file. | Drop in an `.srt` file and the speech lands exactly on the video's timestamps. | Call it from scripts, other software or AI agents at `http://127.0.0.1:8001`. |
 
+### What's new in 1.0.8
+
+- **Security fix** for the NVIDIA GPU builds, following the VieNeu-TTS 3.8.6 fix ([GHSA-v89x-433c-4w5r](https://github.com/pnnbao97/VieNeu-TTS/security/advisories/GHSA-v89x-433c-4w5r)): downloaded models can no longer run bundled code on your machine. The app only downloads models from fixed sources, so it was not exploitable before; this closes it for good.
+- **Ngọc Huyền voice** no longer repeats very short sentences (from VieNeu-TTS 3.8.6).
+- Windows 1.0.7 and later: update with the **Tải về & cài đặt** (download & install) button inside the app.
+
 ### What's new in 1.0.7
 
 - **Update inside the app** (Windows): when a new version is out, click **Tải về & cài đặt** (download & install); the app downloads it, verifies the file, installs over the old version and reopens. No more hunting for the file on the Releases page. Works from 1.0.7 on; 1.0.6 and older need to download this version by hand once.
-- **VieNeu-TTS d3 model by Blaze AI** (optional download in **Cài đặt → Mô hình**, Settings → Models): fewer misread words, no extra babble on very short sentences. CPU and NVIDIA GPU builds.
+- **Model blaze-voice-ai/vienue-v3-turbo-enhanced by Blaze AI**, named **VieNeu-TTS v3 Turbo d3** in the app (optional download in **Cài đặt → Mô hình**, Settings → Models; CPU and NVIDIA GPU builds). Details and evaluation: [Blaze AI's page](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced).
 - **Easier voice cloning**: pick the exact sample on a waveform (long files no longer use only the first seconds), listen right after creating; if you don't like it, click **Bỏ giọng này** (discard) and pick again, without going to the voice list.
 
 Full history: [Releases](../../releases).
@@ -55,10 +61,10 @@ Full history: [Releases](../../releases).
 
 | Your machine | File | Size |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.7-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.7-amd64.deb` | ~457 MB |
-| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.0.7-macos-arm64.dmg` | ~425 MB |
-| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.0.7-macos-x86_64.dmg` | ~443 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.8-win-x86_64.exe` | ~361 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.8-amd64.deb` | ~457 MB |
+| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.0.8-macos-arm64.dmg` | ~425 MB |
+| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.0.8-macos-x86_64.dmg` | ~443 MB |
 
 Every package ships with the voice model: it works right after install, with no Internet, and all data stays on your machine.
 
@@ -78,7 +84,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 
 ### Windows
 
-1. Download `CIT-Voice-Studio-v1.0.7-win-x86_64.exe`.
+1. Download `CIT-Voice-Studio-v1.0.8-win-x86_64.exe`.
 2. Double-click it and follow the steps. The installer does not need administrator rights.
 3. Open the app from the Desktop shortcut or the Start Menu.
 
@@ -91,7 +97,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 Install the `.deb` package (Ubuntu, Debian, Linux Mint and other Debian-based distributions):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.0.7-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.0.8-amd64.deb
 ```
 
 Open **CIT Voice Studio** from the application menu, or run `cit-voice-studio` in a terminal. Uninstall: `sudo apt remove cit-voice-studio`.
@@ -216,7 +222,7 @@ Change the model in **Cài đặt → Quản lý & Chọn Mô hình AI** (Settin
 |---|---|---|
 | Regular PC, office laptop, **low-end machine** | **v3 Turbo INT8** (default) | Included in the installer. Fastest on CPU, 48 kHz audio |
 | Machine with an **NVIDIA card** (Windows, Linux) | **v3 Turbo GPU NVIDIA** | Click **Cài hỗ trợ GPU** (Install GPU support) on that model |
-| Need **more accurate reading** (fewer misread words, no extra babble on very short sentences) | **v3 Turbo d3 - by Blaze AI** | Improved version by Blaze AI. ~520 MB download (CPU) or ~625 MB (NVIDIA GPU). As slow as FP32; slightly darker voice |
+| Want to try Blaze AI's fine-tune | **v3 Turbo d3 - by Blaze AI** | Model blaze-voice-ai/vienue-v3-turbo-enhanced. ~520 MB download (CPU) or ~625 MB (NVIDIA GPU), as fast as FP32. Details: [Blaze AI's page](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) |
 | Want to try a small model | v3 Nano (experimental) | ~400 MB download, 24 kHz audio, weaker English |
 | **Foreign-language** text with native voices | **Kokoro** | ~350 MB download; English, Spanish, French, Italian, Portuguese, Hindi, plus Japanese/Chinese. No Vietnamese; not on macOS yet |
 | A language Kokoro doesn't have (Korean, German, Russian…) | **Supertonic 3** | ~400 MB download, 31 languages, 10 shared voices |
@@ -494,7 +500,7 @@ Add it to the **Từ điển** (Dictionary) with the reading you want, e.g. `KTX
 CIT Voice Studio is developed by **Cường IT**. It uses these third-party speech models:
 
 - **VieNeu-TTS** by **Phạm Nguyễn Ngọc Bảo** - Vietnamese voices and voice cloning; included in the installer. This is the foundation of CIT Voice Studio.
-- **VieNeu-TTS d3** by **Blaze AI** (Apache-2.0) - an improved fine-tune of VieNeu-TTS v3 Turbo with more accurate reading; downloaded only if you choose it. The app downloads it from a Hugging Face mirror, redistributed with Blaze AI's permission.
+- **blaze-voice-ai/vienue-v3-turbo-enhanced** by **Blaze AI** (Apache-2.0), named VieNeu-TTS v3 Turbo d3 in the app - a fine-tune of VieNeu-TTS v3 Turbo; downloaded only if you choose it. The app downloads it from a Hugging Face mirror, redistributed with Blaze AI's permission.
 - **Supertonic 3** by **Supertone Inc.** - foreign voices in 31 languages; downloaded only if you choose it.
 - **Kokoro-82M** by **hexgrad** - native voices in 8 languages; downloaded only if you choose it.
 

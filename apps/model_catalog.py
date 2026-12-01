@@ -235,8 +235,9 @@ MODELS: Tuple[ModelSpec, ...] = (
         id=D3_CPU_ID,
         name="VieNeu-TTS v3 Turbo d3 (FP32 CPU - by Blaze AI)",
         description=(
-            "Bản cải tiến của Blaze AI: đọc sai ít hơn, hết lỗi nói thêm ở câu rất ngắn, "
-            "giọng hơi trầm/tối hơn. Cùng 25 giọng có sẵn, hỗ trợ nhân bản giọng."
+            "Mô hình blaze-voice-ai/vienue-v3-turbo-enhanced của Blaze AI, tinh chỉnh từ "
+            "VieNeu-TTS v3 Turbo. Cùng 25 giọng có sẵn, hỗ trợ nhân bản giọng. Thông tin và "
+            "đánh giá: huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced"
         ),
         sources=(
             RepoFiles(repo=D3_REPO, subfolder="onnx_update", files=GRAPH_FILES),
@@ -253,8 +254,9 @@ MODELS: Tuple[ModelSpec, ...] = (
         id=D3_GPU_ID,
         name="VieNeu-TTS v3 Turbo d3 (GPU NVIDIA - by Blaze AI)",
         description=(
-            "Bản cải tiến d3 của Blaze AI chạy PyTorch/CUDA ở fp32 (giữ trọn phần cải "
-            "tiến), nên tốn VRAM và chậm hơn bản GPU thường một chút."
+            "Mô hình blaze-voice-ai/vienue-v3-turbo-enhanced của Blaze AI chạy PyTorch/CUDA "
+            "ở fp32 (theo khuyến nghị của tác giả), nên tốn VRAM và chậm hơn bản GPU thường "
+            "một chút."
         ),
         sources=(
             RepoFiles(
