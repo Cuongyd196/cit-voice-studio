@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { t } from "@/i18n";
 import { useModelDownload } from "../hooks/useModelDownload";
 import type { LanguagePack, ModelOption } from "../types";
 import { ModelOperationStatus } from "./model-operation-status";
@@ -45,26 +46,32 @@ function trangThai(m: ModelOption): TrangThai {
   if (m.compatible === false) {
     return {
       kind: "blocked",
-      text: m.unavailable_reason ?? "Máy này không chạy được",
+      text: m.unavailable_reason ?? t("Máy này không chạy được"),
     };
   }
   if (m.downloaded) {
     if (m.needs_gpu_setup) {
-      return { kind: "setup", text: "Đã tải mô hình · Chưa cài bộ hỗ trợ GPU" };
+      return {
+        kind: "setup",
+        text: t("Đã tải mô hình · Chưa cài bộ hỗ trợ GPU"),
+      };
     }
     if (m.needs_addon_setup) {
-      return { kind: "setup", text: "Đã tải mô hình · Chưa cài bộ tách âm" };
+      return { kind: "setup", text: t("Đã tải mô hình · Chưa cài bộ tách âm") };
     }
-    return { kind: "ready", text: "Đã tải" };
+    return { kind: "ready", text: t("Đã tải") };
   }
-  return { kind: "missing", text: `Chưa tải · ${docGon(m.approx_bytes ?? 0)}` };
+  return {
+    kind: "missing",
+    text: t("Chưa tải · {0}", docGon(m.approx_bytes ?? 0)),
+  };
 }
 
 // Nhãn nổi bật trong tên mô hình; các phần khác trong ngoặc là thông số thường.
 const NHAN_NOI_BAT = new Map([
-  ["Khuyến nghị", "brand"],
-  ["Nhanh nhất", "brand"],
-  ["Thử nghiệm", "warn"],
+  [t("Khuyến nghị"), "brand"],
+  [t("Nhanh nhất"), "brand"],
+  [t("Thử nghiệm"), "warn"],
 ]);
 
 const TEN_CO_NGOAC = /^(.*?)\s*\((.*)\)\s*$/;
@@ -121,11 +128,11 @@ function PackList({
   }
   return (
     <div className="model-card-packs">
-      <span>Thêm ngôn ngữ:</span>
+      <span>{t("Thêm ngôn ngữ:")}</span>
       {model.packs.map((p) =>
         p.installed ? (
           <span className="model-tag" data-highlight="brand" key={p.code}>
-            {p.name} · Đã cài
+            {p.name} {t("· Đã cài")}
           </span>
         ) : (
           <button
@@ -151,18 +158,18 @@ function nhanNut(
   pending?: "downloading" | "applying"
 ): string {
   if (pending === "applying") {
-    return "Đang áp dụng…";
+    return t("Đang áp dụng…");
   }
   if (pending) {
-    return "Đang tải…";
+    return t("Đang tải…");
   }
   if (model.needs_gpu_setup) {
-    return "Cài hỗ trợ GPU";
+    return t("Cài hỗ trợ GPU");
   }
   if (!model.downloaded) {
-    return "Tải về & Áp dụng";
+    return t("Tải về & Áp dụng");
   }
-  return model.needs_addon_setup ? "Cài bộ tách âm" : "Áp dụng";
+  return model.needs_addon_setup ? t("Cài bộ tách âm") : t("Áp dụng");
 }
 
 function ModelRow({
@@ -180,10 +187,10 @@ function ModelRow({
   // Ghi chú ngắn, hiển thị đầy đủ cạnh trạng thái và tự xuống dòng khi cần.
   const ghiChu = [
     model.needs_gpu_setup && !khongChayDuoc
-      ? "Cài thêm thư viện GPU; cần mạng và ít nhất 12 GB trống."
+      ? t("Cài thêm thư viện GPU; cần mạng và ít nhất 12 GB trống.")
       : "",
     model.needs_addon_setup && !khongChayDuoc
-      ? "Cài thêm bộ tách âm (khoảng 22 MB, tải từ PyPI)."
+      ? t("Cài thêm bộ tách âm (khoảng 22 MB, tải từ PyPI).")
       : "",
     model.note ?? "",
   ]
@@ -211,7 +218,7 @@ function ModelRow({
             </span>
           ))}
           {model.supports_cloning && !khongChayDuoc && (
-            <span className="model-tag">Nhân bản giọng</span>
+            <span className="model-tag">{t("Nhân bản giọng")}</span>
           )}
         </div>
         <p className="model-card-status" data-kind={tt.kind}>
@@ -228,7 +235,7 @@ function ModelRow({
       {dangDung && (
         <span className="model-card-current">
           <Check size={14} strokeWidth={3} />
-          Đang dùng
+          {t("Đang dùng")}
         </span>
       )}
       {!(dangDung || khongChayDuoc) && (
@@ -353,7 +360,7 @@ export const ModelManager: React.FC<ModelManagerProps> = ({
       >
         <span className="flex items-center gap-1.5 font-semibold text-foreground">
           <Layers className="h-4 w-4 text-brand-500" />
-          <span>Quản lý mô hình AI</span>
+          <span>{t("Quản lý mô hình AI")}</span>
         </span>
         {isExpanded ? (
           <ChevronUp className="h-4 w-4 text-muted-foreground" />
@@ -370,7 +377,7 @@ export const ModelManager: React.FC<ModelManagerProps> = ({
               cancelling={cancelling}
               error={error}
               modelName={
-                operationModel?.name ?? status.model_id ?? "Mô hình AI"
+                operationModel?.name ?? status.model_id ?? t("Mô hình AI")
               }
               onCancel={cancel}
               onRetry={coTheThuLai ? thuLai : undefined}

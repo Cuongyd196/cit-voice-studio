@@ -8,6 +8,7 @@ import {
   Trash2,
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import { t, uiLocale } from "@/i18n";
 import { fetchVoicePreview } from "../api";
 import { describeVoice, useModelCaps } from "../model-caps";
 import type { VoiceOption } from "../types";
@@ -59,7 +60,7 @@ function DeleteVoiceButton({
 }: DeleteVoiceButtonProps) {
   return (
     <button
-      aria-label={`Xoá giọng ${name}`}
+      aria-label={t("Xoá giọng {0}", name)}
       className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-500 disabled:opacity-40"
       disabled={disabled}
       onClick={(e) => {
@@ -67,7 +68,9 @@ function DeleteVoiceButton({
         e.stopPropagation();
         onDelete();
       }}
-      title="Xoá giọng nhân bản này (chỉ xoá được giọng của mô hình đang dùng)"
+      title={t(
+        "Xoá giọng nhân bản này (chỉ xoá được giọng của mô hình đang dùng)"
+      )}
       type="button"
     >
       {busy ? (
@@ -101,7 +104,9 @@ function PreviewVoiceButton({
   return (
     <button
       aria-label={
-        state === "idle" ? `Nghe thử giọng ${name}` : `Dừng nghe thử ${name}`
+        state === "idle"
+          ? t("Nghe thử giọng {0}", name)
+          : t("Dừng nghe thử {0}", name)
       }
       className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors disabled:opacity-40 ${
         state === "idle"
@@ -116,8 +121,8 @@ function PreviewVoiceButton({
       }}
       title={
         state === "loading"
-          ? "Đang đọc mẫu (lần đầu mất vài giây)..."
-          : "Nghe thử giọng này"
+          ? t("Đang đọc mẫu (lần đầu mất vài giây)...")
+          : t("Nghe thử giọng này")
       }
       type="button"
     >
@@ -259,7 +264,11 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
       }
       stopPreview();
       setPreviewError(
-        `Không nghe thử được "${voice.name}": ${e instanceof Error ? e.message : String(e)}`
+        t(
+          'Không nghe thử được "{0}": {1}',
+          voice.name,
+          e instanceof Error ? e.message : String(e)
+        )
       );
     }
   };
@@ -270,7 +279,10 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
         onDeleteVoice &&
         // biome-ignore lint/suspicious/noAlert: xac nhan truoc thao tac khong hoan tac
         window.confirm(
-          `Xoá giọng nhân bản "${voice.name}"?\nThao tác này không hoàn tác được.`
+          t(
+            'Xoá giọng nhân bản "{0}"?\nThao tác này không hoàn tác được.',
+            voice.name
+          )
         )
       )
     ) {
@@ -282,7 +294,11 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
       await onDeleteVoice(voice.id);
     } catch (e) {
       setDeleteError(
-        `Không xoá được "${voice.name}": ${e instanceof Error ? e.message : String(e)}`
+        t(
+          'Không xoá được "{0}": {1}',
+          voice.name,
+          e instanceof Error ? e.message : String(e)
+        )
       );
     } finally {
       setDeletingId(null);
@@ -365,24 +381,24 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
   return (
     <div className="studio-voice-selector flex h-full flex-col">
       <div className="studio-voice-heading">
-        <h2>Giọng đọc</h2>
+        <h2>{t("Giọng đọc")}</h2>
         {onCloneVoice && (
           <button
             className="text-primary text-xs"
             onClick={onCloneVoice}
             type="button"
           >
-            + Nhân bản giọng
+            {t("+ Nhân bản giọng")}
           </button>
         )}
       </div>
-      <fieldset aria-label="Lọc giọng đọc" className="studio-voice-filter">
+      <fieldset aria-label={t("Lọc giọng đọc")} className="studio-voice-filter">
         {(
           [
-            { value: "all", label: "Tất cả" },
-            { value: "male", label: "Nam" },
-            { value: "female", label: "Nữ" },
-            { value: "cloned", label: "Của tôi" },
+            { value: "all", label: t("Tất cả") },
+            { value: "male", label: t("Nam") },
+            { value: "female", label: t("Nữ") },
+            { value: "cloned", label: t("Của tôi") },
           ] as const
         ).map((filter) => (
           <button
@@ -403,7 +419,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
         >
           <span className="min-w-0 flex-1">{deleteError}</span>
           <button
-            aria-label="Đóng thông báo"
+            aria-label={t("Đóng thông báo")}
             className="font-bold"
             onClick={() => setDeleteError(null)}
             type="button"
@@ -420,7 +436,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
         >
           <span className="min-w-0 flex-1">{previewError}</span>
           <button
-            aria-label="Đóng thông báo"
+            aria-label={t("Đóng thông báo")}
             className="font-bold"
             onClick={() => setPreviewError(null)}
             type="button"
@@ -434,7 +450,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
       <div className="studio-voice-list">
         {filteredVoices.length === 0 ? (
           <div className="flex h-20 flex-col items-center justify-center text-muted-foreground text-xs">
-            <span>Không tìm thấy giọng đọc phù hợp</span>
+            <span>{t("Không tìm thấy giọng đọc phù hợp")}</span>
           </div>
         ) : (
           filteredVoices.map((voice) => {
@@ -474,7 +490,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
                         {/* Vùng miền đã có ở dòng dưới; nhãn "Nam" riêng dễ đọc nhầm giới tính. */}
                         {voice.featured && (
                           <Star
-                            aria-label="Giọng tác giả VieNeu-TTS chọn"
+                            aria-label={t("Giọng tác giả VieNeu-TTS chọn")}
                             className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400"
                           />
                         )}
@@ -482,7 +498,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
                       <p className="line-clamp-1 text-muted-foreground text-xs">
                         {languages.length > 0
                           ? describeVoice(voice.description ?? "", languageName)
-                          : voiceDetail(voice) || "Giọng đọc có sẵn"}
+                          : voiceDetail(voice) || t("Giọng đọc có sẵn")}
                       </p>
                     </div>
                   </div>
@@ -500,8 +516,8 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
           <div className="flex items-center gap-1.5 font-medium text-foreground/80">
             <Sliders className="h-3.5 w-3.5 text-brand-500" />
             <span>
-              Tốc độ ·{" "}
-              {speed.toLocaleString("vi-VN", {
+              {t("Tốc độ ·")}{" "}
+              {speed.toLocaleString(uiLocale, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}
@@ -511,7 +527,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
 
           <div className="flex items-center gap-1">
             <button
-              aria-label="Giảm tốc độ"
+              aria-label={t("Giảm tốc độ")}
               className="flex h-6 w-6 items-center justify-center rounded border border-border/80 bg-background font-bold text-foreground/70 text-sm leading-none transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
               disabled={disabled || speed <= SPEED_MIN}
               onClick={() => onChangeSpeed(stepSpeed(speed, -1))}
@@ -538,7 +554,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
               value={speedDraft}
             />
             <button
-              aria-label="Tăng tốc độ"
+              aria-label={t("Tăng tốc độ")}
               className="flex h-6 w-6 items-center justify-center rounded border border-border/80 bg-background font-bold text-foreground/70 text-sm leading-none transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
               disabled={disabled || speed >= SPEED_MAX}
               onClick={() => onChangeSpeed(stepSpeed(speed, 1))}
@@ -552,7 +568,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
               onClick={() => onChangeSpeed(SPEED_NORMAL)}
               type="button"
             >
-              Chuẩn
+              {t("Chuẩn")}
             </button>
           </div>
         </div>
@@ -571,8 +587,8 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
         />
 
         <div className="flex justify-between px-0.5 text-muted-foreground text-xs">
-          <span>0,75× · Chậm</span>
-          <span>1,50× · Nhanh</span>
+          <span>{t("0,75× · Chậm")}</span>
+          <span>{t("1,50× · Nhanh")}</span>
         </div>
       </div>
     </div>

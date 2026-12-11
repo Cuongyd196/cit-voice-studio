@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { t } from "@/i18n";
 import { synthesizeSpeech, synthesizeSpeechWithSubtitles } from "../api";
 import { downloadBlobAsFile } from "../audio-engine";
 import { batchFileName, parseBatchScript } from "../batch-parse";
@@ -43,24 +44,14 @@ interface ItemResult {
   url?: string;
 }
 
-const SAMPLE = `[P1]
-Xin chào quý khách, chào mừng đến với cửa hàng.
-
-[P2]
-Chương trình khuyến mãi giảm giá 20% [nghỉ 1s] áp dụng đến hết tháng này.
-
-[P3]
-Cảm ơn quý khách đã lắng nghe. [cười]`;
+const SAMPLE = t(
+  "[P1]\nXin chào quý khách, chào mừng đến với cửa hàng.\n\n[P2]\nChương trình khuyến mãi giảm giá 20% [nghỉ 1s] áp dụng đến hết tháng này.\n\n[P3]\nCảm ơn quý khách đã lắng nghe. [cười]"
+);
 
 // Ban tieng Anh cho mo hinh nhieu ngon ngu (Supertonic), dung the cam xuc rieng cua no.
-const SAMPLE_FOREIGN = `[P1]
-Hello and welcome to our store.
-
-[P2]
-Enjoy 20% off everything [nghỉ 1s] until the end of this month.
-
-[P3]
-Thank you for listening. <laugh>`;
+const SAMPLE_FOREIGN = t(
+  "[P1]\nHello and welcome to our store.\n\n[P2]\nEnjoy 20% off everything [nghỉ 1s] until the end of this month.\n\n[P3]\nThank you for listening. <laugh>"
+);
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -81,26 +72,26 @@ interface BatchRowProps {
 
 function StatusBadge({ result }: { result?: ItemResult }) {
   if (!result) {
-    return <span className="text-muted-foreground">Chờ tạo</span>;
+    return <span className="text-muted-foreground">{t("Chờ tạo")}</span>;
   }
   if (result.status === "running") {
     return (
       <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Đang tạo...
+        <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("Đang tạo...")}
       </span>
     );
   }
   if (result.status === "error") {
     return (
       <span className="flex items-center gap-1 text-rose-600 dark:text-rose-400">
-        <AlertCircle className="h-3.5 w-3.5" /> Lỗi
+        <AlertCircle className="h-3.5 w-3.5" /> {t("Lỗi")}
       </span>
     );
   }
   return (
     <span className="flex items-center gap-1 text-brand-600 dark:text-brand-400">
       <CheckCircle2 className="h-3.5 w-3.5" />
-      {result.duration ? `${result.duration.toFixed(1)}s` : "Xong"}
+      {result.duration ? `${result.duration.toFixed(1)}s` : t("Xong")}
     </span>
   );
 }
@@ -125,10 +116,10 @@ function BatchRow({
         <StatusBadge result={result} />
         {result?.status === "done" && (
           <button
-            aria-label={`Tải ${fileName}`}
+            aria-label={t("Tải {0}", fileName)}
             className="rounded-lg p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
             onClick={onDownload}
-            title="Tải file này"
+            title={t("Tải file này")}
             type="button"
           >
             <Download className="h-3.5 w-3.5" />
@@ -217,7 +208,7 @@ export const BatchTab: React.FC<BatchTabProps> = ({
     }
     if (hasResults) {
       clearResults();
-      setNotice({ text: "Văn bản đã thay đổi - kết quả cũ đã được xoá." });
+      setNotice({ text: t("Văn bản đã thay đổi - kết quả cũ đã được xoá.") });
     }
     setScript(value);
   };
@@ -231,14 +222,17 @@ export const BatchTab: React.FC<BatchTabProps> = ({
       if (
         script.trim() &&
         // biome-ignore lint/suspicious/noAlert: xac nhan don gian truoc khi ghi de
-        !window.confirm("Thay nội dung đang có bằng nội dung file này?")
+        !window.confirm(t("Thay nội dung đang có bằng nội dung file này?"))
       ) {
         return;
       }
       updateScript(content);
-      setNotice({ text: `Đã nạp ${file.name}.` });
+      setNotice({ text: t("Đã nạp {0}.", file.name) });
     } catch (e) {
-      setNotice({ text: `Không đọc được file: ${errorText(e)}`, error: true });
+      setNotice({
+        text: t("Không đọc được file: {0}", errorText(e)),
+        error: true,
+      });
     } finally {
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -318,8 +312,8 @@ export const BatchTab: React.FC<BatchTabProps> = ({
     abortRef.current = null;
     setNotice(
       controller.signal.aborted
-        ? { text: 'Đã dừng. Bấm "Tiếp tục" để tạo các mục còn lại.' }
-        : { text: "Đã tạo xong. Tải từng file hoặc tải tất cả (.zip)." }
+        ? { text: t('Đã dừng. Bấm "Tiếp tục" để tạo các mục còn lại.') }
+        : { text: t("Đã tạo xong. Tải từng file hoặc tải tất cả (.zip).") }
     );
   };
 
@@ -374,16 +368,20 @@ export const BatchTab: React.FC<BatchTabProps> = ({
       const audioCount = files.length - subtitleFiles.length;
       setNotice({
         text: subtitleFiles.length
-          ? `Đã lưu file zip gồm ${audioCount} audio và ${subtitleFiles.length} phụ đề.`
-          : `Đã lưu file zip gồm ${audioCount} audio.`,
+          ? t(
+              "Đã lưu file zip gồm {0} audio và {1} phụ đề.",
+              audioCount,
+              subtitleFiles.length
+            )
+          : t("Đã lưu file zip gồm {0} audio.", audioCount),
       });
     }
   };
 
   const pendingCount = items.length - doneCount;
-  let generateLabel = `Tạo ${items.length} file`;
+  let generateLabel = t("Tạo {0} file", items.length);
   if (hasResults && pendingCount > 0) {
-    generateLabel = `Tiếp tục (${pendingCount} mục)`;
+    generateLabel = t("Tiếp tục ({0} mục)", pendingCount);
   }
 
   return (
@@ -395,7 +393,7 @@ export const BatchTab: React.FC<BatchTabProps> = ({
             <div className="flex items-center gap-2">
               <Layers className="h-5 w-5 text-brand-500" />
               <h3 className="font-bold text-foreground text-sm">
-                Tạo hàng loạt
+                {t("Tạo hàng loạt")}
               </h3>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-1">
@@ -410,30 +408,32 @@ export const BatchTab: React.FC<BatchTabProps> = ({
                 className="flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-muted-foreground text-xs hover:bg-secondary/80 hover:text-foreground disabled:opacity-40"
                 disabled={running}
                 onClick={() => fileInputRef.current?.click()}
-                title="Chọn file .txt trên máy để nạp nội dung vào ô nhập"
+                title={t("Chọn file .txt trên máy để nạp nội dung vào ô nhập")}
                 type="button"
               >
-                <FileUp className="h-3.5 w-3.5" /> Tải lên TXT
+                <FileUp className="h-3.5 w-3.5" /> {t("Tải lên TXT")}
               </button>
               <button
                 className="flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-muted-foreground text-xs hover:bg-secondary/80 hover:text-foreground"
                 onClick={handleDownloadTemplate}
-                title="Tải về file TXT mẫu, soạn nội dung trong Notepad rồi tải lên lại"
+                title={t(
+                  "Tải về file TXT mẫu, soạn nội dung trong Notepad rồi tải lên lại"
+                )}
                 type="button"
               >
-                <FileDown className="h-3.5 w-3.5" /> File mẫu
+                <FileDown className="h-3.5 w-3.5" /> {t("File mẫu")}
               </button>
               <button
                 className="rounded-lg px-2 py-1 font-medium text-muted-foreground text-xs hover:bg-secondary/80 hover:text-foreground disabled:opacity-40"
                 disabled={running}
                 onClick={() => updateScript(sample)}
-                title="Chèn văn bản mẫu vào ô nhập"
+                title={t("Chèn văn bản mẫu vào ô nhập")}
                 type="button"
               >
-                Chèn mẫu
+                {t("Chèn mẫu")}
               </button>
               <button
-                aria-label="Xoá văn bản"
+                aria-label={t("Xoá văn bản")}
                 className="rounded-lg p-1 text-rose-500 hover:bg-rose-500/10 disabled:opacity-40"
                 disabled={running || !script}
                 onClick={() => updateScript("")}
@@ -445,12 +445,16 @@ export const BatchTab: React.FC<BatchTabProps> = ({
           </div>
 
           <p className="text-[12px] text-muted-foreground leading-relaxed">
-            Đặt mốc <code className="font-mono text-foreground">[P1]</code>,{" "}
-            <code className="font-mono text-foreground">[P2]</code>... ở đầu
-            dòng. Mỗi mốc thành{" "}
-            <strong className="text-foreground">một file audio</strong>, nội
-            dung kéo dài tới mốc kế tiếp. Dùng được thẻ cảm xúc, thẻ{" "}
-            <code className="font-mono">[nghỉ 1s]</code> và từ điển phát âm.
+            {t("Đặt mốc")}{" "}
+            <code className="font-mono text-foreground">[P1]</code>,{" "}
+            <code className="font-mono text-foreground">[P2]</code>
+            {t("... ở đầu dòng. Mỗi mốc thành")}{" "}
+            <strong className="text-foreground">{t("một file audio")}</strong>
+            {t(
+              ", nội dung kéo dài tới mốc kế tiếp. Dùng được thẻ cảm xúc, thẻ"
+            )}{" "}
+            <code className="font-mono">{t("[nghỉ 1s]")}</code>{" "}
+            {t("và từ điển phát âm.")}
           </p>
 
           <textarea
@@ -466,7 +470,7 @@ export const BatchTab: React.FC<BatchTabProps> = ({
             <LanguageSelect className="col-span-2" disabled={running} />
             <label className="col-span-2 space-y-1">
               <span className="font-semibold text-foreground/90">
-                Giọng đọc
+                {t("Giọng đọc")}
               </span>
               <select
                 className="w-full rounded-lg border border-border/80 bg-background px-2.5 py-1.5 outline-none focus:border-brand-500"
@@ -487,7 +491,7 @@ export const BatchTab: React.FC<BatchTabProps> = ({
             </label>
             <label className="space-y-1">
               <span className="font-semibold text-foreground/90">
-                Tốc độ: {speed.toFixed(2)}x
+                {t("Tốc độ:")} {speed.toFixed(2)}x
               </span>
               <input
                 className="w-full accent-brand-500"
@@ -502,22 +506,26 @@ export const BatchTab: React.FC<BatchTabProps> = ({
             </label>
             <label className="space-y-1">
               <span className="font-semibold text-foreground/90">
-                Định dạng
+                {t("Định dạng")}
               </span>
               <select
                 className="w-full rounded-lg border border-border/80 bg-background px-2.5 py-1.5 outline-none focus:border-brand-500"
                 disabled={running || hasResults}
                 onChange={(e) => setFormat(e.target.value as Format)}
-                title={hasResults ? "Xoá kết quả để đổi định dạng" : undefined}
+                title={
+                  hasResults ? t("Xoá kết quả để đổi định dạng") : undefined
+                }
                 value={format}
               >
-                <option value="wav">WAV (chất lượng gốc)</option>
-                <option value="mp3">MP3 (nhẹ hơn)</option>
+                <option value="wav">{t("WAV (chất lượng gốc)")}</option>
+                <option value="mp3">{t("MP3 (nhẹ hơn)")}</option>
               </select>
             </label>
             <label
               className="col-span-2 flex cursor-pointer select-none items-center gap-2"
-              title="Mỗi file audio kèm một file .srt cùng tên (mốc thời gian theo từng câu)"
+              title={t(
+                "Mỗi file audio kèm một file .srt cùng tên (mốc thời gian theo từng câu)"
+              )}
             >
               <input
                 checked={withSubtitles}
@@ -527,10 +535,10 @@ export const BatchTab: React.FC<BatchTabProps> = ({
                 type="checkbox"
               />
               <span className="font-semibold text-foreground/90">
-                Kèm phụ đề (.srt)
+                {t("Kèm phụ đề (.srt)")}
               </span>
               <span className="text-muted-foreground">
-                - dùng khi dựng video
+                {t("- dùng khi dựng video")}
               </span>
             </label>
           </div>
@@ -561,7 +569,8 @@ export const BatchTab: React.FC<BatchTabProps> = ({
                 onClick={() => abortRef.current?.abort()}
                 type="button"
               >
-                <Square className="h-4 w-4" /> Dừng ({doneCount}/{items.length})
+                <Square className="h-4 w-4" /> {t("Dừng (")}
+                {doneCount}/{items.length})
               </button>
             ) : (
               <button
@@ -584,11 +593,12 @@ export const BatchTab: React.FC<BatchTabProps> = ({
             <div className="flex items-center gap-2">
               <ListOrdered className="h-4 w-4 text-brand-500" />
               <h3 className="font-bold text-foreground text-sm">
-                Danh sách file ({items.length})
+                {t("Danh sách file (")}
+                {items.length})
               </h3>
               {hasResults && (
                 <span className="text-muted-foreground text-xs">
-                  · đã tạo {doneCount}/{items.length}
+                  {t("· đã tạo")} {doneCount}/{items.length}
                 </span>
               )}
             </div>
@@ -600,10 +610,10 @@ export const BatchTab: React.FC<BatchTabProps> = ({
                     clearResults();
                     setNotice(null);
                   }}
-                  title="Xoá kết quả để tạo lại từ đầu"
+                  title={t("Xoá kết quả để tạo lại từ đầu")}
                   type="button"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> Tạo lại từ đầu
+                  <RotateCcw className="h-3.5 w-3.5" /> {t("Tạo lại từ đầu")}
                 </button>
               )}
               <button
@@ -612,26 +622,30 @@ export const BatchTab: React.FC<BatchTabProps> = ({
                 onClick={handleDownloadZip}
                 type="button"
               >
-                <FileArchive className="h-3.5 w-3.5" /> Tải tất cả (.zip)
+                <FileArchive className="h-3.5 w-3.5" /> {t("Tải tất cả (.zip)")}
               </button>
             </div>
           </div>
 
           {!parsed.hasMarkers && items.length === 1 && (
             <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-[12px] text-amber-700 dark:text-amber-300">
-              Chưa có mốc [P1], [P2]... - toàn bộ văn bản sẽ thành một file.
+              {t(
+                "Chưa có mốc [P1], [P2]... - toàn bộ văn bản sẽ thành một file."
+              )}
             </p>
           )}
           {parsed.emptyMarkers > 0 && (
             <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-[12px] text-amber-700 dark:text-amber-300">
-              Bỏ qua {parsed.emptyMarkers} mốc không có nội dung.
+              {t("Bỏ qua")} {parsed.emptyMarkers} {t("mốc không có nội dung.")}
             </p>
           )}
 
           <div className="max-h-[60vh] min-h-[200px] flex-1 space-y-2 overflow-y-auto pr-1">
             {items.length === 0 && (
               <p className="py-10 text-center text-muted-foreground text-xs">
-                Nhập văn bản có mốc [P1], [P2]... hoặc bấm "Mẫu" để xem ví dụ.
+                {t(
+                  'Nhập văn bản có mốc [P1], [P2]... hoặc bấm "Mẫu" để xem ví dụ.'
+                )}
               </p>
             )}
             {items.map((item, i) => (

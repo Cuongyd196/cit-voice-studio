@@ -2,6 +2,7 @@
 
 > **Phiên bản ứng dụng**: `1.0.8` (OpenAPI dùng cùng phiên bản ứng dụng)
 > **Địa chỉ mặc định**: `http://127.0.0.1:8001` (hoặc `http://localhost:8001`)  
+> **English version**: `/cit-voice-studio.en.md`  
 > **Mục đích tài liệu**: Cung cấp đặc tả API đầy đủ, chính xác, kèm mã nguồn mẫu để **AI Agent** (Cursor, Claude, ChatGPT, LangChain, AutoGen, CrewAI, Open WebUI, Dify...) hoặc lập trình viên có thể đọc hiểu và tích hợp ngay lập tức mà không cần tài liệu bổ sung.
 
 ---
@@ -136,7 +137,7 @@ Khi phát hoặc đăng tải công khai cho người khác nghe, phần mềm g
 - **Máy khác trong mạng LAN**: trên máy chạy ứng dụng, mở **Cài đặt → Cho máy khác truy cập API**, bật lên rồi **đóng và mở lại ứng dụng** (lần đầu Windows hỏi quyền tường lửa: chọn *Cho phép* với mạng *Riêng tư*). Cài đặt hiện địa chỉ (`http://192.168.x.x:8001`) và khoá API.
 - Gửi khoá qua header `X-API-Key: <khoá>` hoặc `Authorization: Bearer <khoá>`. Riêng thẻ `<audio src="...">` không gửi được header thì thêm `&api_key=<khoá>` vào URL `GET /stream`.
 - Qua proxy / đường hầm (ngrok, Cloudflare Tunnel, nginx...) cũng bị coi là máy khác và cần khoá, kể cả khi proxy chạy trên cùng máy.
-- Máy khác **chỉ** gọi được các API trong mục 4 và tài liệu (`/docs`, `/openapi.json`, `/cit-voice-studio.md`). Mọi đường dẫn khác trả `404`.
+- Máy khác **chỉ** gọi được các API trong mục 4 và tài liệu (`/docs`, `/openapi.json`, `/openapi.en.json`, `/cit-voice-studio.md`, `/cit-voice-studio.en.md`). Mọi đường dẫn khác trả `404`.
 - Thử API trên trang `/docs` (Swagger) từ máy khác: bấm nút **Authorize**, dán khoá vào ô `ApiKey`.
 - Khoá đi qua HTTP không mã hoá: chỉ dùng trong mạng tin cậy. Muốn đưa ra Internet, dùng đường hầm HTTPS thay vì mở cổng router.
 

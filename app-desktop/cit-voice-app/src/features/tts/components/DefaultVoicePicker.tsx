@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import { t } from "@/i18n";
 import type { VoiceOption } from "../types";
 import { voiceDetail } from "../voice-label";
 
@@ -36,9 +37,9 @@ export function DefaultVoicePicker({
 
   return (
     <fieldset className="space-y-3">
-      <legend className="settings-card-title">Giọng mở sẵn</legend>
+      <legend className="settings-card-title">{t("Giọng mở sẵn")}</legend>
       <p className="settings-help">
-        Bạn vẫn đổi được giọng khác khi đọc, lần mở sau lại về giọng này.
+        {t("Bạn vẫn đổi được giọng khác khi đọc, lần mở sau lại về giọng này.")}
       </p>
       <div
         className="relative max-h-64 overflow-y-auto rounded-xl border border-border p-1"
@@ -53,7 +54,7 @@ export function DefaultVoicePicker({
             type="radio"
           />
           <span className="font-medium text-sm">
-            Giọng mặc định của mô hình
+            {t("Giọng mặc định của mô hình")}
           </span>
         </label>
         {voices.map((voice) => (

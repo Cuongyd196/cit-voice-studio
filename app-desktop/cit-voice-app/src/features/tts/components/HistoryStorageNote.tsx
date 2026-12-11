@@ -1,6 +1,7 @@
 import { AlertTriangle, FolderOpen, HardDrive } from "lucide-react";
 import type React from "react";
 import { useEffect, useState } from "react";
+import { t, uiLocale } from "@/i18n";
 import { fetchHistoryInfo, type HistoryInfo, openHistoryFolder } from "../api";
 
 // Lich su KHONG tu xoa (truoc day vuot 300 bai / 1 GB thi lang le xoa bai cu nhat).
@@ -9,9 +10,9 @@ import { fetchHistoryInfo, type HistoryInfo, openHistoryFolder } from "../api";
 
 const formatBytes = (bytes: number) => {
   if (bytes >= 1024 ** 3) {
-    return `${(bytes / 1024 ** 3).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} GB`;
+    return `${(bytes / 1024 ** 3).toLocaleString(uiLocale, { maximumFractionDigits: 1 })} GB`;
   }
-  return `${Math.max(0, Math.round(bytes / 1024 ** 2)).toLocaleString("vi-VN")} MB`;
+  return `${Math.max(0, Math.round(bytes / 1024 ** 2)).toLocaleString(uiLocale)} MB`;
 };
 
 export const HistoryStorageNote: React.FC<{
@@ -44,9 +45,9 @@ export const HistoryStorageNote: React.FC<{
 
   let reason = "";
   if (info.disk_free !== null && info.disk_free < 2 * 1024 ** 3) {
-    reason = "Ổ đĩa sắp đầy. ";
+    reason = t("Ổ đĩa sắp đầy. ");
   } else if (info.warn) {
-    reason = "Các bản đã tạo đang chiếm nhiều dung lượng. ";
+    reason = t("Các bản đã tạo đang chiếm nhiều dung lượng. ");
   }
 
   return (
@@ -64,10 +65,12 @@ export const HistoryStorageNote: React.FC<{
           <HardDrive className="h-3.5 w-3.5 shrink-0" />
         )}
         <span>
-          <strong className="text-foreground">{info.count} bài</strong> ·{" "}
-          {formatBytes(info.bytes)}
+          <strong className="text-foreground">
+            {info.count} {t("bài")}
+          </strong>{" "}
+          · {formatBytes(info.bytes)}
           {info.disk_free !== null &&
-            ` · ổ đĩa còn trống ${formatBytes(info.disk_free)}`}
+            t(" · ổ đĩa còn trống {0}", formatBytes(info.disk_free))}
         </span>
         <button
           className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-sky-600 transition-colors hover:bg-sky-500/10 dark:text-sky-400"
@@ -76,13 +79,14 @@ export const HistoryStorageNote: React.FC<{
           type="button"
         >
           <FolderOpen className="h-3.5 w-3.5" />
-          Mở thư mục
+          {t("Mở thư mục")}
         </button>
       </div>
       <p className="leading-relaxed">
         {reason}
-        Bản đã tạo không tự xoá - hãy tải về bài cần giữ và xoá bớt để giải
-        phóng ổ đĩa.
+        {t(
+          "Bản đã tạo không tự xoá - hãy tải về bài cần giữ và xoá bớt để giải phóng ổ đĩa."
+        )}
       </p>
       {error && (
         <p className="text-rose-600 dark:text-rose-400" role="alert">

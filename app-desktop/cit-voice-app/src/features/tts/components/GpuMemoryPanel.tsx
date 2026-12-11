@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { t, uiLocale } from "@/i18n";
 import { fetchGpuMemory, type GpuMemoryInfo, saveGpuMemory } from "../api";
 
 /** Đọc lại sau khi đổi mô hình: nơi dùng đổi `key` để component mount lại. */
@@ -12,7 +13,7 @@ const LEVELS_GB = [2, 3, 4, 6, 8, 12, 16, 24];
 const gb = (value: number | null | undefined) =>
   value === null || value === undefined
     ? "?"
-    : value.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
+    : value.toLocaleString(uiLocale, { maximumFractionDigits: 1 });
 
 /** Giới hạn VRAM cho mô hình GPU. Card 4 GB từng treo máy khi đọc bài dài vì app
  *  giữ mãi các CUDA graph; mức "Tự động" đã đủ cho đa số máy, ô chọn để người
@@ -57,15 +58,15 @@ export function GpuMemoryPanel({ apiUrl, enabled }: GpuMemoryPanelProps) {
   const handleChange = async (value: string) => {
     const limit = value === "auto" ? null : Number(value);
     setSaving(true);
-    setMessage("Đang áp dụng...");
+    setMessage(t("Đang áp dụng..."));
     try {
       setInfo(await saveGpuMemory(apiUrl, limit));
-      setMessage("✓ Đã áp dụng ngay, không cần khởi động lại.");
+      setMessage(t("✓ Đã áp dụng ngay, không cần khởi động lại."));
     } catch (error) {
       setMessage(
         error instanceof Error && error.message
           ? error.message
-          : "Không lưu được giới hạn VRAM. Thử lại sau."
+          : t("Không lưu được giới hạn VRAM. Thử lại sau.")
       );
     } finally {
       setSaving(false);
@@ -75,12 +76,14 @@ export function GpuMemoryPanel({ apiUrl, enabled }: GpuMemoryPanelProps) {
   return (
     <div className="settings-card mt-3 space-y-3">
       <label className="settings-card-title" htmlFor={selectId}>
-        Giới hạn VRAM (GPU)
+        {t("Giới hạn VRAM (GPU)")}
       </label>
       <p className="settings-help">
-        {info.gpu_name} · {gb(total)} GB. Đang dùng {gb(info.used_gb)} GB, trần{" "}
-        {gb(info.effective_limit_gb)} GB. Nếu máy chậm hẳn hoặc đứng khi đọc bài
-        dài, hãy chọn mức thấp hơn - app vẫn đọc được, chỉ chậm hơn một chút.
+        {info.gpu_name} · {gb(total)} {t("GB. Đang dùng")} {gb(info.used_gb)}{" "}
+        {t("GB, trần")} {gb(info.effective_limit_gb)}{" "}
+        {t(
+          "GB. Nếu máy chậm hẳn hoặc đứng khi đọc bài dài, hãy chọn mức thấp hơn - app vẫn đọc được, chỉ chậm hơn một chút."
+        )}
       </p>
       <select
         className="w-full rounded-xl border border-border bg-secondary/50 px-3 py-2"
@@ -89,10 +92,10 @@ export function GpuMemoryPanel({ apiUrl, enabled }: GpuMemoryPanelProps) {
         onChange={(event) => handleChange(event.target.value)}
         value={info.limit_gb === null ? "auto" : String(info.limit_gb)}
       >
-        <option value="auto">Tự động (khuyên dùng)</option>
+        <option value="auto">{t("Tự động (khuyên dùng)")}</option>
         {levels.map((level) => (
           <option key={level} value={String(level)}>
-            Tối đa {level} GB
+            {t("Tối đa")} {level} GB
           </option>
         ))}
       </select>

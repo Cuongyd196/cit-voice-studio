@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef } from "react";
+import { t } from "@/i18n";
 import {
   clampSelection,
   computePeaks,
@@ -127,7 +128,7 @@ export const ReferenceTrimmer: React.FC<ReferenceTrimmerProps> = ({
       </div>
 
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1.5 text-[12px] text-muted-foreground">
-        <label htmlFor="ref-start">Bắt đầu</label>
+        <label htmlFor="ref-start">{t("Bắt đầu")}</label>
         <input
           className="h-1.5 cursor-pointer appearance-none rounded-lg bg-secondary accent-brand-500"
           disabled={disabled || duration <= selection.length}
@@ -150,7 +151,7 @@ export const ReferenceTrimmer: React.FC<ReferenceTrimmerProps> = ({
           {fmt(selection.start)}
         </span>
 
-        <label htmlFor="ref-length">Độ dài</label>
+        <label htmlFor="ref-length">{t("Độ dài")}</label>
         <input
           className="h-1.5 cursor-pointer appearance-none rounded-lg bg-secondary accent-brand-500"
           disabled={disabled || maxLen <= minLen}
@@ -176,8 +177,8 @@ export const ReferenceTrimmer: React.FC<ReferenceTrimmerProps> = ({
 
       {selection.length > REF_USED_SECONDS && (
         <p className="text-[12px] text-amber-700 dark:text-amber-300">
-          Mô hình chỉ dùng {REF_USED_SECONDS} giây đầu của đoạn chọn (phần tô
-          đậm).
+          {t("Mô hình chỉ dùng")} {REF_USED_SECONDS}{" "}
+          {t("giây đầu của đoạn chọn (phần tô đậm).")}
         </p>
       )}
     </div>

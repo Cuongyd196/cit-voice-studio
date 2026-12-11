@@ -1,6 +1,7 @@
 import { Languages } from "lucide-react";
 import type React from "react";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { t, tServer } from "@/i18n";
 import { type LanguageOption, setRequestLanguage } from "./api";
 
 // Kha nang cua mo hinh dang chay, lay tu /health: doc duoc nhung ngon ngu nao
@@ -28,9 +29,10 @@ export function describeVoice(
   description: string,
   languageName: string
 ): string {
-  return languageName
+  const text = languageName
     ? description.replace(MULTILINGUAL, languageName)
     : description;
+  return text.split(" · ").map(tServer).join(" · ");
 }
 
 const ModelCapsContext = createContext<ModelCaps>({
@@ -66,7 +68,7 @@ export const ModelCapsProvider: React.FC<{
   }, [language, languages]);
 
   const languageName =
-    languages.find((l) => l.code === language)?.name ?? "Tự nhận ngôn ngữ";
+    languages.find((l) => l.code === language)?.name ?? t("Tự nhận ngôn ngữ");
   const readsVietnamese =
     languages.length === 0 || languages.some((l) => l.code === "vi");
   const value = useMemo(
@@ -107,11 +109,13 @@ export const LanguageSelect: React.FC<{
   return (
     <label
       className={`flex items-center gap-2 text-xs ${className ?? ""}`}
-      title="Chọn đúng tiếng của đoạn văn để đọc chuẩn giọng bản xứ (không dịch văn bản). Nút nghe thử cũng đọc câu mẫu bằng tiếng này. Tự nhận: có dấu tiếng Việt thì đọc tiếng Việt, chữ Nhật/Hàn thì đọc tiếng Nhật/Hàn, còn lại đọc tiếng Anh."
+      title={t(
+        "Chọn đúng tiếng của đoạn văn để đọc chuẩn giọng bản xứ (không dịch văn bản). Nút nghe thử cũng đọc câu mẫu bằng tiếng này. Tự nhận: có dấu tiếng Việt thì đọc tiếng Việt, chữ Nhật/Hàn thì đọc tiếng Nhật/Hàn, còn lại đọc tiếng Anh."
+      )}
     >
       <Languages className="h-4 w-4 shrink-0 text-brand-500" />
       <span className="shrink-0 font-semibold text-foreground/90">
-        Ngôn ngữ văn bản
+        {t("Ngôn ngữ văn bản")}
       </span>
       <select
         className="w-full min-w-0 rounded-lg border border-border/80 bg-background px-2.5 py-1.5 outline-none focus:border-brand-500"
@@ -119,7 +123,7 @@ export const LanguageSelect: React.FC<{
         onChange={(e) => setLanguage(e.target.value)}
         value={language}
       >
-        <option value="">Tự nhận theo văn bản</option>
+        <option value="">{t("Tự nhận theo văn bản")}</option>
         {languages.map((l) => (
           <option key={l.code} value={l.code}>
             {l.name}

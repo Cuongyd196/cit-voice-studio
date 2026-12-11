@@ -5,6 +5,7 @@ import {
   Cpu,
   ExternalLink,
   FolderOpen,
+  Languages,
   Layers,
   Mic,
   Plug,
@@ -16,12 +17,14 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useId, useRef, useState } from "react";
+import { t, uiLanguage, uiLocale } from "@/i18n";
 import type { AppUpdateInfo } from "../api";
 import { checkServerHealth, fetchServerPort, saveServerPort } from "../api";
 import type { AppSettings, VoiceOption } from "../types";
 import { UpdateCheckToggle } from "./AppUpdate";
 import { DefaultVoicePicker } from "./DefaultVoicePicker";
 import { GpuMemoryPanel } from "./GpuMemoryPanel";
+import { LanguagePicker } from "./LanguagePicker";
 import { ModelManager } from "./ModelManager";
 import { RemoteAccessPanel } from "./RemoteAccessPanel";
 import { RestartNotice, useAppRestart } from "./RestartNotice";
@@ -41,72 +44,91 @@ function needsServiceUrl(current: string): boolean {
   );
 }
 
+const MARKDOWN_DOC =
+  uiLanguage === "vi" ? "/cit-voice-studio.md" : "/cit-voice-studio.en.md";
+
 // Chỉ liệt kê API công khai, khớp với /openapi.json và cit-voice-studio.md.
 // Khi thêm đường dẫn API công khai, cập nhật danh sách này.
 const API_ENDPOINTS = [
-  { method: "GET", path: "/health", desc: "Trạng thái máy chủ, tên mô hình" },
-  { method: "GET", path: "/voices", desc: "Danh sách giọng đọc" },
-  { method: "POST", path: "/stream", desc: "Đọc theo thời gian thực (PCM)" },
-  { method: "POST", path: "/api/tts/generate", desc: "Văn bản thành WAV/MP3" },
+  {
+    method: "GET",
+    path: "/health",
+    desc: t("Trạng thái máy chủ, tên mô hình"),
+  },
+  { method: "GET", path: "/voices", desc: t("Danh sách giọng đọc") },
+  { method: "POST", path: "/stream", desc: t("Đọc theo thời gian thực (PCM)") },
+  {
+    method: "POST",
+    path: "/api/tts/generate",
+    desc: t("Văn bản thành WAV/MP3"),
+  },
   {
     method: "POST",
     path: "/api/tts/generate-with-subtitles",
-    desc: "Audio kèm phụ đề .srt",
+    desc: t("Audio kèm phụ đề .srt"),
   },
   {
     method: "POST",
     path: "/api/tts/conversation",
-    desc: "Hội thoại nhiều người nói",
+    desc: t("Hội thoại nhiều người nói"),
   },
   {
     method: "GET",
-    path: "/cit-voice-studio.md",
-    desc: "Tài liệu Markdown cho AI Agent",
+    path: MARKDOWN_DOC,
+    desc: t("Tài liệu Markdown cho AI Agent"),
   },
 ] as const;
 
 const SETTINGS_SECTIONS = [
   {
     id: "models",
-    label: "Mô hình AI",
+    label: t("Mô hình AI"),
     icon: Layers,
-    description: "Chọn mô hình phù hợp với máy và nhu cầu đọc của bạn.",
+    description: t("Chọn mô hình phù hợp với máy và nhu cầu đọc của bạn."),
+  },
+  {
+    id: "language",
+    label: t("Ngôn ngữ"),
+    icon: Languages,
+    description: t("Ngôn ngữ hiển thị của ứng dụng."),
   },
   {
     id: "voice",
-    label: "Giọng đọc",
+    label: t("Giọng đọc"),
     icon: Mic,
-    description: "Giọng đọc được chọn sẵn khi mở ứng dụng.",
+    description: t("Giọng đọc được chọn sẵn khi mở ứng dụng."),
   },
   {
     id: "files",
-    label: "Lưu file",
+    label: t("Lưu file"),
     icon: FolderOpen,
-    description: "Thư mục lưu audio, phụ đề và việc mở file sau khi lưu.",
+    description: t("Thư mục lưu audio, phụ đề và việc mở file sau khi lưu."),
   },
   {
     id: "connection",
-    label: "Kết nối",
+    label: t("Kết nối"),
     icon: Server,
-    description: "Cổng máy chủ của ứng dụng.",
+    description: t("Cổng máy chủ của ứng dụng."),
   },
   {
     id: "network",
-    label: "Mạng LAN",
+    label: t("Mạng LAN"),
     icon: Wifi,
-    description: "Quản lý quyền gọi API từ các máy trong cùng mạng.",
+    description: t("Quản lý quyền gọi API từ các máy trong cùng mạng."),
   },
   {
     id: "updates",
-    label: "Cập nhật & thông tin",
+    label: t("Cập nhật & thông tin"),
     icon: RefreshCw,
-    description: "Tuỳ chọn kiểm tra phiên bản mới và thông tin âm thanh.",
+    description: t("Tuỳ chọn kiểm tra phiên bản mới và thông tin âm thanh."),
   },
   {
     id: "api",
-    label: "Tích hợp API",
+    label: t("Tích hợp API"),
     icon: Plug,
-    description: "Kết nối CIT Voice Studio với ứng dụng và quy trình của bạn.",
+    description: t(
+      "Kết nối CIT Voice Studio với ứng dụng và quy trình của bạn."
+    ),
   },
 ] as const;
 type SettingsSection = (typeof SETTINGS_SECTIONS)[number]["id"];
@@ -227,7 +249,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
     const controller = new AbortController();
     setPortReady(false);
-    setPortMessage("Đang đọc cấu hình cổng server...");
+    setPortMessage(t("Đang đọc cấu hình cổng server..."));
     fetchServerPort(settings.apiUrl, controller.signal)
       .then((result) => {
         if (controller.signal.aborted) {
@@ -242,7 +264,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       .catch(() => {
         if (!controller.signal.aborted) {
           setPortMessage(
-            "Không đọc được cấu hình cổng. Hãy kết nối tới server và mở lại Cài đặt."
+            t(
+              "Không đọc được cấu hình cổng. Hãy kết nối tới server và mở lại Cài đặt."
+            )
           );
         }
       });
@@ -256,18 +280,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       port < 1 ||
       port > 65_535
     ) {
-      setPortMessage("Nhập số cổng từ 1 đến 65535.");
+      setPortMessage(t("Nhập số cổng từ 1 đến 65535."));
       return;
     }
     setPortSaving(true);
-    setPortMessage("Đang lưu cổng server...");
+    setPortMessage(t("Đang lưu cổng server..."));
     try {
       const result = await saveServerPort(settings.apiUrl, port);
       setActivePort(result.active_port);
       if (result.port === result.active_port) {
         setPendingPort(null);
         setPortMessage(
-          `✓ Đã lưu. Cổng ${result.port} đang chạy sẵn, không cần khởi động lại.`
+          t(
+            "✓ Đã lưu. Cổng {0} đang chạy sẵn, không cần khởi động lại.",
+            result.port
+          )
         );
         return;
       }
@@ -278,7 +305,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       }
     } catch {
       setPortMessage(
-        "Không lưu được cổng server. Kiểm tra kết nối và thử lại."
+        t("Không lưu được cổng server. Kiểm tra kết nối và thử lại.")
       );
     } finally {
       setPortSaving(false);
@@ -286,23 +313,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   // Ví dụ Python dùng được trên Windows; tránh cú pháp xuống dòng riêng của Unix.
-  const apiExample = `import json, urllib.request
-
-body = json.dumps({
-    "text": "Xin chào từ ứng dụng khác",
-    "voice_id": "Minh Đức",
-    "speed": 1.0,
-}).encode()
-
-req = urllib.request.Request(
-    "${apiUrl.replace(/\/$/, "")}/api/tts/generate",
-    data=body,
-    headers={"Content-Type": "application/json"},
-    # Gọi từ máy khác: đổi 127.0.0.1 thành IP máy này và thêm
-    # "X-API-Key": "<khoá trong Cài đặt>" vào headers.
-)
-with urllib.request.urlopen(req) as r:
-    open("giong-noi.wav", "wb").write(r.read())`;
+  const apiExample = t(
+    'import json, urllib.request\n\nbody = json.dumps({\n    "text": "Xin chào từ ứng dụng khác",\n    "voice_id": "Minh Đức",\n    "speed": 1.0,\n}).encode()\n\nreq = urllib.request.Request(\n    "{0}/api/tts/generate",\n    data=body,\n    headers={"Content-Type": "application/json"},\n    # Gọi từ máy khác: đổi 127.0.0.1 thành IP máy này và thêm\n    # "X-API-Key": "<khoá trong Cài đặt>" vào headers.\n)\nwith urllib.request.urlopen(req) as r:\n    open("giong-noi.wav", "wb").write(r.read())',
+    apiUrl.replace(/\/$/, "")
+  );
 
   const handleCopyExample = () => {
     navigator.clipboard.writeText(apiExample);
@@ -316,34 +330,44 @@ with urllib.request.urlopen(req) as r:
 
   const handleTestConnection = async () => {
     setTestStatus("testing");
-    setTestMessage("Đang kiểm tra kết nối...");
+    setTestMessage(t("Đang kiểm tra kết nối..."));
     try {
       const res = await checkServerHealth(apiUrl.trim());
       if (res.status === "loading") {
         setTestStatus("success");
         setTestMessage(
-          `Đã kết nối tới dịch vụ. ${res.message || "Mô hình đang nạp, vui lòng chờ."}`
+          t(
+            "Đã kết nối tới dịch vụ. {0}",
+            res.message || t("Mô hình đang nạp, vui lòng chờ.")
+          )
         );
         return;
       }
       if (res.status === "error") {
         setTestStatus("error");
         setTestMessage(
-          `Đã kết nối tới dịch vụ, nhưng mô hình gặp lỗi: ${res.message || "Không nạp được mô hình."}`
+          t(
+            "Đã kết nối tới dịch vụ, nhưng mô hình gặp lỗi: {0}",
+            res.message || t("Không nạp được mô hình.")
+          )
         );
         return;
       }
       if (res.status !== "ok") {
-        throw new Error("Máy chủ trả về trạng thái không hợp lệ.");
+        throw new Error(t("Máy chủ trả về trạng thái không hợp lệ."));
       }
       setTestStatus("success");
       setTestMessage(
-        `Kết nối thành công! Server: ${res.engine} (Tần số: ${res.sample_rate / 1000} kHz)`
+        t(
+          "Kết nối thành công! Server: {0} (Tần số: {1} kHz)",
+          res.engine,
+          res.sample_rate / 1000
+        )
       );
     } catch (e) {
       setTestStatus("error");
       setTestMessage(
-        `Lỗi kết nối: ${e instanceof Error ? e.message : String(e)}`
+        t("Lỗi kết nối: {0}", e instanceof Error ? e.message : String(e))
       );
     }
   };
@@ -376,12 +400,12 @@ with urllib.request.urlopen(req) as r:
               <Settings2 size={22} />
             </span>
             <div>
-              <h2 id={titleId}>Cài đặt</h2>
-              <p>CIT Voice Studio · Tuỳ chỉnh không gian làm việc</p>
+              <h2 id={titleId}>{t("Cài đặt")}</h2>
+              <p>{t("CIT Voice Studio · Tuỳ chỉnh không gian làm việc")}</p>
             </div>
           </div>
           <button
-            aria-label="Đóng cài đặt"
+            aria-label={t("Đóng cài đặt")}
             className="studio-icon-button"
             onClick={onClose}
             ref={closeRef}
@@ -391,8 +415,10 @@ with urllib.request.urlopen(req) as r:
           </button>
         </header>
         <div className="settings-body">
-          <nav aria-label="Danh mục cài đặt" className="settings-nav">
-            <span className="settings-nav-label">Tuỳ chỉnh ứng dụng</span>
+          <nav aria-label={t("Danh mục cài đặt")} className="settings-nav">
+            <span className="settings-nav-label">
+              {t("Tuỳ chỉnh ứng dụng")}
+            </span>
             {SETTINGS_SECTIONS.map((item) => (
               <button
                 aria-current={section === item.id ? "page" : undefined}
@@ -427,6 +453,11 @@ with urllib.request.urlopen(req) as r:
                 key={modelVersion}
               />
             </div>
+            <div className="settings-section" hidden={section !== "language"}>
+              <div className="settings-card">
+                <LanguagePicker apiUrl={settings.apiUrl} />
+              </div>
+            </div>
             <div className="settings-section" hidden={section !== "voice"}>
               <div className="settings-card">
                 <DefaultVoicePicker
@@ -445,10 +476,10 @@ with urllib.request.urlopen(req) as r:
               {showServiceUrl && (
                 <div className="settings-card space-y-3">
                   <label className="settings-card-title" htmlFor={urlId}>
-                    Địa chỉ dịch vụ giọng nói
+                    {t("Địa chỉ dịch vụ giọng nói")}
                   </label>
                   <p className="settings-help">
-                    Giữ địa chỉ mặc định nếu dịch vụ chạy trên máy này.
+                    {t("Giữ địa chỉ mặc định nếu dịch vụ chạy trên máy này.")}
                   </p>
                   <div className="settings-field-row">
                     <input
@@ -471,10 +502,10 @@ with urllib.request.urlopen(req) as r:
                       {testStatus === "testing" ? (
                         <>
                           <RefreshCw className="h-3.5 w-3.5 animate-spin text-amber-500" />
-                          <span>Đang kiểm tra...</span>
+                          <span>{t("Đang kiểm tra...")}</span>
                         </>
                       ) : (
-                        <span>Kiểm tra</span>
+                        <span>{t("Kiểm tra")}</span>
                       )}
                     </button>
                     <button
@@ -483,7 +514,7 @@ with urllib.request.urlopen(req) as r:
                       onClick={handleSaveUrl}
                       type="button"
                     >
-                      Lưu
+                      {t("Lưu")}
                     </button>
                   </div>
                   {testStatus !== "idle" && (
@@ -511,12 +542,14 @@ with urllib.request.urlopen(req) as r:
 
               <div className="settings-card space-y-3">
                 <label className="settings-card-title" htmlFor={portId}>
-                  Cổng khi khởi động ứng dụng
+                  {t("Cổng khi khởi động ứng dụng")}
                 </label>
                 <p className="settings-help">
-                  Mặc định 8001
-                  {activePort === null ? "" : ` · Đang chạy: ${activePort}`}.
-                  Nếu cổng bận, app chọn cổng trống tiếp theo.
+                  {t("Mặc định 8001")}
+                  {activePort === null
+                    ? ""
+                    : t(" · Đang chạy: {0}", activePort)}
+                  {t(". Nếu cổng bận, app chọn cổng trống tiếp theo.")}
                 </p>
                 <div className="settings-field-row">
                   <input
@@ -536,7 +569,7 @@ with urllib.request.urlopen(req) as r:
                     onClick={() => setServerPort("8001")}
                     type="button"
                   >
-                    Mặc định 8001
+                    {t("Mặc định 8001")}
                   </button>
                   <button
                     className="studio-primary rounded-xl bg-brand-600 px-3 py-2 text-white disabled:opacity-50"
@@ -544,7 +577,7 @@ with urllib.request.urlopen(req) as r:
                     onClick={() => handleSavePort()}
                     type="button"
                   >
-                    {portSaving ? "Đang lưu..." : "Lưu cổng"}
+                    {portSaving ? t("Đang lưu...") : t("Lưu cổng")}
                   </button>
                 </div>
                 {appRestart.supported && (
@@ -554,7 +587,7 @@ with urllib.request.urlopen(req) as r:
                     onClick={() => handleSavePort(true)}
                     type="button"
                   >
-                    Lưu &amp; khởi động lại
+                    {t("Lưu & khởi động lại")}
                   </button>
                 )}
                 {appRestart.restarting ? (
@@ -563,13 +596,14 @@ with urllib.request.urlopen(req) as r:
                     className="font-medium text-amber-700 dark:text-amber-300"
                     role="status"
                   >
-                    Đang khởi động lại… cửa sổ sẽ đóng rồi tự mở lại sau vài
-                    giây.
+                    {t(
+                      "Đang khởi động lại… cửa sổ sẽ đóng rồi tự mở lại sau vài giây."
+                    )}
                   </p>
                 ) : pendingPort === null ? null : (
                   <RestartNotice
                     apiUrl={settings.apiUrl}
-                    message={`Đã lưu cổng ${pendingPort}.`}
+                    message={t("Đã lưu cổng {0}.", pendingPort)}
                   />
                 )}
                 {appRestart.error && (
@@ -605,23 +639,23 @@ with urllib.request.urlopen(req) as r:
               <div className="settings-card space-y-3">
                 <h4 className="settings-card-title">
                   <Cpu size={16} />
-                  Thông tin âm thanh
+                  {t("Thông tin âm thanh")}
                 </h4>
                 <dl className="settings-facts">
                   <div>
-                    <dt>Tần số mẫu</dt>
-                    <dd>{settings.sampleRate.toLocaleString("vi-VN")} Hz</dd>
+                    <dt>{t("Tần số mẫu")}</dt>
+                    <dd>{settings.sampleRate.toLocaleString(uiLocale)} Hz</dd>
                   </div>
                   <div>
-                    <dt>Nhân bản giọng</dt>
-                    <dd>Đọc câu đồng ý qua micro</dd>
+                    <dt>{t("Nhân bản giọng")}</dt>
+                    <dd>{t("Đọc câu đồng ý qua micro")}</dd>
                   </div>
                   <div>
-                    <dt>Hội thoại</dt>
-                    <dd>Nhiều người nói</dd>
+                    <dt>{t("Hội thoại")}</dt>
+                    <dd>{t("Nhiều người nói")}</dd>
                   </div>
                   <div>
-                    <dt>Định dạng xuất</dt>
+                    <dt>{t("Định dạng xuất")}</dt>
                     <dd>WAV, MP3</dd>
                   </div>
                 </dl>
@@ -633,30 +667,34 @@ with urllib.request.urlopen(req) as r:
                 <div className="settings-docs-text">
                   <h4 className="settings-card-title">
                     <BookOpen size={16} />
-                    Tài liệu API
+                    {t("Tài liệu API")}
                   </h4>
                   <p className="settings-help">
-                    Mô tả đầy đủ tham số và thử gọi trực tiếp trên trình duyệt.
+                    {t(
+                      "Mô tả đầy đủ tham số và thử gọi trực tiếp trên trình duyệt."
+                    )}
                   </p>
                 </div>
                 <div className="settings-docs-actions">
                   <a
                     className="settings-docs-primary"
-                    href={`${apiBase}/docs`}
+                    href={`${apiBase}/docs?lang=${uiLanguage}`}
                     rel="noreferrer"
                     target="_blank"
                   >
-                    Mở tài liệu (Swagger)
+                    {t("Mở tài liệu (Swagger)")}
                     <ExternalLink size={14} />
                   </a>
                   <a
                     className="settings-docs-secondary"
-                    href={`${apiBase}/cit-voice-studio.md`}
+                    href={`${apiBase}${MARKDOWN_DOC}`}
                     rel="noreferrer"
                     target="_blank"
-                    title="Tài liệu Markdown để đưa cho AI Agent (ChatGPT, Claude…)"
+                    title={t(
+                      "Tài liệu Markdown để đưa cho AI Agent (ChatGPT, Claude…)"
+                    )}
                   >
-                    Bản cho AI Agent (.md)
+                    {t("Bản cho AI Agent (.md)")}
                     <ExternalLink size={14} />
                   </a>
                 </div>
@@ -664,19 +702,21 @@ with urllib.request.urlopen(req) as r:
               <div className="settings-card">
                 <div className="space-y-4">
                   <p className="settings-help">
-                    Khi ứng dụng đang chạy, nó mở sẵn một máy chủ API. Phần mềm
-                    khác{" "}
+                    {t(
+                      "Khi ứng dụng đang chạy, nó mở sẵn một máy chủ API. Phần mềm khác"
+                    )}{" "}
                     <strong className="text-foreground">
-                      trên cùng máy này
+                      {t("trên cùng máy này")}
                     </strong>{" "}
-                    có thể gọi vào để tạo giọng nói, không cần khoá. Máy khác
-                    trong mạng LAN: bật{" "}
+                    {t(
+                      "có thể gọi vào để tạo giọng nói, không cần khoá. Máy khác trong mạng LAN: bật"
+                    )}{" "}
                     <strong className="text-foreground">
-                      Cho máy khác truy cập API
+                      {t("Cho máy khác truy cập API")}
                     </strong>{" "}
-                    trong mục Mạng LAN, đổi{" "}
-                    <code className="font-mono">127.0.0.1</code> thành IP máy
-                    này và gửi kèm header{" "}
+                    {t("trong mục Mạng LAN, đổi")}{" "}
+                    <code className="font-mono">127.0.0.1</code>{" "}
+                    {t("thành IP máy này và gửi kèm header")}{" "}
                     <code className="font-mono">X-API-Key</code>.
                   </p>
 
@@ -684,9 +724,9 @@ with urllib.request.urlopen(req) as r:
                     <table className="w-full">
                       <thead>
                         <tr>
-                          <th scope="col">Phương thức</th>
-                          <th scope="col">Đường dẫn</th>
-                          <th scope="col">Chức năng</th>
+                          <th scope="col">{t("Phương thức")}</th>
+                          <th scope="col">{t("Đường dẫn")}</th>
+                          <th scope="col">{t("Chức năng")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -711,7 +751,7 @@ with urllib.request.urlopen(req) as r:
                   <div>
                     <div className="mb-1 flex items-center justify-between">
                       <h4 className="settings-card-title">
-                        Ví dụ tạo giọng nói
+                        {t("Ví dụ tạo giọng nói")}
                       </h4>
                       <button
                         className="flex items-center gap-1 rounded-md border border-border/60 bg-secondary px-2 py-1 font-medium transition-colors hover:bg-secondary/80"
@@ -721,10 +761,12 @@ with urllib.request.urlopen(req) as r:
                         {copiedExample ? (
                           <>
                             <CheckCircle2 className="h-3 w-3 text-brand-500" />
-                            <span className="text-brand-500">Đã chép</span>
+                            <span className="text-brand-500">
+                              {t("Đã chép")}
+                            </span>
                           </>
                         ) : (
-                          <span>Sao chép</span>
+                          <span>{t("Sao chép")}</span>
                         )}
                       </button>
                     </div>
@@ -744,7 +786,7 @@ with urllib.request.urlopen(req) as r:
             onClick={onClose}
             type="button"
           >
-            Đóng
+            {t("Đóng")}
           </button>
         </div>
       </div>

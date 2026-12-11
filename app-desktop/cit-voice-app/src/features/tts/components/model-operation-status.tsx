@@ -5,6 +5,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
+import { t } from "@/i18n";
 import type { DownloadState } from "../types";
 
 interface ModelOperationStatusProps {
@@ -25,39 +26,45 @@ function size(bytes: number): string {
 
 function titleFor(status: DownloadState, cancelling: boolean): string {
   if (cancelling && status.state === "downloading") {
-    return "Đang huỷ tải…";
+    return t("Đang huỷ tải…");
   }
   if (status.state === "applying") {
-    return "Đang áp dụng mô hình…";
+    return t("Đang áp dụng mô hình…");
   }
   if (status.state === "downloading") {
     if (status.phase === "gpu_setup") {
-      return "Đang cài bộ hỗ trợ GPU…";
+      return t("Đang cài bộ hỗ trợ GPU…");
     }
     if (status.phase === "addon_setup") {
-      return "Đang cài bộ tách âm…";
+      return t("Đang cài bộ tách âm…");
     }
-    return status.pack ? "Đang tải gói ngôn ngữ…" : "Đang tải mô hình…";
+    return status.pack ? t("Đang tải gói ngôn ngữ…") : t("Đang tải mô hình…");
   }
   if (status.state === "ready") {
-    return status.pack ? "Đã thêm ngôn ngữ" : "Mô hình đã sẵn sàng";
+    return status.pack ? t("Đã thêm ngôn ngữ") : t("Mô hình đã sẵn sàng");
   }
-  return status.state === "cancelled" ? "Đã huỷ tải" : "Chưa hoàn tất thao tác";
+  return status.state === "cancelled"
+    ? t("Đã huỷ tải")
+    : t("Chưa hoàn tất thao tác");
 }
 
 function helpFor(status: DownloadState, measured: boolean): string {
   if (status.state === "applying") {
-    return "Đang nạp dữ liệu vào bộ nhớ.";
+    return t("Đang nạp dữ liệu vào bộ nhớ.");
   }
   if (status.phase === "gpu_setup") {
-    return "Đang chuẩn bị thư viện GPU. Lần đầu có thể mất vài phút.";
+    return t("Đang chuẩn bị thư viện GPU. Lần đầu có thể mất vài phút.");
   }
   if (status.phase === "addon_setup") {
-    return "Đang tải và cài bộ tách âm từ PyPI vào thư mục riêng. Lần đầu có thể mất vài phút.";
+    return t(
+      "Đang tải và cài bộ tách âm từ PyPI vào thư mục riêng. Lần đầu có thể mất vài phút."
+    );
   }
   return measured
-    ? "Tải xong, ứng dụng sẽ tự áp dụng mô hình."
-    : "Đang kiểm tra các file cần tải. Tiến độ sẽ hiện khi bắt đầu nhận dữ liệu.";
+    ? t("Tải xong, ứng dụng sẽ tự áp dụng mô hình.")
+    : t(
+        "Đang kiểm tra các file cần tải. Tiến độ sẽ hiện khi bắt đầu nhận dữ liệu."
+      );
 }
 
 function iconFor(running: boolean, failure: boolean, ready: boolean) {
@@ -128,7 +135,7 @@ export function ModelOperationStatus({
           onClick={onRetry}
           type="button"
         >
-          <Download aria-hidden="true" size={14} /> Thử lại
+          <Download aria-hidden="true" size={14} /> {t("Thử lại")}
         </button>
       )}
     </section>
@@ -152,14 +159,14 @@ function OperationProgress({
       <div
         aria-label={
           status.state === "applying"
-            ? "Tiến trình áp dụng mô hình"
-            : "Tiến trình tải mô hình"
+            ? t("Tiến trình áp dụng mô hình")
+            : t("Tiến trình tải mô hình")
         }
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={measured ? percent : undefined}
         aria-valuetext={
-          measured ? `${percent}%` : "Đang xử lý, chưa có phần trăm tiến độ"
+          measured ? `${percent}%` : t("Đang xử lý, chưa có phần trăm tiến độ")
         }
         className="model-operation-track"
         role="progressbar"
@@ -173,8 +180,8 @@ function OperationProgress({
         <span className="model-operation-file" title={status.current_file}>
           {status.current_file ||
             (status.state === "applying"
-              ? "Đang khởi tạo mô hình"
-              : "Đang chuẩn bị…")}
+              ? t("Đang khởi tạo mô hình")
+              : t("Đang chuẩn bị…"))}
         </span>
         {measured && (
           <strong>
@@ -190,7 +197,7 @@ function OperationProgress({
           type="button"
         >
           <X aria-hidden="true" size={14} />
-          {cancelling ? "Đang huỷ…" : "Huỷ tải"}
+          {cancelling ? t("Đang huỷ…") : t("Huỷ tải")}
         </button>
       )}
     </>

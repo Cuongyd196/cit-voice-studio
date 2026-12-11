@@ -75,7 +75,9 @@ uv run pyinstaller --clean --noconfirm --onedir \
     --exclude-module torch --exclude-module torchaudio --exclude-module transformers \
     --exclude-module webview \
     --add-data "docs/cit-voice-studio.md:." \
+    --add-data "docs/cit-voice-studio.en.md:." \
     --add-data "DIEU-KHOAN.md:." \
+    --add-data "TERMS.en.md:." \
     --add-data "app-desktop/cit-voice-app/dist:app-desktop/cit-voice-app/dist" \
     --add-binary "${UV_BIN}:tools" \
     --collect-all onnxruntime --collect-all sea_g2p --collect-all soundfile \
@@ -92,7 +94,7 @@ uv run pyinstaller --clean --noconfirm --onedir \
     apps/desktop_app.py
 
 mv "dist/${NAME}" "$OUT"
-cp LICENSE NOTICE THIRD-PARTY-NOTICES.md PRIVACY.md DIEU-KHOAN.md packaging/linux/HUONG-DAN.txt "$OUT/"
+cp LICENSE NOTICE THIRD-PARTY-NOTICES.md PRIVACY.md DIEU-KHOAN.md TERMS.en.md packaging/linux/HUONG-DAN.txt "$OUT/"
 
 if [[ $WITH_MODELS == 1 && -d models/hf_cache ]]; then
     # Như bản Windows: chép THEO DANH SÁCH (Turbo int8 + codec, ~312 MB), không chép

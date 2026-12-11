@@ -1,4 +1,4 @@
-"""Sinh build/DIEU-KHOAN.txt (UTF-8 có BOM) từ DIEU-KHOAN.md cho trang điều khoản của
+"""Sinh build/DIEU-KHOAN.txt và build/TERMS.en.txt (UTF-8 có BOM) từ bản .md cho trang điều khoản của
 trình cài Inno Setup - Inno hiện file .txt nguyên văn nên bỏ ký hiệu markdown.
 
 DIEU-KHOAN.md ngắt dòng bằng tay (~88 ký tự). Khung điều khoản của Inno hẹp hơn và tự
@@ -37,8 +37,9 @@ def _unwrap(text: str) -> str:
     return "\n".join(out)
 
 
-def write(out: Path = ROOT / "build" / "DIEU-KHOAN.txt") -> Path:
-    text = (ROOT / "DIEU-KHOAN.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+def write(out: Path | None = None, name: str = "DIEU-KHOAN") -> Path:
+    out = out or ROOT / "build" / f"{name}.txt"
+    text = (ROOT / f"{name}.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     text = _unwrap(text)
     # Tiêu đề mục (##) viết hoa cho dễ nhận ra trong file chữ thường; giữ tên văn bản (#).
     text = re.sub(r"^##+\s*(.+)$", lambda m: m.group(1).upper(), text, flags=re.M)
@@ -51,4 +52,5 @@ def write(out: Path = ROOT / "build" / "DIEU-KHOAN.txt") -> Path:
 
 
 if __name__ == "__main__":
-    print(f"[+] {write()}")
+    for _name in ("DIEU-KHOAN", "TERMS.en"):
+        print(f"[+] {write(name=_name)}")

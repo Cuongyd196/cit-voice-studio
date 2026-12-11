@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { t, uiLocale } from "@/i18n";
 import { type DubStats, dubSrtToHistory, type SrtCue } from "../api";
 import { downloadBlobAsFile } from "../audio-engine";
 import { downloadHistoryAudio, fromServer, srtBlob } from "../history";
@@ -47,13 +48,17 @@ function clock(seconds: number): string {
 }
 
 function describeStats(stats: DubStats): string {
-  const parts = [`Đã lồng tiếng ${stats.cues} câu`];
+  const parts = [t("Đã lồng tiếng {0} câu", stats.cues)];
   if (stats.sped_up > 0) {
-    parts.push(`${stats.sped_up} câu được đọc nhanh hơn cho vừa mốc`);
+    parts.push(t("{0} câu được đọc nhanh hơn cho vừa mốc", stats.sped_up));
   }
   if (stats.pushed > 0) {
     parts.push(
-      `${stats.pushed} câu bị lùi mốc (tối đa ${stats.max_push_seconds.toLocaleString("vi-VN")} giây) - tải phụ đề đã chỉnh để khớp`
+      t(
+        "{0} câu bị lùi mốc (tối đa {1} giây) - tải phụ đề đã chỉnh để khớp",
+        stats.pushed,
+        stats.max_push_seconds.toLocaleString(uiLocale)
+      )
     );
   }
   return `${parts.join(", ")}.`;
@@ -160,17 +165,17 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
           <div className="flex items-center gap-2 border-border/60 border-b pb-3">
             <Clapperboard className="h-5 w-5 text-brand-500" />
             <h3 className="flex-1 font-bold text-foreground text-sm">
-              Lồng tiếng theo phụ đề
+              {t("Lồng tiếng theo phụ đề")}
             </h3>
             <button
               className="flex items-center gap-1 rounded-lg px-2 py-1 text-muted-foreground text-xs hover:bg-secondary/80 hover:text-foreground disabled:opacity-40"
               disabled={running}
               onClick={onClose}
-              title="Chọn file khác"
+              title={t("Chọn file khác")}
               type="button"
             >
               <X className="h-3.5 w-3.5" />
-              <span>Chọn file khác</span>
+              <span>{t("Chọn file khác")}</span>
             </button>
           </div>
 
@@ -179,7 +184,7 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
             <div className="min-w-0">
               <p className="truncate font-semibold">{fileName}</p>
               <p className="text-muted-foreground">
-                {cues.length} câu · dài {clock(durationSeconds)}
+                {cues.length} {t("câu · dài")} {clock(durationSeconds)}
               </p>
             </div>
           </div>
@@ -188,7 +193,7 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
             <LanguageSelect className="col-span-2" disabled={running} />
             <label className="col-span-2 space-y-1">
               <span className="font-semibold text-foreground/90">
-                Giọng đọc
+                {t("Giọng đọc")}
               </span>
               <select
                 className="w-full rounded-lg border border-border/80 bg-background px-2.5 py-1.5 outline-none focus:border-brand-500"
@@ -209,7 +214,7 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
             </label>
             <label className="col-span-2 space-y-1">
               <span className="font-semibold text-foreground/90">
-                Tốc độ đọc: {speed.toFixed(2)}x
+                {t("Tốc độ đọc:")} {speed.toFixed(2)}x
               </span>
               <input
                 className="w-full accent-brand-500"
@@ -225,9 +230,9 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
           </div>
 
           <p className="text-[12px] text-muted-foreground leading-relaxed">
-            Mỗi câu được đặt đúng mốc phụ đề. Câu dài hơn khung sẽ được đọc
-            nhanh hơn (tối đa 1,5 lần); vẫn chưa vừa thì lấn sang khoảng lặng
-            hoặc đẩy câu sau lùi lại, không cắt chữ.
+            {t(
+              "Mỗi câu được đặt đúng mốc phụ đề. Câu dài hơn khung sẽ được đọc nhanh hơn (tối đa 1,5 lần); vẫn chưa vừa thì lấn sang khoảng lặng hoặc đẩy câu sau lùi lại, không cắt chữ."
+            )}
           </p>
 
           {running ? (
@@ -237,7 +242,9 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
               type="button"
             >
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Đang lồng tiếng… {clock(elapsed)} - bấm để dừng</span>
+              <span>
+                {t("Đang lồng tiếng…")} {clock(elapsed)} {t("- bấm để dừng")}
+              </span>
               <Square className="h-3.5 w-3.5" />
             </button>
           ) : (
@@ -248,7 +255,7 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
               type="button"
             >
               <Mic className="h-4 w-4" />
-              <span>Lồng tiếng</span>
+              <span>{t("Lồng tiếng")}</span>
             </button>
           )}
 
@@ -264,8 +271,8 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
               <div className="flex items-start gap-2 text-brand-700 dark:text-brand-300">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  {describeStats(result.stats)} Đã lưu vào Bản đã tạo, đang phát
-                  ở thanh dưới.
+                  {describeStats(result.stats)}{" "}
+                  {t("Đã lưu vào Bản đã tạo, đang phát ở thanh dưới.")}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -287,7 +294,7 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
                     type="button"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    Phụ đề đã chỉnh (.srt)
+                    {t("Phụ đề đã chỉnh (.srt)")}
                   </button>
                 )}
               </div>
@@ -299,12 +306,13 @@ export const SrtDubbing: React.FC<SrtDubbingProps> = ({
       <div className="lg:col-span-7">
         <div className="srt-cues">
           <h3>
-            Các câu thoại <span className="srt-count">{cues.length}</span>
+            {t("Các câu thoại")}{" "}
+            <span className="srt-count">{cues.length}</span>
           </h3>
           <div aria-hidden="true" className="srt-cue srt-cue-head">
             <span>#</span>
-            <span>Thời gian</span>
-            <span>Nội dung</span>
+            <span>{t("Thời gian")}</span>
+            <span>{t("Nội dung")}</span>
           </div>
           <ol>
             {cues.map((c, i) => (

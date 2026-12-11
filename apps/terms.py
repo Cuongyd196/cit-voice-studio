@@ -1,7 +1,8 @@
 """Điều khoản sử dụng (DIEU-KHOAN.md): người dùng phải đồng ý khi mở app lần đầu.
 
 Dấu đồng ý chỉ nằm trên máy người dùng, không gửi đi đâu. Đổi TERMS_VERSION (và dòng
-"Phiên bản điều khoản" trong DIEU-KHOAN.md) thì mọi người được hỏi lại.
+"Phiên bản điều khoản" trong DIEU-KHOAN.md, "Terms version" trong bản dịch
+TERMS.en.md) thì mọi người được hỏi lại.
 """
 from __future__ import annotations
 
@@ -27,14 +28,14 @@ def terms_path() -> Path:
     return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "CitVoiceStudio" / "terms-accepted.json"
 
 
-def _terms_file() -> Path:
+def _terms_file(lang: str = "vi") -> Path:
     # Bản đóng gói: DIEU-KHOAN.md được --add-data vào _MEIPASS; chạy từ mã nguồn: gốc repo.
     root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
-    return root / "DIEU-KHOAN.md"
+    return root / ("TERMS.en.md" if lang == "en" else "DIEU-KHOAN.md")
 
 
-def terms_text() -> str:
-    return _terms_file().read_text(encoding="utf-8")
+def terms_text(lang: str = "vi") -> str:
+    return _terms_file(lang).read_text(encoding="utf-8")
 
 
 def accepted() -> bool:
@@ -63,8 +64,8 @@ router = APIRouter()
 
 
 @router.get("/api/terms")
-def get_terms():
-    return {"version": TERMS_VERSION, "accepted": accepted(), "text": terms_text()}
+def get_terms(lang: str = "vi"):
+    return {"version": TERMS_VERSION, "accepted": accepted(), "text": terms_text(lang)}
 
 
 @router.post("/api/terms/accept")

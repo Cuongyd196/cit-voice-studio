@@ -310,6 +310,22 @@ def splash_close() -> None:
         pass
 
 
+def _msg(vi: str, en: str) -> str:
+    """Câu cho hộp báo lỗi, theo ngôn ngữ giao diện; chưa chọn thì theo Windows."""
+    try:
+        from apps.ui_prefs import ui_language
+
+        language = ui_language()
+    except Exception:  # lỗi khởi động có thể do chính các thư viện này
+        language = ""
+    if not language and sys.platform == "win32":
+        import ctypes
+
+        # 0x2A = LANG_VIETNAMESE
+        language = "vi" if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x2A else "en"
+    return en if language == "en" else vi
+
+
 def _show_error(title: str, message: str) -> None:
     """Báo lỗi để người dùng thật sự nhìn thấy.
 
@@ -361,7 +377,10 @@ def _reserve_backend_socket(preferred: int, host: str = "127.0.0.1"):
             return listener
         except OSError:
             listener.close()
-    raise RuntimeError(f"Không còn cổng trống gần cổng {preferred}.")
+    raise RuntimeError(_msg(
+        f"Không còn cổng trống gần cổng {preferred}.",
+        f"No free port near port {preferred}.",
+    ))
 
 
 def _reserve_listener(preferred: int):
@@ -601,9 +620,14 @@ def _run_in_browser(reason=None) -> None:
         # Hết đường tự động - phải cho người dùng thấy địa chỉ, không được im lặng.
         _show_error(
             "CIT Voice Studio",
-            "Không mở được cửa sổ ứng dụng lẫn trình duyệt.\n\n"
-            f"Hãy tự mở địa chỉ này bằng trình duyệt:\n{BACKEND_URL}\n\n"
-            "Giữ cửa sổ/ứng dụng này chạy trong lúc sử dụng.",
+            _msg(
+                "Không mở được cửa sổ ứng dụng lẫn trình duyệt.\n\n"
+                f"Hãy tự mở địa chỉ này bằng trình duyệt:\n{BACKEND_URL}\n\n"
+                "Giữ cửa sổ/ứng dụng này chạy trong lúc sử dụng.",
+                "Could not open the app window or a browser.\n\n"
+                f"Please open this address in a browser yourself:\n{BACKEND_URL}\n\n"
+                "Keep this app running while you use it.",
+            ),
         )
 
     # Backend chạy trong daemon thread - main thread phải sống thì server mới còn.
@@ -695,7 +719,7 @@ def main():
         listener = _reserve_listener(PORT)
     except Exception as e:
         splash_close()
-        _show_error("CIT Voice Studio", f"Không khởi động được: {e}")
+        _show_error("CIT Voice Studio", _msg(f"Không khởi động được: {e}", f"Could not start: {e}"))
         return
     PORT = listener.getsockname()[1]
     BACKEND_URL = f"http://127.0.0.1:{PORT}"
@@ -705,12 +729,18 @@ def main():
     log("[Desktop App] Đang khởi động và kiểm tra server...")
     if not wait_for_server(BACKEND_URL, timeout=600.0, thread=backend_thread):
         splash_close()
-        reason = str(_BACKEND_ERROR) if _BACKEND_ERROR else "Server không phản hồi kịp."
+        reason = str(_BACKEND_ERROR) if _BACKEND_ERROR else _msg(
+            "Server không phản hồi kịp.", "The server did not respond in time.")
         _show_error(
-            "CIT Voice Studio - Không khởi động được",
-            "Không mở được server nội bộ.\n\n"
-            f"Chi tiết: {reason}\n\n"
-            f"Xem nhật ký tại: {LOG_FILE}",
+            _msg("CIT Voice Studio - Không khởi động được", "CIT Voice Studio - Could not start"),
+            _msg(
+                "Không mở được server nội bộ.\n\n"
+                f"Chi tiết: {reason}\n\n"
+                f"Xem nhật ký tại: {LOG_FILE}",
+                "Could not start the internal server.\n\n"
+                f"Details: {reason}\n\n"
+                f"See the log at: {LOG_FILE}",
+            ),
         )
         return
 

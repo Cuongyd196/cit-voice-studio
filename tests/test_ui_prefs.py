@@ -69,3 +69,54 @@ def test_trang_web_la_khong_doi_duoc(client):
                    headers={"Origin": "https://evil.example"})
     assert r.status_code == 403
     assert ui_prefs.load() == {}
+
+
+# ---- Ngôn ngữ giao diện ----
+
+@pytest.fixture
+def chua_dung_app(tmp_path, monkeypatch):
+    from apps import terms
+
+    monkeypatch.setattr(terms, "terms_path", lambda: tmp_path / "terms-accepted.json")
+    return terms.terms_path()
+
+
+def test_cai_moi_thi_de_giao_dien_tu_nhan(chua_dung_app):
+    assert ui_prefs.ui_language() == ""
+
+
+def test_nguoi_dung_cu_giu_tieng_viet(chua_dung_app):
+    chua_dung_app.write_text("{}", encoding="utf-8")
+    assert ui_prefs.ui_language() == "vi"
+
+
+def test_co_tuy_chon_cu_thi_giu_tieng_viet(chua_dung_app):
+    ui_prefs.update({"theme": "dark"})
+    assert ui_prefs.ui_language() == "vi"
+
+
+def test_ngon_ngu_da_chon_duoc_uu_tien(chua_dung_app):
+    chua_dung_app.write_text("{}", encoding="utf-8")
+    ui_prefs.update({"language": "en"})
+    assert ui_prefs.ui_language() == "en"
+    assert ui_prefs.update({"language": "\"><script>"})["language"] == "en"
+
+
+def test_trang_chu_gan_ngon_ngu(client, chua_dung_app, tmp_path, monkeypatch):
+    import apps.web_stream as ws
+
+    (tmp_path / "index.html").write_text('<!doctype html>\n<html lang="vi"></html>', encoding="utf-8")
+    monkeypatch.setattr(ws, "DIST_DIR", tmp_path)
+    ui_prefs.update({"language": "en"})
+    assert '<html data-ui-lang="en" lang="vi">' in client.get("/").text
+
+
+@pytest.mark.parametrize(("ghi", "mong"), [("en", "en"), ("vi\r\n", "vi"), ("xx", ""), ("", "")])
+def test_ngon_ngu_chon_trong_bo_cai(chua_dung_app, tmp_path, monkeypatch, ghi, mong):
+    from apps import runtime_paths
+
+    monkeypatch.setattr(runtime_paths, "app_root", lambda: tmp_path)
+    (tmp_path / "setup-language.txt").write_text(ghi, encoding="utf-8")
+    assert ui_prefs.ui_language() == mong
+    ui_prefs.update({"language": "vi"})  # đổi trong app thì app thắng
+    assert ui_prefs.ui_language() == "vi"

@@ -6,6 +6,12 @@ const path = require("node:path");
 const vm = require("node:vm");
 const ts = require("typescript");
 
+// Mã nguồn chỉ cần i18n khi chạy ở đây: giữ nguyên tiếng Việt, không dịch.
+function requireStub(id) {
+  assert.equal(id, "@/i18n");
+  return { localize: (data) => data, t: (text) => text, uiLanguage: "vi" };
+}
+
 function load(name, overrides = {}) {
   const timers = new Map();
   let nextId = 0;
@@ -22,6 +28,7 @@ function load(name, overrides = {}) {
   });
   vm.runInNewContext(outputText, {
     exports,
+    require: requireStub,
     AbortController,
     console,
     setTimeout: (callback) => {

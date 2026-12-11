@@ -106,13 +106,18 @@ Chỉ gửi yêu cầu tạo giọng khi `/health` trả `status: "ok"`. `/strea
 📥 **[Tải xuống file cit-voice-studio.md](/cit-voice-studio.md?download=1)** *(Tải trực tiếp file về máy để nạp vào Cursor, Claude, ChatGPT, AutoGen...)*  
 📄 **[Xem trực tiếp tài liệu Markdown (/cit-voice-studio.md)](/cit-voice-studio.md)** *(Mở đọc và sao chép trực tiếp trên trình duyệt)*  
 📋 **[Đặc tả OpenAPI JSON chuẩn (/openapi.json)](/openapi.json)**
+
+🇬🇧 [English](/docs?lang=en)
 """
 
 app = FastAPI(
     title="CIT Voice Studio TTS API",
     version=APP_VERSION,
     description=DOCS_DESCRIPTION,
+    docs_url=None,  # apps/api_docs.py: /docs theo ngôn ngữ
 )
+from apps import api_docs
+app.include_router(api_docs.make_router(app))
 from apps.server_settings import router as server_settings_router, setup_port
 # API noi bo (chi giao dien cua app dung) an khoi /docs: tai lieu cho phan mem
 # khac chi gom cac API tao giong. Van chay binh thuong, chi khong liet ke.
@@ -143,26 +148,34 @@ app.include_router(terms.router, include_in_schema=False)
 from apps import ui_prefs
 app.include_router(ui_prefs.router, include_in_schema=False)
 
-@app.get("/cit-voice-studio.md", response_class=FileResponse, tags=["Documentation"])
-async def get_cit_voice_studio_doc(download: bool = False):
-    """Tải xuống hoặc đọc file Markdown cit-voice-studio.md hướng dẫn kết nối API cho AI Agent."""
+def _markdown_doc(name: str, download: bool) -> FileResponse:
     from apps.runtime_paths import app_root
     # Bản đóng gói: cạnh file chạy, rồi trong gói (--add-data). Mã nguồn: docs/.
-    candidates = (app_root() / "cit-voice-studio.md", ROOT_DIR / "cit-voice-studio.md",
-                  ROOT_DIR / "docs" / "cit-voice-studio.md")
+    candidates = (app_root() / name, ROOT_DIR / name, ROOT_DIR / "docs" / name)
     doc_path = next((p for p in candidates if p.exists()), candidates[-1])
     if not doc_path.exists():
-        raise HTTPException(status_code=404, detail="File cit-voice-studio.md không tồn tại.")
+        raise HTTPException(status_code=404, detail=f"File {name} không tồn tại.")
     disposition = "attachment" if download else "inline"
     return FileResponse(
         str(doc_path),
         media_type="text/markdown; charset=utf-8",
-        filename="cit-voice-studio.md",
+        filename=name,
         headers={
-            "Content-Disposition": f'{disposition}; filename="cit-voice-studio.md"',
+            "Content-Disposition": f'{disposition}; filename="{name}"',
             "Access-Control-Allow-Origin": "*",
         },
     )
+
+
+@app.get("/cit-voice-studio.md", response_class=FileResponse, tags=["Documentation"])
+async def get_cit_voice_studio_doc(download: bool = False):
+    """Tải xuống hoặc đọc file Markdown cit-voice-studio.md hướng dẫn kết nối API cho AI Agent."""
+    return _markdown_doc("cit-voice-studio.md", download)
+
+
+@app.get("/cit-voice-studio.en.md", response_class=FileResponse, include_in_schema=False)
+async def get_cit_voice_studio_doc_en(download: bool = False):
+    return _markdown_doc("cit-voice-studio.en.md", download)
 
 # Enable CORS for desktop app & local web clients
 app.add_middleware(
@@ -899,7 +912,10 @@ def _synthesize_with_cues(text: str, sr: int, infer_one, speed: float = 1.0, use
 @app.get("/", include_in_schema=False)
 async def ui():
     if (DIST_DIR / "index.html").exists():
-        return FileResponse(DIST_DIR / "index.html", media_type="text/html")
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        # ui_language() chỉ trả "vi", "en" hoặc "" nên ghép thẳng vào HTML được.
+        html = html.replace("<html ", f'<html data-ui-lang="{ui_prefs.ui_language()}" ', 1)
+        return Response(html, media_type="text/html", headers={"Cache-Control": "no-cache"})
     return Response("CIT Voice Studio UI not found. Build the frontend first.", status_code=404, media_type="text/plain")
 
 

@@ -6,6 +6,7 @@
  * - Full WAV blob construction for download & replay
  */
 
+import { t } from "@/i18n";
 import { notifySaved } from "./desktop-files";
 
 export class StreamingAudioEngine {
@@ -323,7 +324,7 @@ export async function downloadBlobAsFile(
         ? "Audio MP3 (*.mp3)"
         : isWav
           ? "Audio WAV (*.wav)"
-          : "Tệp âm thanh";
+          : t("Tệp âm thanh");
 
       const handle = await (window as any).showSaveFilePicker({
         suggestedName: safeFilename,
@@ -370,7 +371,7 @@ export async function downloadBlobAsFile(
     }, 1500);
     return true;
   } catch (err) {
-    console.error("Lỗi khi tải file:", err);
+    console.error(t("Lỗi khi tải file:"), err);
     return false;
   }
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { t } from "@/i18n";
 import {
   cancelModelDownload,
   fetchDownloadStatus,
@@ -151,7 +152,7 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
           ...TRANG_THAI_RONG,
           state: "ready",
           model_id: modelId,
-          message: "Đã áp dụng mô hình. Bạn có thể bắt đầu tạo giọng đọc.",
+          message: t("Đã áp dụng mô hình. Bạn có thể bắt đầu tạo giọng đọc."),
         });
         await refresh();
       } catch (e) {

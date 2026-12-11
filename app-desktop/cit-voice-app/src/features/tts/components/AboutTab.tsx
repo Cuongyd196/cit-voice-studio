@@ -10,6 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import type React from "react";
+import { t, tServer } from "@/i18n";
 import type { AppUpdateInfo } from "../api";
 import { UpdateCheckButton } from "./AppUpdate";
 
@@ -54,9 +55,9 @@ export const AboutTab: React.FC<AboutTabProps> = ({
                 </span>
               </div>
               <p className="mt-1.5 max-w-2xl text-muted-foreground text-sm leading-relaxed">
-                Giải pháp AI chuyển đổi văn bản thành giọng nói (Text-to-Speech)
-                và nhân bản giọng nói (Voice Cloning) Tiếng Việt chất lượng cao,
-                xử lý hoàn toàn cục bộ (On-Device & Offline).
+                {t(
+                  "Giải pháp AI chuyển đổi văn bản thành giọng nói (Text-to-Speech) và nhân bản giọng nói (Voice Cloning) Tiếng Việt chất lượng cao, xử lý hoàn toàn cục bộ (On-Device & Offline)."
+                )}
               </p>
               <div className="mt-3">
                 <UpdateCheckButton
@@ -74,16 +75,18 @@ export const AboutTab: React.FC<AboutTabProps> = ({
               <Cpu className="h-4 w-4 text-brand-500" />
               <div>
                 <div className="font-semibold text-[12px] text-muted-foreground uppercase">
-                  Mô hình AI
+                  {t("Mô hình AI")}
                 </div>
-                <div className="font-bold text-foreground">{engineName}</div>
+                <div className="font-bold text-foreground">
+                  {tServer(engineName)}
+                </div>
               </div>
             </div>
             <div className="flex flex-1 items-center gap-2 rounded-xl border border-border/60 bg-secondary/60 px-3.5 py-2 text-xs md:flex-none">
               <Zap className="h-4 w-4 text-cyan-500" />
               <div>
                 <div className="font-semibold text-[12px] text-muted-foreground uppercase">
-                  Âm thanh
+                  {t("Âm thanh")}
                 </div>
                 <div className="font-bold text-foreground">
                   {sampleRate / 1000} kHz Hi-Fi
@@ -102,10 +105,10 @@ export const AboutTab: React.FC<AboutTabProps> = ({
           </div>
           <div>
             <h4 className="font-bold text-foreground text-xs uppercase tracking-wide">
-              Chất lượng {sampleRate / 1000} kHz Hi-Fi
+              {t("Chất lượng")} {sampleRate / 1000} kHz Hi-Fi
             </h4>
             <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-              Giọng đọc tự nhiên, trong trẻo với công nghệ VieNeu-Codec.
+              {t("Giọng đọc tự nhiên, trong trẻo với công nghệ VieNeu-Codec.")}
             </p>
           </div>
         </div>
@@ -116,11 +119,12 @@ export const AboutTab: React.FC<AboutTabProps> = ({
           </div>
           <div>
             <h4 className="font-bold text-foreground text-xs uppercase tracking-wide">
-              100% Cục bộ & Riêng tư
+              {t("100% Cục bộ & Riêng tư")}
             </h4>
             <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-              Xử lý On-Device trên máy cá nhân, hoàn toàn không gửi văn bản hay
-              audio ra ngoài.
+              {t(
+                "Xử lý On-Device trên máy cá nhân, hoàn toàn không gửi văn bản hay audio ra ngoài."
+              )}
             </p>
           </div>
         </div>
@@ -131,11 +135,12 @@ export const AboutTab: React.FC<AboutTabProps> = ({
           </div>
           <div>
             <h4 className="font-bold text-foreground text-xs uppercase tracking-wide">
-              Nhân bản giọng của bạn
+              {t("Nhân bản giọng của bạn")}
             </h4>
             <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-              Thu micro hoặc nhập file âm thanh (MP3, WAV, M4A) có quyền sử
-              dụng. Giọng và cam kết chỉ lưu trên máy.
+              {t(
+                "Thu micro hoặc nhập file âm thanh (MP3, WAV, M4A) có quyền sử dụng. Giọng và cam kết chỉ lưu trên máy."
+              )}
             </p>
           </div>
         </div>
@@ -147,48 +152,56 @@ export const AboutTab: React.FC<AboutTabProps> = ({
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
           <h3 className="font-bold text-amber-700 text-sm uppercase tracking-wide dark:text-amber-300">
-            Cảnh báo
+            {t("Cảnh báo")}
           </h3>
         </div>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-foreground/90 text-sm leading-relaxed">
           <li>
-            <strong>Cần có quyền sử dụng giọng:</strong> chỉ nhân bản giọng của
-            bạn hoặc giọng được chủ giọng cho phép. Cam kết trong ứng dụng không
-            phải xác minh danh tính hay chứng nhận quyền sở hữu.
+            <strong>{t("Cần có quyền sử dụng giọng:")}</strong>{" "}
+            {t(
+              "chỉ nhân bản giọng của bạn hoặc giọng được chủ giọng cho phép. Cam kết trong ứng dụng không phải xác minh danh tính hay chứng nhận quyền sở hữu."
+            )}
           </li>
           <li>
-            <strong>Không giả mạo giọng người khác</strong> (người thân, người
-            nổi tiếng, cán bộ, cơ quan, doanh nghiệp…) để lừa đảo, vay mượn
-            tiền, bôi nhọ, xúc phạm hay gây hiểu lầm.
+            <strong>{t("Không giả mạo giọng người khác")}</strong>{" "}
+            {t(
+              "(người thân, người nổi tiếng, cán bộ, cơ quan, doanh nghiệp…) để lừa đảo, vay mượn tiền, bôi nhọ, xúc phạm hay gây hiểu lầm."
+            )}
           </li>
           <li>
-            <strong>Tôn trọng bản quyền:</strong> văn bản (sách, truyện, báo)
-            phải là của bạn hoặc đã được phép sử dụng.
+            <strong>{t("Tôn trọng bản quyền:")}</strong>{" "}
+            {t(
+              "văn bản (sách, truyện, báo) phải là của bạn hoặc đã được phép sử dụng."
+            )}
           </li>
           <li>
-            Khi đăng tải công khai nội dung mô phỏng giọng người thật,{" "}
-            <strong>phải ghi rõ “giọng đọc được tạo bằng AI”</strong>.
+            {t("Khi đăng tải công khai nội dung mô phỏng giọng người thật,")}{" "}
+            <strong>{t("phải ghi rõ “giọng đọc được tạo bằng AI”")}</strong>.
           </li>
         </ul>
         <p className="mt-3 border-amber-500/30 border-t pt-2 text-muted-foreground text-xs leading-relaxed">
-          Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo
-          ra. Tác giả CIT Voice Studio, VieNeu-TTS, Blaze AI, Supertone và
-          Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích.
+          {t(
+            "Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, Blaze AI, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích."
+          )}
         </p>
       </div>
 
       {/* 4. Nguồn gốc - một thẻ, không hơn */}
       <div className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
         <p className="text-foreground/90 text-sm leading-relaxed">
-          <strong>CIT Voice Studio</strong> do <strong>Cường IT</strong> phát
-          triển, dựa trên <strong>VieNeu-TTS</strong> của tác giả{" "}
-          <strong>Phạm Nguyễn Ngọc Bảo</strong> (giọng tiếng Việt). Bản cải tiến{" "}
-          <strong>VieNeu-TTS d3</strong> của <strong>Blaze AI</strong> là mô
-          hình tải thêm tuỳ chọn. Giọng nước ngoài dùng{" "}
-          <strong>Supertonic 3</strong> của <strong>Supertone Inc.</strong> và{" "}
-          <strong>Kokoro-82M</strong> của <strong>hexgrad</strong>, tải riêng
-          khi bạn chọn. Ứng dụng độc lập, không phải sản phẩm chính thức của
-          VieNeu-TTS, Blaze AI, Supertone hay Kokoro.
+          <strong>CIT Voice Studio</strong> {t("do")}{" "}
+          <strong>{t("Cường IT")}</strong> {t("phát triển, dựa trên")}{" "}
+          <strong>VieNeu-TTS</strong> {t("của tác giả")}{" "}
+          <strong>{t("Phạm Nguyễn Ngọc Bảo")}</strong>{" "}
+          {t("(giọng tiếng Việt). Bản cải tiến")} <strong>VieNeu-TTS d3</strong>{" "}
+          {t("của")} <strong>Blaze AI</strong>{" "}
+          {t("là mô hình tải thêm tuỳ chọn. Giọng nước ngoài dùng")}{" "}
+          <strong>Supertonic 3</strong> {t("của")}{" "}
+          <strong>Supertone Inc.</strong> {t("và")} <strong>Kokoro-82M</strong>{" "}
+          {t("của")} <strong>hexgrad</strong>
+          {t(
+            ", tải riêng khi bạn chọn. Ứng dụng độc lập, không phải sản phẩm chính thức của VieNeu-TTS, Blaze AI, Supertone hay Kokoro."
+          )}
         </p>
 
         {/* Hai kho ma nguon phai ghi RO cua ai. Truoc day chi co mot lien ket ten
@@ -222,7 +235,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({
 
           <div className="flex flex-wrap items-baseline gap-2 text-xs">
             <span className="w-28 shrink-0 text-muted-foreground">
-              VieNeu-TTS (gốc)
+              {t("VieNeu-TTS (gốc)")}
             </span>
             <a
               className="inline-flex items-center gap-1 font-bold text-brand-600 hover:underline dark:text-brand-400"
@@ -314,11 +327,9 @@ export const AboutTab: React.FC<AboutTabProps> = ({
         {/* Apache 2.0 buoc giu thong bao ban quyen TRONG BAN PHAT HANH (file LICENSE
             + NOTICE di kem bo cai), khong buoc hien thi day du trong giao dien. */}
         <p className="border-border/50 border-t pt-1 text-[12px] text-muted-foreground">
-          Ứng dụng: mã nguồn mở, Apache 2.0 · VieNeu-TTS: Apache 2.0 · VieNeu d3
-          (Blaze AI): Apache 2.0, phân phối lại với sự cho phép của tác giả ·
-          Supertonic 3: OpenRAIL-M (cấm mạo danh, lừa đảo, đăng nội dung AI
-          không ghi rõ) · Kokoro-82M: Apache 2.0 (bộ tách âm tải thêm có phần
-          GPL-3.0, không nằm trong bộ cài).
+          {t(
+            "Ứng dụng: mã nguồn mở, Apache 2.0 · VieNeu-TTS: Apache 2.0 · VieNeu d3 (Blaze AI): Apache 2.0, phân phối lại với sự cho phép của tác giả · Supertonic 3: OpenRAIL-M (cấm mạo danh, lừa đảo, đăng nội dung AI không ghi rõ) · Kokoro-82M: Apache 2.0 (bộ tách âm tải thêm có phần GPL-3.0, không nằm trong bộ cài)."
+          )}
         </p>
       </div>
 
@@ -330,7 +341,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({
           rel="noreferrer"
           target="_blank"
         >
-          <span>Cường IT</span>
+          <span>{t("Cường IT")}</span>
           <ExternalLink className="h-3 w-3 opacity-70" />
         </a>
       </div>

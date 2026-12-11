@@ -1,6 +1,7 @@
 import { Info } from "lucide-react";
 import type React from "react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { t } from "@/i18n";
 
 interface InfoTipProps {
   children: React.ReactNode;
@@ -57,7 +58,7 @@ export function InfoTip({ label, children }: InfoTipProps) {
       <button
         aria-controls={panelId}
         aria-expanded={open}
-        aria-label={`Giải thích ${label}`}
+        aria-label={t("Giải thích {0}", label)}
         className="info-tip-button"
         onClick={(e) => {
           // Nút nằm trong <label> của công tắc: không được bật/tắt công tắc.

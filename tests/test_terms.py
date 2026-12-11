@@ -64,4 +64,22 @@ def test_dieu_khoan_duoc_dong_goi_va_dong_bo():
     root = Path(__file__).resolve().parents[1]
     for script in ("build_desktop_exe.bat", "build_linux.sh", "build_macos.sh"):
         assert "DIEU-KHOAN.md" in (root / "scripts" / script).read_text(encoding="utf-8"), script
-    assert "LicenseFile=build\\DIEU-KHOAN.txt" in (root / "scripts" / "installer.iss").read_text(encoding="utf-8")
+    iss = (root / "scripts" / "installer.iss").read_text(encoding="utf-8")
+    for name in ("DIEU-KHOAN", "TERMS.en"):
+        assert f'LicenseFile: "build\\{name}.txt"' in iss
+
+
+def test_dieu_khoan_tieng_anh_cung_phien_ban(client):
+    body = client.get("/api/terms?lang=en").json()
+    assert f"Terms version: **{terms.TERMS_VERSION}**" in body["text"]
+    assert "Vietnamese version prevails" in body["text"]
+
+
+def test_ban_dich_dieu_khoan_duoc_dong_goi():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    for path in ("scripts/build_desktop_exe.bat", "scripts/build_linux.sh",
+                 "scripts/build_macos.sh", "packaging/docker/Dockerfile",
+                 "packaging/docker/Dockerfile.dockerignore"):
+        assert "TERMS.en.md" in (root / path).read_text(encoding="utf-8"), path

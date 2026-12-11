@@ -22,9 +22,12 @@ const { outputText } = ts.transpileModule(source, {
   },
 });
 const exports = {};
+const requireModule = createRequire(import.meta.url);
 runInNewContext(outputText, {
   exports,
-  require: createRequire(import.meta.url),
+  // Alias "@/i18n" chỉ Vite hiểu; test giữ nguyên tiếng Việt.
+  require: (id) =>
+    id === "@/i18n" ? { t: (text) => text } : requireModule(id),
 });
 const initial = {
   state: "idle",

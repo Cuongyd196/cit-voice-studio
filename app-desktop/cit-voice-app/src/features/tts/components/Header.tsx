@@ -1,13 +1,15 @@
 import { AudioLines, Moon, RefreshCw, Sun } from "lucide-react";
 import type React from "react";
+import { t, tServer } from "@/i18n";
 import type { ConnectionStatus } from "../types";
+import { LanguagePicker } from "./LanguagePicker";
 
 const GPU_ENGINE = /GPU|CUDA|pytorch/i;
 const CONNECTION_LABELS = {
-  connected: "Sẵn sàng · Đổi mô hình",
-  connecting: "Đang kết nối · Đổi mô hình",
-  disconnected: "Mất kết nối · Đổi mô hình",
-  error: "Mất kết nối · Đổi mô hình",
+  connected: t("Sẵn sàng · Đổi mô hình"),
+  connecting: t("Đang kết nối · Đổi mô hình"),
+  disconnected: t("Mất kết nối · Đổi mô hình"),
+  error: t("Mất kết nối · Đổi mô hình"),
 };
 const CONNECTION_COLORS = {
   connected: "bg-green-600",
@@ -16,6 +18,7 @@ const CONNECTION_COLORS = {
   error: "bg-rose-500",
 };
 interface HeaderProps {
+  apiUrl: string;
   engineName: string;
   isDark: boolean;
   onOpenSettings: () => void;
@@ -26,6 +29,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  apiUrl,
   engineName,
   isDark,
   onOpenSettings,
@@ -51,16 +55,16 @@ export const Header: React.FC<HeaderProps> = ({
         <span
           className={`h-2 w-2 shrink-0 rounded-full ${CONNECTION_COLORS[status]}`}
         />
-        <span className="truncate font-semibold">{engineName}</span>
+        <span className="truncate font-semibold">{tServer(engineName)}</span>
         <span className="hidden whitespace-nowrap tabular-nums sm:inline">
           · {GPU_ENGINE.test(engineName) ? "GPU" : "CPU"} · {sampleRate / 1000}{" "}
           kHz
         </span>
-        <span className="studio-model-action">⇄ Đổi mô hình</span>
+        <span className="studio-model-action">{t("⇄ Đổi mô hình")}</span>
       </button>
       {status !== "connected" && (
         <button
-          aria-label="Thử kết nối lại"
+          aria-label={t("Thử kết nối lại")}
           className="studio-icon-button"
           onClick={onRefresh}
           type="button"
@@ -68,9 +72,12 @@ export const Header: React.FC<HeaderProps> = ({
           <RefreshCw size={16} />
         </button>
       )}
+      <LanguagePicker apiUrl={apiUrl} header />
       <button
         aria-label={
-          isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"
+          isDark
+            ? t("Chuyển sang giao diện sáng")
+            : t("Chuyển sang giao diện tối")
         }
         className="studio-icon-button"
         onClick={onToggleDark}

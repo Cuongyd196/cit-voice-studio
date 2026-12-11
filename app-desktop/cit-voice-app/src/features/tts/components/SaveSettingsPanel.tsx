@@ -1,5 +1,6 @@
 import { FolderOpen } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { t, tServer } from "@/i18n";
 import { desktopApi, type SaveSettings } from "../desktop-files";
 
 interface SaveSettingsPanelProps {
@@ -55,9 +56,11 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
       });
       if (res.success) {
         setSettings(res);
-        setMessage("✓ Đã lưu cài đặt.");
+        setMessage(t("✓ Đã lưu cài đặt."));
       } else {
-        setMessage(res.error || "Không lưu được cài đặt.");
+        setMessage(
+          (res.error && tServer(res.error)) || t("Không lưu được cài đặt.")
+        );
       }
     } finally {
       setBusy(false);
@@ -70,7 +73,7 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
     if (res?.success && res.folder) {
       await update({ folder: res.folder });
     } else if (res?.error) {
-      setMessage(res.error);
+      setMessage(tServer(res.error));
     }
   };
 
@@ -78,8 +81,9 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
     return (
       <div className="settings-card">
         <p className="settings-help">
-          Chọn thư mục lưu và tự mở file chỉ có trong ứng dụng desktop. Trong
-          trình duyệt, file được lưu theo cài đặt tải xuống của trình duyệt.
+          {t(
+            "Chọn thư mục lưu và tự mở file chỉ có trong ứng dụng desktop. Trong trình duyệt, file được lưu theo cài đặt tải xuống của trình duyệt."
+          )}
         </p>
       </div>
     );
@@ -93,7 +97,7 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
       <div className="settings-card space-y-3">
         <h4 className="settings-card-title">
           <FolderOpen size={16} />
-          Thư mục lưu file
+          {t("Thư mục lưu file")}
         </h4>
         <p
           className="break-all rounded-xl border border-border bg-secondary/50 px-3 py-2 font-mono text-xs"
@@ -103,8 +107,9 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
         </p>
         {settings.folder && settings.folder !== settings.effective_folder && (
           <p className="text-amber-700 text-xs dark:text-amber-300">
-            Không tìm thấy thư mục đã chọn ({settings.folder}), đang dùng thư
-            mục mặc định.
+            {t("Không tìm thấy thư mục đã chọn (")}
+            {settings.folder}
+            {t("), đang dùng thư mục mặc định.")}
           </p>
         )}
         <div className="settings-field-row">
@@ -114,7 +119,7 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
             onClick={chooseFolder}
             type="button"
           >
-            Chọn thư mục…
+            {t("Chọn thư mục…")}
           </button>
           <button
             className="rounded-xl border border-border px-3 py-2 disabled:opacity-50"
@@ -122,7 +127,7 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
             onClick={() => update({ folder: null })}
             type="button"
           >
-            Dùng thư mục Tải về
+            {t("Dùng thư mục Tải về")}
           </button>
         </div>
       </div>
@@ -138,11 +143,13 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
             type="checkbox"
           />
           <span>
-            <span className="settings-card-title">Hỏi nơi lưu mỗi lần</span>
+            <span className="settings-card-title">
+              {t("Hỏi nơi lưu mỗi lần")}
+            </span>
             <span className="settings-help block">
-              Bật: hiện hộp thoại Lưu thành, mở sẵn ở thư mục trên. Tắt: lưu
-              thẳng vào thư mục trên, trùng tên thì thêm số (1), (2)… chứ không
-              ghi đè.
+              {t(
+                "Bật: hiện hộp thoại Lưu thành, mở sẵn ở thư mục trên. Tắt: lưu thẳng vào thư mục trên, trùng tên thì thêm số (1), (2)… chứ không ghi đè."
+              )}
             </span>
           </span>
         </label>
@@ -156,10 +163,13 @@ export function SaveSettingsPanel({ isOpen }: SaveSettingsPanelProps) {
             type="checkbox"
           />
           <span>
-            <span className="settings-card-title">Tự mở file sau khi lưu</span>
+            <span className="settings-card-title">
+              {t("Tự mở file sau khi lưu")}
+            </span>
             <span className="settings-help block">
-              Mở bằng chương trình mặc định của máy. Dù tắt, thông báo "Đã lưu"
-              vẫn có nút Mở file và Mở thư mục.
+              {t(
+                'Mở bằng chương trình mặc định của máy. Dù tắt, thông báo "Đã lưu" vẫn có nút Mở file và Mở thư mục.'
+              )}
             </span>
           </span>
         </label>

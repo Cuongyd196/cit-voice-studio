@@ -157,10 +157,38 @@
     <div id="root"></div>
     <script>
     "use strict";
+    // Chạy trước gói JS nên không dùng được src/i18n; chọn ngôn ngữ theo cùng thứ tự.
+    const bootLang = (() => {
+      let saved = null;
+      try {
+        saved = localStorage.getItem("cit_voice_lang");
+      } catch {
+        // Trình duyệt chặn localStorage.
+      }
+      if (saved || document.documentElement.dataset.uiLang) {
+        return saved || document.documentElement.dataset.uiLang;
+      }
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return zone === "Asia/Ho_Chi_Minh" ||
+        zone === "Asia/Saigon" ||
+        navigator.languages.some((l) => l.toLowerCase().startsWith("vi"))
+        ? "vi"
+        : "en";
+    })();
+    if (bootLang === "en") {
+      document.documentElement.lang = "en";
+      document.querySelector(".bootstrap-subtitle").textContent =
+        "Getting your voice studio ready";
+      document.querySelector(".bootstrap-status").textContent =
+        "Opening the app...";
+      document.getElementById("bootstrap-retry").textContent = "Reload";
+    }
     setTimeout(() => {
       if (document.getElementById("bootstrap-screen")) {
         document.querySelector(".bootstrap-status").textContent =
-          "Giao diện khởi động lâu hơn dự kiến. Bạn có thể thử tải lại.";
+          bootLang === "en"
+            ? "The app is taking longer than expected to open. You can try reloading."
+            : "Giao diện khởi động lâu hơn dự kiến. Bạn có thể thử tải lại.";
         document.getElementById("bootstrap-retry").hidden = false;
       }
     }, 15_000);

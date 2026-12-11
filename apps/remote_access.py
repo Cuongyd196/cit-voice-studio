@@ -37,7 +37,9 @@ PUBLIC_PATHS = frozenset({
     "/api/tts/conversation",
 })
 # Tài liệu chỉ mô tả API công khai, đọc không cần khoá (Swagger tự tải openapi.json).
-DOC_PATHS = frozenset({"/cit-voice-studio.md", "/docs", "/docs/oauth2-redirect", "/openapi.json"})
+DOC_PATHS = frozenset({
+    "/cit-voice-studio.md", "/cit-voice-studio.en.md", "/docs", "/openapi.json", "/openapi.en.json",
+})
 
 _FORWARD_HEADERS = (b"x-forwarded-for", b"forwarded", b"x-real-ip", b"cf-connecting-ip", b"x-forwarded-host")
 _LOCAL_HOSTNAMES = {"127.0.0.1", "localhost", "::1"}

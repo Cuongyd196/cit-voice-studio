@@ -265,9 +265,9 @@ open("speech.wav", "wb").write(r.content)
 ```
 
 **Full documentation:**
-- `http://127.0.0.1:8001/docs`: try each endpoint in your browser.
-- `http://127.0.0.1:8001/cit-voice-studio.md`: integration guide in Markdown (Vietnamese), ready to feed to Cursor, Claude, ChatGPT…
-- `http://127.0.0.1:8001/openapi.json`: import into Postman.
+- `http://127.0.0.1:8001/docs?lang=en`: try each endpoint in your browser.
+- `http://127.0.0.1:8001/cit-voice-studio.en.md`: integration guide in Markdown, ready to feed to Cursor, Claude, ChatGPT…
+- `http://127.0.0.1:8001/openapi.en.json`: import into Postman.
 - [docs/postman/CIT-Voice-Studio.postman_collection.json](docs/postman/CIT-Voice-Studio.postman_collection.json): a ready-made Postman collection; set the `baseUrl` and `apiKey` variables.
 
 ### Calling from other machines on your LAN
@@ -528,7 +528,7 @@ Many thanks to Phạm Nguyễn Ngọc Bảo for building and sharing VieNeu-TTS,
 - **Respect copyright:** the text you read (books, stories, articles) must be yours or used with permission.
 - When publishing content that imitates a real person's voice, **clearly label it as AI-generated**.
 
-On first launch you must accept the [Terms of use](DIEU-KHOAN.md) (Vietnamese). Users are legally responsible for the content they create. The authors of CIT Voice Studio, VieNeu-TTS, Supertone and Kokoro are not responsible for misuse.
+On first launch you must accept the [Terms of use](TERMS.en.md). Users are legally responsible for the content they create. The authors of CIT Voice Studio, VieNeu-TTS, Supertone and Kokoro are not responsible for misuse.
 
 CIT Voice Studio is an independent application, **not an official product of VieNeu-TTS, Supertone or Kokoro**.
 

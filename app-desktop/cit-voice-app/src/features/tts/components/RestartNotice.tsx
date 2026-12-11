@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, RotateCw } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
+import { t } from "@/i18n";
 import { fetchRestartSupport, restartApp } from "../api";
 
 /** App co tu khoi dong lai duoc khong (chi ban desktop; chay run_stream thi khong). */
@@ -65,11 +66,12 @@ export const RestartNotice: React.FC<RestartNoticeProps> = ({
         )}
         <span>
           {restarting ? (
-            "Đang khởi động lại… cửa sổ sẽ đóng rồi tự mở lại sau vài giây."
+            t("Đang khởi động lại… cửa sổ sẽ đóng rồi tự mở lại sau vài giây.")
           ) : (
             <>
-              <strong>{message}</strong> Cần khởi động lại ứng dụng để áp dụng
-              {supported ? "." : " - hãy tắt rồi mở lại ứng dụng."}
+              <strong>{message}</strong>{" "}
+              {t("Cần khởi động lại ứng dụng để áp dụng")}
+              {supported ? "." : t(" - hãy tắt rồi mở lại ứng dụng.")}
             </>
           )}
         </span>
@@ -80,7 +82,7 @@ export const RestartNotice: React.FC<RestartNoticeProps> = ({
           onClick={restart}
           type="button"
         >
-          <RotateCw className="h-3.5 w-3.5" /> Khởi động lại ngay
+          <RotateCw className="h-3.5 w-3.5" /> {t("Khởi động lại ngay")}
         </button>
       )}
       {error && (

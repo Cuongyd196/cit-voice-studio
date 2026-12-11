@@ -318,6 +318,14 @@
 .studio-icon-button:hover {
   background: var(--secondary);
 }
+.studio-language {
+  position: relative;
+  grid-auto-flow: column;
+  gap: 4px;
+}
+.studio-language:focus-within {
+  outline: 2px solid var(--ring);
+}
 .studio-body {
   display: flex;
   flex: 1;

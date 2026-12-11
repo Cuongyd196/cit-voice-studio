@@ -1,3 +1,4 @@
+import { t, tServer } from "@/i18n";
 import type { HistoryApiEntry } from "./api";
 import { notifySaved } from "./desktop-files";
 import type { HistoryEntry } from "./types";
@@ -48,7 +49,9 @@ export async function downloadHistoryAudio(
       notifySaved(res);
       return true;
     }
-    throw new Error(res?.error || "Không lưu được file.");
+    throw new Error(
+      (res?.error && tServer(res.error)) || t("Không lưu được file.")
+    );
   }
   const base = apiUrl.replace(TRAILING_SLASHES, "");
   const id = encodeURIComponent(entryId);
@@ -71,7 +74,7 @@ export async function entryBlob(entry: HistoryEntry): Promise<Blob> {
   }
   const response = await fetch(entry.audioBlobUrl);
   if (!response.ok) {
-    throw new Error("Không tải được audio của bản này.");
+    throw new Error(t("Không tải được audio của bản này."));
   }
   return response.blob();
 }

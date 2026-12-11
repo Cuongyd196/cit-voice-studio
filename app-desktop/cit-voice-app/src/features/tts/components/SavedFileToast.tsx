@@ -1,5 +1,6 @@
 import { CheckCircle2, FileAudio, FolderOpen, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { t, tServer } from "@/i18n";
 import { desktopApi, onSaved, type SavedFile } from "../desktop-files";
 
 const VISIBLE_MS = 8000;
@@ -34,7 +35,7 @@ export function SavedFileToast() {
     if (res?.success) {
       setFile(null);
     } else {
-      setError(res?.error || "Không mở được.");
+      setError((res?.error && tServer(res.error)) || t("Không mở được."));
     }
   };
 
@@ -48,7 +49,7 @@ export function SavedFileToast() {
         <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-500" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-foreground">
-            {file.opened ? "Đã lưu và mở file" : "Đã lưu file"}
+            {file.opened ? t("Đã lưu và mở file") : t("Đã lưu file")}
           </p>
           <p
             className="truncate text-muted-foreground text-xs"
@@ -58,7 +59,7 @@ export function SavedFileToast() {
           </p>
         </div>
         <button
-          aria-label="Đóng"
+          aria-label={t("Đóng")}
           className="rounded p-0.5 text-muted-foreground hover:text-foreground"
           onClick={() => setFile(null)}
           type="button"
@@ -74,7 +75,7 @@ export function SavedFileToast() {
             type="button"
           >
             <FileAudio className="h-3.5 w-3.5" />
-            Mở file
+            {t("Mở file")}
           </button>
         )}
         <button
@@ -83,7 +84,7 @@ export function SavedFileToast() {
           type="button"
         >
           <FolderOpen className="h-3.5 w-3.5" />
-          Mở thư mục
+          {t("Mở thư mục")}
         </button>
       </div>
       {error && (

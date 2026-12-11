@@ -36,6 +36,8 @@ def _is_number(lo: float, hi: float):
 
 _FIELDS = {
     "theme": lambda v: v in ("light", "dark"),
+    # Ngôn ngữ giao diện; web_stream gắn vào trang để giao diện biết ngay lúc nạp.
+    "language": lambda v: v in ("vi", "en"),
     "autoPlayOnGenerate": lambda v: isinstance(v, bool),
     "playbackSpeed": _is_number(0.25, 4.0),
     "silenceDuration": _is_number(0.0, 10.0),
@@ -75,6 +77,34 @@ def update(changes: Any) -> Dict[str, Any]:
         Path(tmp).unlink(missing_ok=True)
         raise
     return prefs
+
+
+def setup_language() -> str:
+    """Ngôn ngữ chọn trong bộ cài Windows (installer.iss ghi cạnh .exe), "" nếu không có."""
+    from apps.runtime_paths import app_root
+
+    try:
+        chosen = (app_root() / "setup-language.txt").read_text(encoding="utf-8").strip()
+    except (OSError, ValueError):
+        return ""
+    return chosen if _FIELDS["language"](chosen) else ""
+
+
+def ui_language() -> str:
+    """Ngôn ngữ giao diện đã lưu. "" = để giao diện tự nhận theo máy (cài mới).
+
+    Người đã dùng app từ trước khi có tiếng Anh thì giữ tiếng Việt, kể cả máy để
+    Windows tiếng Anh: nâng cấp không được tự đổi ngôn ngữ của họ.
+    """
+    prefs = load()
+    if "language" in prefs:
+        return prefs["language"]
+    from apps import terms
+
+    chosen = setup_language()
+    if chosen:
+        return chosen
+    return "vi" if prefs or terms.terms_path().exists() else ""
 
 
 @router.get("/api/ui/prefs")

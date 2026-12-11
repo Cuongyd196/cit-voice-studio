@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { t, uiLocale } from "@/i18n";
 import { toggleAudioPlayback } from "../playback";
 import type { PlaybackStatus } from "../types";
 
@@ -256,7 +257,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
       />
 
       <button
-        aria-label={isPlaying ? "Tạm dừng" : "Phát lại"}
+        aria-label={isPlaying ? t("Tạm dừng") : t("Phát lại")}
         className="studio-play-button"
         data-playing={isPlaying || undefined}
         disabled={!audioBlobUrl}
@@ -285,12 +286,12 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             {isBusy ? (
               <>
                 <Square className="h-4 w-4 fill-white" />
-                <span>Dừng tạo</span>
+                <span>{t("Dừng tạo")}</span>
               </>
             ) : (
               <>
                 <Play className="h-4 w-4 fill-white" />
-                <span>Tạo giọng nói</span>
+                <span>{t("Tạo giọng nói")}</span>
               </>
             )}
           </button>
@@ -303,7 +304,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 ? "border-violet-500/60 bg-violet-500/10 text-violet-700 dark:text-violet-300"
                 : "border-border text-muted-foreground hover:text-foreground"
             } ${isBusy ? "cursor-not-allowed opacity-50" : ""}`}
-            title="Tạo kèm phụ đề .srt (mốc thời gian theo từng câu) để dùng khi dựng video"
+            title={t(
+              "Tạo kèm phụ đề .srt (mốc thời gian theo từng câu) để dùng khi dựng video"
+            )}
           >
             <input
               checked={Boolean(subtitlesEnabled)}
@@ -313,7 +316,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               type="checkbox"
             />
             <Captions className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Phụ đề</span>
+            <span className="hidden sm:inline">{t("Phụ đề")}</span>
           </label>
         )}
 
@@ -324,7 +327,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 ? "border-sky-500/60 bg-sky-500/10 text-sky-700 dark:text-sky-300"
                 : "border-border text-muted-foreground hover:text-foreground"
             } ${isBusy ? "cursor-not-allowed opacity-50" : ""}`}
-            title="Giữ ổn định: cùng văn bản và cùng giọng thì mỗi lần tạo ra giống hệt nhau. Tắt để mỗi lần có ngữ điệu khác."
+            title={t(
+              "Giữ ổn định: cùng văn bản và cùng giọng thì mỗi lần tạo ra giống hệt nhau. Tắt để mỗi lần có ngữ điệu khác."
+            )}
           >
             <input
               checked={Boolean(stableEnabled)}
@@ -334,7 +339,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               type="checkbox"
             />
             <Anchor className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Ổn định</span>
+            <span className="hidden sm:inline">{t("Ổn định")}</span>
           </label>
         )}
 
@@ -354,18 +359,18 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             />
             <span className="font-semibold text-foreground text-xs capitalize sm:text-sm">
               {isGenerating
-                ? "Đang tạo giọng nói..."
+                ? t("Đang tạo giọng nói...")
                 : isPlaying
-                  ? `Đang phát (${selectedVoiceName})`
+                  ? t("Đang phát ({0})", selectedVoiceName)
                   : audioBlobUrl
-                    ? `Đã tạo xong (${selectedVoiceName})`
-                    : `Sẵn sàng (${selectedVoiceName})`}
+                    ? t("Đã tạo xong ({0})", selectedVoiceName)
+                    : t("Sẵn sàng ({0})", selectedVoiceName)}
             </span>
           </div>
 
           <span className="text-[12px] text-muted-foreground tabular-nums">
             {selectedVoiceName} ·{" "}
-            {playbackSpeed.toLocaleString("vi-VN", {
+            {playbackSpeed.toLocaleString(uiLocale, {
               minimumFractionDigits: 2,
             })}
             × · WAV / MP3
@@ -374,7 +379,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             <div className="mt-0.5 flex items-center gap-1 font-mono font-semibold text-brand-600 text-xs dark:text-brand-400">
               <Zap className="h-3 w-3 fill-brand-500" />
               <span>
-                Tạo xong:{" "}
+                {t("Tạo xong:")}{" "}
                 {ttfaMs >= 1000
                   ? `${(ttfaMs / 1000).toFixed(1)}s`
                   : `${ttfaMs}ms`}
@@ -390,18 +395,18 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           <div className="w-full max-w-lg space-y-2">
             <div className="flex items-center justify-between gap-3 text-xs">
               <span className="font-medium text-muted-foreground">
-                Tiến trình ước tính
+                {t("Tiến trình ước tính")}
               </span>
               <span className="font-bold font-mono text-brand-600 tabular-nums dark:text-brand-400">
                 {progressPercent}%
               </span>
             </div>
             <div
-              aria-label="Tiến trình tạo giọng nói ước tính"
+              aria-label={t("Tiến trình tạo giọng nói ước tính")}
               aria-valuemax={100}
               aria-valuemin={0}
               aria-valuenow={progressPercent}
-              aria-valuetext={`Ước tính ${progressPercent} phần trăm`}
+              aria-valuetext={t("Ước tính {0} phần trăm", progressPercent)}
               className="h-3 w-full overflow-hidden rounded-full bg-brand-100 dark:bg-brand-950"
               role="progressbar"
             >
@@ -413,11 +418,11 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
               <span>
                 {progressPercent >= 95
-                  ? "Vẫn đang xử lý, vui lòng chờ..."
-                  : "Đang tổng hợp âm thanh..."}
+                  ? t("Vẫn đang xử lý, vui lòng chờ...")
+                  : t("Đang tổng hợp âm thanh...")}
               </span>
               <span className="font-mono tabular-nums">
-                Đã chạy {formatTime((progress?.elapsedMs ?? 0) / 1000)}
+                {t("Đã chạy")} {formatTime((progress?.elapsedMs ?? 0) / 1000)}
               </span>
             </div>
           </div>
@@ -450,7 +455,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
       {/* Điều khiển phát, xuất file và âm lượng */}
       <div className="flex w-full items-center justify-end gap-2 md:w-auto">
         <details className="studio-export" ref={exportRef}>
-          <summary>Xuất file ▾</summary>
+          <summary>{t("Xuất file ▾")}</summary>
           <div className="studio-export-menu">
             {" "}
             {/* Tải WAV */}
@@ -463,7 +468,9 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               disabled={!downloadable}
               onClick={onDownload}
               title={
-                downloadable ? "Tải xuống file WAV" : "Chưa có audio để tải"
+                downloadable
+                  ? t("Tải xuống file WAV")
+                  : t("Chưa có audio để tải")
               }
               type="button"
             >
@@ -482,8 +489,8 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
                 onClick={onDownloadMp3}
                 title={
                   downloadable
-                    ? "Tải xuống file MP3 nén"
-                    : "Chưa có audio để tải"
+                    ? t("Tải xuống file MP3 nén")
+                    : t("Chưa có audio để tải")
                 }
                 type="button"
               >
@@ -496,7 +503,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               <button
                 className="flex items-center gap-1 rounded-xl border bg-secondary px-3 py-2 font-semibold text-foreground text-xs shadow-sm transition-all hover:border-violet-500/50 hover:bg-violet-500/10 active:scale-95"
                 onClick={onDownloadSrt}
-                title="Tải phụ đề .srt (cùng tên với file audio)"
+                title={t("Tải phụ đề .srt (cùng tên với file audio)")}
                 type="button"
               >
                 <Captions className="h-3.5 w-3.5 text-violet-500" />
@@ -511,7 +518,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           <button
             className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:text-foreground"
             onClick={() => onChangeVolume(volume === 0 ? 1 : 0)}
-            title="Bật/Tắt âm thanh"
+            title={t("Bật/Tắt âm thanh")}
             type="button"
           >
             {volume === 0 ? (
@@ -526,7 +533,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             min="0"
             onChange={(e) => onChangeVolume(Number.parseFloat(e.target.value))}
             step="0.05"
-            title={`Âm lượng: ${Math.round(volume * 100)}%`}
+            title={t("Âm lượng: {0}%", Math.round(volume * 100))}
             type="range"
             value={volume}
           />

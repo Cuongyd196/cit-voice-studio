@@ -7,6 +7,7 @@ import {
   Volume2,
 } from "lucide-react";
 import type React from "react";
+import { t } from "@/i18n";
 
 interface LoadingScreenProps {
   isDark: boolean;
@@ -56,7 +57,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
           </span>
         </h2>
         <p className="mb-6 text-muted-foreground text-xs">
-          Hệ thống tổng hợp giọng nói tiếng Việt trên máy tính
+          {t("Hệ thống tổng hợp giọng nói tiếng Việt trên máy tính")}
         </p>
 
         {/* Step Checklist */}
@@ -64,7 +65,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
           <div className="flex items-center gap-3 text-xs">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-500" />
             <span className="font-medium text-foreground/90">
-              1. Khởi động dịch vụ giọng nói
+              {t("1. Khởi động dịch vụ giọng nói")}
             </span>
           </div>
 
@@ -78,10 +79,10 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
             )}
             <div className="min-w-0 flex-1">
               <span className="block font-medium text-foreground/90">
-                2. Nạp mô hình giọng nói vào bộ nhớ
+                {t("2. Nạp mô hình giọng nói vào bộ nhớ")}
               </span>
               <span className="block break-words text-[12px] text-muted-foreground">
-                {message || "Đang chuẩn bị mô hình giọng nói..."}
+                {message || t("Đang chuẩn bị mô hình giọng nói...")}
               </span>
             </div>
           </div>
@@ -97,7 +98,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
               3
             </div>
             <span className="font-medium text-muted-foreground">
-              3. Sẵn sàng tạo giọng nói
+              {t("3. Sẵn sàng tạo giọng nói")}
             </span>
           </div>
         </div>
@@ -111,7 +112,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
               type="button"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Thử kết nối lại ngay</span>
+              <span>{t("Thử kết nối lại ngay")}</span>
             </button>
             <button
               className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary/80 px-4 py-2.5 font-medium text-foreground text-xs transition-all hover:bg-secondary"
@@ -119,16 +120,16 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
               type="button"
             >
               <Settings className="h-3.5 w-3.5" />
-              <span>Mở cài đặt kết nối</span>
+              <span>{t("Mở cài đặt kết nối")}</span>
             </button>
           </div>
         ) : (
           <div className="flex items-start gap-2 text-left text-muted-foreground text-xs leading-relaxed">
             <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
             <span>
-              Mỗi lần mở ứng dụng cần nạp mô hình vào bộ nhớ. File mô hình đã
-              tải được giữ trên máy để dùng lại; chỉ tải từ Internet khi còn
-              thiếu.
+              {t(
+                "Mỗi lần mở ứng dụng cần nạp mô hình vào bộ nhớ. File mô hình đã tải được giữ trên máy để dùng lại; chỉ tải từ Internet khi còn thiếu."
+              )}
             </span>
           </div>
         )}

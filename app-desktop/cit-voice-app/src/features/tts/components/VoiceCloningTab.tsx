@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { t } from "@/i18n";
 import {
   addCustomVoice,
   type ConsentInfo,
@@ -56,7 +57,7 @@ interface VoiceCloningTabProps {
 // nhận được mọi định dạng WebView2 giải mã được; chỉ mở các đuôi người dùng hay có.
 const SOURCE_EXTENSIONS = [".mp3", ".wav", ".m4a"];
 const SOURCE_ACCEPT = `${SOURCE_EXTENSIONS.join(",")},audio/mpeg,audio/wav,audio/mp4`;
-const SOURCE_FORMATS = "MP3, WAV hoặc M4A";
+const SOURCE_FORMATS = t("MP3, WAV hoặc M4A");
 export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
   apiUrl,
   isActive,
@@ -89,7 +90,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
   const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Bước 3: kiểm tra & lưu
-  const [voiceName, setVoiceName] = useState("Giọng của tôi");
+  const [voiceName, setVoiceName] = useState(t("Giọng của tôi"));
   const [denoise, setDenoise] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -98,7 +99,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
 
   // Nghe thử giọng vừa tạo
   const [targetText, setTargetText] = useState(
-    "Xin chào các bạn! Đây là giọng đọc nhân bản bằng trí tuệ nhân tạo."
+    t("Xin chào các bạn! Đây là giọng đọc nhân bản bằng trí tuệ nhân tạo.")
   );
   const [speed, setSpeed] = useState(1.0);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -115,7 +116,9 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       setConsentError(
         errorText(
           err,
-          "Không tải được cam kết. Hãy kiểm tra kết nối với ứng dụng rồi mở lại tab."
+          t(
+            "Không tải được cam kết. Hãy kiểm tra kết nối với ứng dụng rồi mở lại tab."
+          )
         )
       );
     }
@@ -169,7 +172,10 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       if (decoded.samples.length < REF_MIN_SECONDS * decoded.sampleRate) {
         clearReference();
         setErrorMessage(
-          `Đoạn mẫu quá ngắn. Cần ít nhất ${REF_MIN_SECONDS} giây giọng nói rõ.`
+          t(
+            "Đoạn mẫu quá ngắn. Cần ít nhất {0} giây giọng nói rõ.",
+            REF_MIN_SECONDS
+          )
         );
         return;
       }
@@ -183,8 +189,13 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       clearReference();
       setErrorMessage(
         err instanceof ReferenceTooLongError
-          ? "File quá dài để mở. Hãy cắt bớt file (dưới khoảng 10 phút) rồi thử lại."
-          : `Không đọc được âm thanh. Hãy chọn file ${SOURCE_FORMATS} hợp lệ hoặc thu âm lại.`
+          ? t(
+              "File quá dài để mở. Hãy cắt bớt file (dưới khoảng 10 phút) rồi thử lại."
+            )
+          : t(
+              "Không đọc được âm thanh. Hãy chọn file {0} hợp lệ hoặc thu âm lại.",
+              SOURCE_FORMATS
+            )
       );
     } finally {
       setIsPreparing(false);
@@ -237,7 +248,10 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
     const lowerName = file.name.toLowerCase();
     if (!SOURCE_EXTENSIONS.some((ext) => lowerName.endsWith(ext))) {
       setErrorMessage(
-        `Hãy chọn file ${SOURCE_FORMATS}. Mẫu nên có một người nói rõ, không nhạc nền.`
+        t(
+          "Hãy chọn file {0}. Mẫu nên có một người nói rõ, không nhạc nền.",
+          SOURCE_FORMATS
+        )
       );
       return;
     }
@@ -275,7 +289,10 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       );
     } catch (err) {
       setErrorMessage(
-        `Không mở được micro: ${errorText(err, String(err))}. Hãy cho phép ứng dụng dùng micro trong cài đặt quyền riêng tư của hệ điều hành.`
+        t(
+          "Không mở được micro: {0}. Hãy cho phép ứng dụng dùng micro trong cài đặt quyền riêng tư của hệ điều hành.",
+          errorText(err, String(err))
+        )
       );
     }
   };
@@ -299,7 +316,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       await onAddCustomVoice(saved.voice_id);
       setSavedVoice(saved.voice_id);
     } catch (err) {
-      setSaveError(errorText(err, "Không lưu được giọng."));
+      setSaveError(errorText(err, t("Không lưu được giọng.")));
     } finally {
       setIsSaving(false);
     }
@@ -320,7 +337,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       setOutputUrl(null);
       setOutputEntryId(null);
     } catch (err) {
-      setSaveError(errorText(err, "Không bỏ được giọng vừa tạo."));
+      setSaveError(errorText(err, t("Không bỏ được giọng vừa tạo.")));
     } finally {
       setIsDiscarding(false);
     }
@@ -344,7 +361,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       setOutputUrl(entry.audioBlobUrl);
       onAddHistory(entry);
     } catch (err) {
-      setErrorMessage(errorText(err, "Lỗi khi đọc thử giọng."));
+      setErrorMessage(errorText(err, t("Lỗi khi đọc thử giọng.")));
     } finally {
       setIsGenerating(false);
     }
@@ -362,7 +379,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
         fmt
       );
     } catch (err) {
-      setErrorMessage(errorText(err, "Lỗi tải file."));
+      setErrorMessage(errorText(err, t("Lỗi tải file.")));
     }
   };
 
@@ -373,11 +390,11 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
     </span>
   );
 
-  let saveLabel = "Tạo giọng & nghe thử";
+  let saveLabel = t("Tạo giọng & nghe thử");
   if (isSaving) {
-    saveLabel = "Đang tạo giọng…";
+    saveLabel = t("Đang tạo giọng…");
   } else if (savedVoice) {
-    saveLabel = "Đã tạo và lưu giọng";
+    saveLabel = t("Đã tạo và lưu giọng");
   }
 
   // Mô hình giọng nước ngoài (Supertonic) chỉ có giọng sẵn; máy chủ cũng trả 400.
@@ -386,11 +403,13 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       <div className="studio-tab-card mx-auto max-w-xl space-y-2 rounded-[14px] border border-border bg-card p-6 text-center shadow-sm">
         <Sparkles className="mx-auto h-6 w-6 text-brand-500" />
         <h3 className="font-bold text-foreground text-sm">
-          Mô hình đang dùng không nhân bản giọng
+          {t("Mô hình đang dùng không nhân bản giọng")}
         </h3>
         <p className="text-muted-foreground text-xs leading-relaxed">
-          Mô hình giọng nước ngoài chỉ có các giọng đọc sẵn. Muốn nhân bản giọng
-          của bạn, mở <strong>Cài đặt → Mô hình</strong> và chuyển về{" "}
+          {t(
+            "Mô hình giọng nước ngoài chỉ có các giọng đọc sẵn. Muốn nhân bản giọng của bạn, mở"
+          )}{" "}
+          <strong>{t("Cài đặt → Mô hình")}</strong> {t("và chuyển về")}{" "}
           <strong>VieNeu-TTS v3 Turbo</strong>.
         </p>
       </div>
@@ -408,7 +427,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
           <div className="studio-section-heading flex items-center gap-2 border-border/60 border-b pb-2.5">
             {stepBadge(1)}
             <h3 className="font-bold text-foreground text-sm">
-              Chọn nguồn giọng
+              {t("Chọn nguồn giọng")}
             </h3>
           </div>
           <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-brand-500/20 bg-brand-500/5 px-3 py-2 text-brand-800 text-xs leading-relaxed dark:text-brand-200">
@@ -439,7 +458,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
               onClick={() => changeSource("recording")}
               type="button"
             >
-              <Mic aria-hidden="true" size={16} /> Thu micro
+              <Mic aria-hidden="true" size={16} /> {t("Thu micro")}
             </button>
             <button
               aria-pressed={inputSource === "file"}
@@ -448,7 +467,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
               onClick={() => changeSource("file")}
               type="button"
             >
-              <FileUp aria-hidden="true" size={16} /> Nhập file âm thanh
+              <FileUp aria-hidden="true" size={16} /> {t("Nhập file âm thanh")}
             </button>
           </div>
         </div>
@@ -460,8 +479,8 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
               {stepBadge(2)}
               <h3 className="flex-1 font-bold text-foreground text-sm">
                 {inputSource === "recording"
-                  ? "Thu âm đoạn mẫu"
-                  : "Chọn đoạn giọng mẫu"}
+                  ? t("Thu âm đoạn mẫu")
+                  : t("Chọn đoạn giọng mẫu")}
               </h3>
               {inputSource === "recording" && (
                 <span className="font-bold font-mono text-foreground text-sm">
@@ -477,7 +496,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                     type="button"
                   >
                     <Square className="h-3.5 w-3.5 fill-white" />
-                    Dừng
+                    {t("Dừng")}
                   </button>
                 ) : (
                   <button
@@ -487,7 +506,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                     type="button"
                   >
                     <Mic className="h-3.5 w-3.5" />
-                    {audioFile ? "Thu lại" : "Thu âm"}
+                    {audioFile ? t("Thu lại") : t("Thu âm")}
                   </button>
                 ))}
             </div>
@@ -495,7 +514,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
               <div className="space-y-2">
                 <input
                   accept={SOURCE_ACCEPT}
-                  aria-label="Chọn file âm thanh làm mẫu giọng"
+                  aria-label={t("Chọn file âm thanh làm mẫu giọng")}
                   className="hidden"
                   disabled={isSaving || isPreparing}
                   onChange={(event) => {
@@ -514,8 +533,8 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                 >
                   <FileUp aria-hidden="true" size={18} />
                   {isPreparing
-                    ? "Đang chuẩn bị đoạn mẫu…"
-                    : `Chọn file ${SOURCE_FORMATS} từ máy`}
+                    ? t("Đang chuẩn bị đoạn mẫu…")
+                    : t("Chọn file {0} từ máy", SOURCE_FORMATS)}
                 </button>
                 {sourceFileName && (
                   <p className="break-all text-[12px] text-muted-foreground">
@@ -523,18 +542,20 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                   </p>
                 )}
                 <p className="text-[12px] text-muted-foreground">
-                  Một người nói rõ, không nhạc nền. File dài thì chọn đoạn ở
-                  dạng sóng bên dưới.
+                  {t(
+                    "Một người nói rõ, không nhạc nền. File dài thì chọn đoạn ở dạng sóng bên dưới."
+                  )}
                 </p>
               </div>
             ) : (
               <>
                 <p className="clone-sample select-text rounded-lg border border-border/60 bg-secondary/30 px-3 py-2 font-semibold text-foreground text-sm leading-relaxed">
-                  “Đây là giọng nói của tôi. Tôi đồng ý tạo giọng đọc AI để kể
-                  những câu chuyện thật ý nghĩa!”
+                  {t(
+                    "“Đây là giọng nói của tôi. Tôi đồng ý tạo giọng đọc AI để kể những câu chuyện thật ý nghĩa!”"
+                  )}
                 </p>
                 <p className="text-[12px] text-muted-foreground">
-                  Đọc tự nhiên 3–8 giây ở nơi yên tĩnh.
+                  {t("Đọc tự nhiên 3–8 giây ở nơi yên tĩnh.")}
                 </p>
               </>
             )}
@@ -551,13 +572,13 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                   reference.sourceDuration >
                     reference.samples.length / reference.sampleRate + 1 && (
                     <p className="text-[12px] text-muted-foreground">
-                      File dài, chỉ hiện {REF_EDIT_MAX_SECONDS / 60} phút đầu để
-                      chọn đoạn.
+                      {t("File dài, chỉ hiện")} {REF_EDIT_MAX_SECONDS / 60}{" "}
+                      {t("phút đầu để chọn đoạn.")}
                     </p>
                   )}
                 {savedVoice && (
                   <p className="text-[12px] text-muted-foreground">
-                    Muốn chọn đoạn khác: bấm “Bỏ giọng này” ở bước 3.
+                    {t("Muốn chọn đoạn khác: bấm “Bỏ giọng này” ở bước 3.")}
                   </p>
                 )}
               </>
@@ -583,16 +604,16 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
             <div className="studio-section-heading flex items-center gap-2 border-border/60 border-b pb-2.5">
               {stepBadge(3)}
               <h3 className="font-bold text-foreground text-sm">
-                Tạo &amp; lưu giọng
+                {t("Tạo & lưu giọng")}
               </h3>
             </div>
             <div className="flex items-center gap-2 text-xs">
               <input
-                aria-label="Tên giọng"
+                aria-label={t("Tên giọng")}
                 className="min-w-0 flex-1 rounded-lg border border-border/80 bg-background px-2.5 py-1.5 outline-none focus:border-brand-500"
                 disabled={isSaving}
                 onChange={(e) => setVoiceName(e.target.value)}
-                placeholder="Tên giọng"
+                placeholder={t("Tên giọng")}
                 type="text"
                 value={voiceName}
               />
@@ -603,12 +624,13 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                   onChange={(e) => setDenoise(e.target.checked)}
                   type="checkbox"
                 />
-                Khử ồn
+                {t("Khử ồn")}
               </label>
             </div>
             <p className="text-[12px] text-muted-foreground">
-              Giọng và cam kết chỉ lưu trên máy của bạn. Tạo xong nghe thử ở
-              khung bên phải; không ưng thì bỏ và chọn lại đoạn mẫu.
+              {t(
+                "Giọng và cam kết chỉ lưu trên máy của bạn. Tạo xong nghe thử ở khung bên phải; không ưng thì bỏ và chọn lại đoạn mẫu."
+              )}
             </p>
             <button
               className="studio-primary flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white text-xs disabled:cursor-not-allowed disabled:opacity-50"
@@ -638,8 +660,12 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
             {savedVoice && (
               <>
                 <p className="text-[12px] text-muted-foreground" role="status">
-                  Đã lưu “{savedVoice}”. Chọn giọng này ở TTS Studio, Hội thoại
-                  hoặc gọi API với voice_id = “{savedVoice}”.
+                  {t("Đã lưu “")}
+                  {savedVoice}
+                  {t(
+                    "”. Chọn giọng này ở TTS Studio, Hội thoại hoặc gọi API với voice_id = “"
+                  )}
+                  {savedVoice}”.
                 </p>
                 <button
                   className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-4 py-1.5 font-semibold text-foreground text-xs hover:bg-secondary/70 disabled:cursor-not-allowed disabled:opacity-50"
@@ -649,8 +675,8 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   {isDiscarding
-                    ? "Đang bỏ giọng…"
-                    : "Không ưng? Bỏ giọng này, chọn lại đoạn mẫu"}
+                    ? t("Đang bỏ giọng…")
+                    : t("Không ưng? Bỏ giọng này, chọn lại đoạn mẫu")}
                 </button>
               </>
             )}
@@ -671,13 +697,13 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
         <div className="studio-section-heading flex items-center gap-2 border-border/60 border-b pb-2.5">
           <Save className="h-4 w-4 text-brand-500" />
           <h3 className="flex-1 font-bold text-foreground text-sm">
-            Nghe thử giọng vừa tạo
+            {t("Nghe thử giọng vừa tạo")}
           </h3>
           <span className="text-[12px] text-muted-foreground">
-            Tốc độ {speed.toFixed(2)}x
+            {t("Tốc độ")} {speed.toFixed(2)}x
           </span>
           <input
-            aria-label="Tốc độ"
+            aria-label={t("Tốc độ")}
             className="h-1.5 w-28 cursor-pointer appearance-none rounded-lg bg-secondary accent-brand-500"
             max="1.5"
             min="0.75"
@@ -693,8 +719,9 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
         />
         {!savedVoice && (
           <p className="text-[12px] text-muted-foreground">
-            Chọn đoạn mẫu rồi bấm “Tạo giọng &amp; nghe thử” ở bước 3 để đọc thử
-            câu bên dưới.
+            {t(
+              "Chọn đoạn mẫu rồi bấm “Tạo giọng & nghe thử” ở bước 3 để đọc thử câu bên dưới."
+            )}
           </p>
         )}
         <textarea
@@ -709,7 +736,9 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
         <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-amber-700 text-xs dark:text-amber-300">
           <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
           <strong>
-            Khi đăng tải công khai, phải ghi rõ “giọng đọc được tạo bằng AI”.
+            {t(
+              "Khi đăng tải công khai, phải ghi rõ “giọng đọc được tạo bằng AI”."
+            )}
           </strong>
         </div>
         <button
@@ -719,7 +748,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
           type="button"
         >
           <Sparkles className="h-4 w-4" />
-          {isGenerating ? "Đang đọc..." : "Đọc thử"}
+          {isGenerating ? t("Đang đọc...") : t("Đọc thử")}
         </button>
         {errorMessage && (
           <div className="flex items-center gap-2 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-rose-600 text-xs dark:text-rose-400">

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { t } from "@/i18n";
 import { convertToMp3, synthesizeConversation } from "../api";
 import { downloadBlobAsFile } from "../audio-engine";
 import { LanguageSelect, useModelCaps } from "../model-caps";
@@ -28,57 +29,54 @@ interface ConversationTabProps {
 
 const SAMPLE_SCRIPTS = [
   {
-    title: "Phỏng vấn Podcast AI",
-    script: `[Host]: [hắng giọng] Xin chào quý thính giả đã quay trở lại với Podcast Công nghệ CIT! Hôm nay chúng ta có sự tham gia của chuyên gia AI.
-[Khách mời]: Chào anh Host và các bạn thính giả. [cười] Rất vui được chia sẻ cùng mọi người về công nghệ giọng nói VieNeu-TTS v3 Turbo.
-[Host]: Anh có thể cho biết điểm đột phá lớn nhất của phiên bản này là gì không?
-[Khách mời]: Đó chính là khả năng chạy thời gian thực trên CPU thông thường và hỗ trợ clone giọng siêu nhanh chỉ trong vài giây!`,
+    title: t("Phỏng vấn Podcast AI"),
+    script: t(
+      "[Host]: [hắng giọng] Xin chào quý thính giả đã quay trở lại với Podcast Công nghệ CIT! Hôm nay chúng ta có sự tham gia của chuyên gia AI.\n[Khách mời]: Chào anh Host và các bạn thính giả. [cười] Rất vui được chia sẻ cùng mọi người về công nghệ giọng nói VieNeu-TTS v3 Turbo.\n[Host]: Anh có thể cho biết điểm đột phá lớn nhất của phiên bản này là gì không?\n[Khách mời]: Đó chính là khả năng chạy thời gian thực trên CPU thông thường và hỗ trợ clone giọng siêu nhanh chỉ trong vài giây!"
+    ),
   },
   {
-    title: "Kể chuyện đối thoại",
-    script: `[Dẫn chuyện]: Ngày xưa, trong một khu rừng bạt ngàn lá vàng, có một chú Thỏ trắng và một bác Rùa già thông thái.
-[Thỏ con]: Bác Rùa ơi! [cười] Bác có muốn chạy thi lên đỉnh đồi với cháu không?
-[Bác Rùa]: [thở dài] Được thôi Thỏ nhỏ, nhưng đường xa vạn dặm, cần kiên trì mới về đích được cháu nhé!`,
+    title: t("Kể chuyện đối thoại"),
+    script: t(
+      "[Dẫn chuyện]: Ngày xưa, trong một khu rừng bạt ngàn lá vàng, có một chú Thỏ trắng và một bác Rùa già thông thái.\n[Thỏ con]: Bác Rùa ơi! [cười] Bác có muốn chạy thi lên đỉnh đồi với cháu không?\n[Bác Rùa]: [thở dài] Được thôi Thỏ nhỏ, nhưng đường xa vạn dặm, cần kiên trì mới về đích được cháu nhé!"
+    ),
   },
   {
-    title: "Tư vấn khách hàng",
-    script: `[Tư vấn viên]: Dạ CIT Voice Studio xin nghe! Em có thể hỗ trợ gì cho anh chị ạ?
-[Khách hàng]: [hắng giọng] Chào bạn, mình muốn tích hợp giọng đọc AI vào phần mềm làm video ngắn tự động.
-[Tư vấn viên]: [cười] Dạ vâng, bên em có sẵn API tốc độ cao, hỗ trợ xuất cả chuẩn WAV phòng thu và MP3 nén rất tiện lợi anh nhé!`,
+    title: t("Tư vấn khách hàng"),
+    script: t(
+      "[Tư vấn viên]: Dạ CIT Voice Studio xin nghe! Em có thể hỗ trợ gì cho anh chị ạ?\n[Khách hàng]: [hắng giọng] Chào bạn, mình muốn tích hợp giọng đọc AI vào phần mềm làm video ngắn tự động.\n[Tư vấn viên]: [cười] Dạ vâng, bên em có sẵn API tốc độ cao, hỗ trợ xuất cả chuẩn WAV phòng thu và MP3 nén rất tiện lợi anh nhé!"
+    ),
   },
   {
-    title: "Tọa đàm 4 người",
-    script: `[MC]: Kính chào quý vị đến với buổi tọa đàm về chuyển đổi số trong giáo dục. Hôm nay chúng ta có ba vị khách mời.
-[Cô giáo]: Xin chào mọi người. Ở trường tôi, học sinh đã quen với việc nộp bài và nghe giảng trực tuyến.
-[Phụ huynh]: [cười] Còn phụ huynh chúng tôi thì vui vì theo dõi được việc học của con ngay trên điện thoại.
-[Học sinh]: Em thích nhất là nghe lại bài giảng bằng giọng đọc khi ôn thi ạ.
-[MC]: Cảm ơn ba vị khách mời. Hẹn gặp lại quý vị trong số tiếp theo!`,
+    title: t("Tọa đàm 4 người"),
+    script: t(
+      "[MC]: Kính chào quý vị đến với buổi tọa đàm về chuyển đổi số trong giáo dục. Hôm nay chúng ta có ba vị khách mời.\n[Cô giáo]: Xin chào mọi người. Ở trường tôi, học sinh đã quen với việc nộp bài và nghe giảng trực tuyến.\n[Phụ huynh]: [cười] Còn phụ huynh chúng tôi thì vui vì theo dõi được việc học của con ngay trên điện thoại.\n[Học sinh]: Em thích nhất là nghe lại bài giảng bằng giọng đọc khi ôn thi ạ.\n[MC]: Cảm ơn ba vị khách mời. Hẹn gặp lại quý vị trong số tiếp theo!"
+    ),
   },
 ];
 
 // Ban tieng Anh cho mo hinh nhieu ngon ngu (Supertonic), dung the cam xuc rieng cua no.
 const SAMPLE_SCRIPTS_FOREIGN = [
   {
-    title: "Phỏng vấn Podcast AI",
+    title: t("Phỏng vấn Podcast AI"),
     script: `[Host]: Welcome back to the CIT Tech Podcast! Today we are joined by an AI expert.
 [Guest]: Thanks for having me. <laugh> I'm happy to talk about AI voice technology.
 [Host]: What is the biggest breakthrough in this new version?
 [Guest]: It runs in real time on an ordinary computer, with no graphics card needed!`,
   },
   {
-    title: "Kể chuyện đối thoại",
+    title: t("Kể chuyện đối thoại"),
     script: `[Narrator]: Long ago, in a forest full of golden leaves, there lived a little white rabbit and a wise old turtle.
 [Rabbit]: Mister Turtle! <laugh> Do you want to race me to the top of the hill?
 [Turtle]: <sigh> All right, little one. But the road is long, and only patience will get you there.`,
   },
   {
-    title: "Tư vấn khách hàng",
+    title: t("Tư vấn khách hàng"),
     script: `[Agent]: Thank you for calling CIT Voice Studio! How can I help you today?
 [Customer]: Hi, I'd like to add an AI voice to my short video app.
 [Agent]: <laugh> Of course! We have a fast API that exports both studio-quality WAV and compact MP3.`,
   },
   {
-    title: "Tọa đàm 4 người",
+    title: t("Tọa đàm 4 người"),
     script: `[Host]: Welcome to our panel on digital learning. Today we have three guests.
 [Teacher]: Hello everyone. At my school, students now hand in homework and watch lessons online.
 [Parent]: <laugh> And we parents can follow our children's progress right on our phones.
@@ -93,10 +91,10 @@ const TRAILING_SPACE = /\s+$/;
 function nextSpeakerName(existing: string[]): string {
   const taken = new Set(existing.map((name) => name.toLowerCase()));
   let n = existing.length + 1;
-  while (taken.has(`người ${n}`)) {
+  while (taken.has(t("người {0}", n))) {
     n += 1;
   }
-  return `Người ${n}`;
+  return t("Người {0}", n);
 }
 
 const SPEAKER_COLORS = [
@@ -201,8 +199,12 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
       const oldId = next[spk];
       if (oldId) {
         const oldName = voiceNamesRef.current[oldId] ?? oldId;
-        replaced[spk] =
-          `Giọng "${oldName}" của ${spk} không còn, đã đổi sang "${assignedVoice.name}".`;
+        replaced[spk] = t(
+          'Giọng "{0}" của {1} không còn, đã đổi sang "{2}".',
+          oldName,
+          spk,
+          assignedVoice.name
+        );
       }
       next[spk] = assignedVoice.id;
       changed = true;
@@ -238,7 +240,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
   // Handle Generate Conversation
   const handleGenerate = async () => {
     if (!script.trim()) {
-      setErrorMessage("Vui lòng nhập kịch bản hội thoại!");
+      setErrorMessage(t("Vui lòng nhập kịch bản hội thoại!"));
       return;
     }
 
@@ -254,7 +256,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
             !voices.some((voice) => voice.id === speakerMapping[speaker])
         )
       ) {
-        throw new Error("Vui lòng chọn giọng hợp lệ cho từng nhân vật.");
+        throw new Error(t("Vui lòng chọn giọng hợp lệ cho từng nhân vật."));
       }
       const validMapping = Object.fromEntries(
         Object.entries(speakerMapping).filter(([, id]) =>
@@ -281,7 +283,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
         id: `conv_${Date.now()}`,
         text: script,
         voiceId: "multi_speaker",
-        voiceName: `Hội thoại (${detectedSpeakers.join(", ")})`,
+        voiceName: t("Hội thoại ({0})", detectedSpeakers.join(", ")),
         timestamp: Date.now(),
         durationSeconds: res.durationSeconds,
         audioBlobUrl: url,
@@ -290,7 +292,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
         format: "wav",
       });
     } catch (err: any) {
-      setErrorMessage(err.message || "Lỗi khi tổng hợp hội thoại.");
+      setErrorMessage(err.message || t("Lỗi khi tổng hợp hội thoại."));
     } finally {
       setIsGenerating(false);
     }
@@ -326,15 +328,19 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-brand-500" />
               <h3 className="font-bold text-foreground text-sm">
-                Kịch bản Hội thoại / Podcast
+                {t("Kịch bản Hội thoại / Podcast")}
               </h3>
             </div>
 
             {/* Character count & detected speakers count */}
             <div className="flex items-center gap-2 font-mono text-muted-foreground text-xs">
-              <span>{detectedSpeakers.length} nhân vật</span>
+              <span>
+                {detectedSpeakers.length} {t("nhân vật")}
+              </span>
               <span>·</span>
-              <span>{script.length} ký tự</span>
+              <span>
+                {script.length} {t("ký tự")}
+              </span>
             </div>
           </div>
 
@@ -342,7 +348,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
             <span className="flex items-center gap-1 text-[12px] text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-              Kịch bản mẫu:
+              {t("Kịch bản mẫu:")}
             </span>
             {samples.map((item) => (
               <button
@@ -363,9 +369,9 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
               className="w-full flex-1 resize-none rounded-xl border border-border/80 bg-secondary/20 p-3.5 font-sans text-[14px] text-foreground leading-relaxed outline-none focus:border-brand-500"
               disabled={isGenerating}
               onChange={(e) => setScript(e.target.value)}
-              placeholder={
+              placeholder={t(
                 "Nhập kịch bản đối thoại theo cú pháp:\n[Người 1]: Lời thoại nhân vật 1...\n[Người 2]: Lời thoại nhân vật 2...\n[Người 3]: Lời thoại nhân vật 3...\nThêm bao nhiêu nhân vật cũng được."
-              }
+              )}
               ref={scriptRef}
               value={script}
             />
@@ -373,8 +379,8 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
 
           <div className="flex items-center justify-between gap-2 text-[12px] text-muted-foreground">
             <span>
-              Mỗi tên mới trong <code>[Tên]:</code> là một nhân vật, không giới
-              hạn số người.
+              {t("Mỗi tên mới trong")} <code>{t("[Tên]:")}</code>{" "}
+              {t("là một nhân vật, không giới hạn số người.")}
             </span>
             <button
               className="flex-shrink-0 rounded-full border border-border/60 bg-secondary/80 px-2.5 py-1 font-medium text-foreground/80 text-xs transition-all hover:bg-secondary hover:text-foreground active:scale-95 disabled:opacity-50"
@@ -382,7 +388,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
               onClick={handleAddSpeaker}
               type="button"
             >
-              + Thêm nhân vật
+              {t("+ Thêm nhân vật")}
             </button>
           </div>
 
@@ -401,8 +407,8 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
               <Play className="h-4 w-4 fill-white" />
               <span>
                 {isGenerating
-                  ? "Đang xử lý ghép nối các đoạn..."
-                  : "Tạo Audio Hội thoại / Podcast"}
+                  ? t("Đang xử lý ghép nối các đoạn...")
+                  : t("Tạo Audio Hội thoại / Podcast")}
               </span>
             </button>
           </div>
@@ -425,11 +431,11 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
             <div className="flex items-center gap-2">
               <Sliders className="h-4 w-4 text-brand-500" />
               <h3 className="font-bold text-foreground text-sm">
-                Phân bổ Giọng đọc Nhân vật
+                {t("Phân bổ Giọng đọc Nhân vật")}
               </h3>
             </div>
             <span className="text-muted-foreground text-xs">
-              {detectedSpeakers.length} nhân vật
+              {detectedSpeakers.length} {t("nhân vật")}
             </span>
           </div>
 
@@ -445,7 +451,9 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
                   .map((spk) => (
                     <p key={spk}>{replacedVoices[spk]}</p>
                   ))}
-                <p className="font-medium">Kiểm tra lại trước khi tạo.</p>
+                <p className="font-medium">
+                  {t("Kiểm tra lại trước khi tạo.")}
+                </p>
               </div>
             </div>
           )}
@@ -454,8 +462,8 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
           <div className="max-h-[220px] space-y-2.5 overflow-y-auto pr-1">
             {detectedSpeakers.length === 0 ? (
               <div className="rounded-xl border border-border border-dashed bg-secondary/30 p-4 text-center text-muted-foreground text-xs">
-                Chưa nhận diện được nhân vật. Hãy viết kịch bản dạng{" "}
-                <code>[Tên]: Lời thoại</code>.
+                {t("Chưa nhận diện được nhân vật. Hãy viết kịch bản dạng")}{" "}
+                <code>{t("[Tên]: Lời thoại")}</code>.
               </div>
             ) : (
               detectedSpeakers.map((spk, idx) => {
@@ -519,7 +527,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
             {/* Silence interval between dialogue turns */}
             <div>
               <div className="mb-1 flex justify-between font-medium text-foreground text-xs">
-                <span>Khoảng nghỉ giữa các câu (Pause):</span>
+                <span>{t("Khoảng nghỉ giữa các câu (Pause):")}</span>
                 <span className="font-bold font-mono text-brand-600 dark:text-brand-400">
                   {silenceDuration.toFixed(2)}s
                 </span>
@@ -536,9 +544,9 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
                 value={silenceDuration}
               />
               <div className="mt-0.5 flex justify-between text-[12px] text-muted-foreground">
-                <span>0.1s (Nhanh)</span>
-                <span>0.4s (Tự nhiên)</span>
-                <span>1.5s (Chậm)</span>
+                <span>{t("0.1s (Nhanh)")}</span>
+                <span>{t("0.4s (Tự nhiên)")}</span>
+                <span>{t("1.5s (Chậm)")}</span>
               </div>
             </div>
 
@@ -546,7 +554,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
             <div className="pt-1">
               <div>
                 <div className="mb-1 flex justify-between text-[12px] text-muted-foreground">
-                  <span>Tốc độ:</span>
+                  <span>{t("Tốc độ:")}</span>
                   <span className="font-bold font-mono text-foreground">
                     {speed.toFixed(2)}x
                   </span>
@@ -578,12 +586,12 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-brand-500" />
                 <h4 className="font-bold text-foreground text-xs">
-                  Podcast hoàn tất
+                  {t("Podcast hoàn tất")}
                 </h4>
               </div>
               <span className="font-mono text-[12px] text-muted-foreground">
-                {turnsCount} lượt thoại · Xong trong {elapsedSec?.toFixed(1)}s ·{" "}
-                {genDuration?.toFixed(1)}s audio
+                {turnsCount} {t("lượt thoại · Xong trong")}{" "}
+                {elapsedSec?.toFixed(1)}s · {genDuration?.toFixed(1)}s audio
               </span>
             </div>
 
@@ -603,7 +611,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
                 type="button"
               >
                 <Download className="h-3.5 w-3.5 text-brand-500" />
-                <span>Tải WAV</span>
+                <span>{t("Tải WAV")}</span>
               </button>
               <button
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary px-3 py-2 font-medium text-foreground text-xs shadow-sm transition-colors hover:bg-secondary/80"
@@ -611,7 +619,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
                 type="button"
               >
                 <Download className="h-3.5 w-3.5 text-cyan-500" />
-                <span>Tải MP3</span>
+                <span>{t("Tải MP3")}</span>
               </button>
             </div>
           </div>

@@ -41,7 +41,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 COPY src ./src
 COPY apps ./apps
-COPY docs/cit-voice-studio.md DIEU-KHOAN.md PRIVACY.md THIRD-PARTY-NOTICES.md ./
+COPY docs/cit-voice-studio.md docs/cit-voice-studio.en.md DIEU-KHOAN.md TERMS.en.md PRIVACY.md THIRD-PARTY-NOTICES.md ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     if [ "$GPU" = "1" ]; then G="--group gpu-app"; else G=""; fi; \
     uv sync --frozen $G

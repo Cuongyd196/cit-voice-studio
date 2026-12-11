@@ -1,3 +1,4 @@
+import { localize, t, type UiLanguage, uiLanguage } from "@/i18n";
 import type {
   DialogueTurn,
   DownloadState,
@@ -81,7 +82,7 @@ async function fetchStartupJson<T>(
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}: ${res.statusText}`);
     }
-    return await res.json();
+    return localize(await res.json());
   } finally {
     clearTimeout(timeoutId);
     signal?.removeEventListener("abort", abort);
@@ -158,6 +159,8 @@ export function saveGpuMemory(
 export interface UiPrefs {
   autoPlayOnGenerate?: boolean;
   defaultVoiceId?: string;
+  /** Ngôn ngữ giao diện; thiếu = chưa chọn, giao diện tự nhận theo máy. */
+  language?: UiLanguage;
   playbackSpeed?: number;
   silenceDuration?: number;
   theme?: "light" | "dark";
@@ -203,7 +206,7 @@ async function pronunciationRequest<T>(
     // FastAPI trả {"detail": "..."}: 400 = lỗi dữ liệu (câu tiếng Việt), 422 = sai kiểu.
     let detail = res.statusText;
     try {
-      const body = await res.json();
+      const body = localize(await res.json());
       if (typeof body.detail === "string") {
         detail = body.detail;
       }
@@ -212,7 +215,7 @@ async function pronunciationRequest<T>(
     }
     throw new Error(detail);
   }
-  return res.json();
+  return localize(await res.json());
 }
 
 export function fetchPronunciations(
@@ -269,12 +272,12 @@ export async function streamSpeechAudio(
 
   if (!response.ok) {
     throw new Error(
-      `Lỗi máy chủ HTTP ${response.status}: ${response.statusText}`
+      t("Lỗi máy chủ HTTP {0}: {1}", response.status, response.statusText)
     );
   }
 
   if (!response.body) {
-    throw new Error("Không hỗ trợ luồng truyền (ReadableStream).");
+    throw new Error(t("Không hỗ trợ luồng truyền (ReadableStream)."));
   }
 
   const reader = response.body.getReader();
@@ -328,7 +331,7 @@ export async function synthesizeSpeech(
   if (!response.ok) {
     const errorText = await response.text();
     throw new Error(
-      `Lỗi tổng hợp giọng nói: ${errorText || response.statusText}`
+      t("Lỗi tổng hợp giọng nói: {0}", errorText || response.statusText)
     );
   }
 
@@ -362,9 +365,9 @@ export interface ConsentInfo {
 export async function fetchConsentInfo(apiUrl: string): Promise<ConsentInfo> {
   const response = await fetch(`${clean(apiUrl)}/api/voices/consent`);
   if (!response.ok) {
-    throw new Error("Không đọc được cam kết quyền giọng từ máy chủ.");
+    throw new Error(t("Không đọc được cam kết quyền giọng từ máy chủ."));
   }
-  return await response.json();
+  return localize(await response.json());
 }
 
 export async function addCustomVoice(
@@ -393,11 +396,11 @@ export async function addCustomVoice(
   });
 
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || "Không lưu được giọng tuỳ chỉnh.");
+    const err = localize(await response.json()).catch(() => null);
+    throw new Error(err?.detail || t("Không lưu được giọng tuỳ chỉnh."));
   }
 
-  return await response.json();
+  return localize(await response.json());
 }
 
 export async function deleteCustomVoice(
@@ -411,8 +414,8 @@ export async function deleteCustomVoice(
   );
 
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || "Không xoá được giọng tuỳ chỉnh.");
+    const err = localize(await response.json()).catch(() => null);
+    throw new Error(err?.detail || t("Không xoá được giọng tuỳ chỉnh."));
   }
 }
 
@@ -433,8 +436,8 @@ export async function fetchVoicePreview(
   });
 
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || "Không nghe thử được giọng này.");
+    const err = localize(await response.json()).catch(() => null);
+    throw new Error(err?.detail || t("Không nghe thử được giọng này."));
   }
 
   return await response.blob();
@@ -476,7 +479,9 @@ export async function synthesizeConversation(
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Lỗi tạo hội thoại: ${errorText || response.statusText}`);
+    throw new Error(
+      t("Lỗi tạo hội thoại: {0}", errorText || response.statusText)
+    );
   }
 
   const durationSec = Number.parseFloat(
@@ -523,7 +528,7 @@ export async function extractPdfText(
     const raw = await response.text();
     let detail = raw || response.statusText;
     try {
-      const body = JSON.parse(raw);
+      const body = localize(JSON.parse(raw));
       if (typeof body.detail === "string") {
         detail = body.detail;
       }
@@ -533,7 +538,7 @@ export async function extractPdfText(
     throw new Error(detail);
   }
 
-  return await response.json();
+  return localize(await response.json());
 }
 
 export async function convertToMp3(
@@ -550,7 +555,7 @@ export async function convertToMp3(
   });
 
   if (!response.ok) {
-    throw new Error("Không thể chuyển đổi sang định dạng MP3.");
+    throw new Error(t("Không thể chuyển đổi sang định dạng MP3."));
   }
 
   return await response.blob();
@@ -562,9 +567,9 @@ export async function fetchModels(
   const cleanUrl = clean(apiUrl);
   const response = await fetch(`${cleanUrl}/api/models`, { method: "GET" });
   if (!response.ok) {
-    throw new Error("Không thể lấy danh sách mô hình.");
+    throw new Error(t("Không thể lấy danh sách mô hình."));
   }
-  return await response.json();
+  return localize(await response.json());
 }
 
 export async function switchModel(
@@ -581,10 +586,10 @@ export async function switchModel(
 
   if (!response.ok) {
     const err = await response.text();
-    throw new Error(`Lỗi chuyển đổi mô hình: ${err}`);
+    throw new Error(t("Lỗi chuyển đổi mô hình: {0}", err));
   }
 
-  return await response.json();
+  return localize(await response.json());
 }
 
 export async function startModelDownload(
@@ -602,8 +607,8 @@ export async function startModelDownload(
 
   if (!response.ok) {
     // 409 = đã có việc tải khác đang chạy; backend gửi kèm câu tiếng Việt.
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || "Không bắt đầu được việc tải mô hình.");
+    const err = localize(await response.json()).catch(() => null);
+    throw new Error(err?.detail || t("Không bắt đầu được việc tải mô hình."));
   }
 }
 
@@ -615,9 +620,9 @@ export async function fetchDownloadStatus(
     method: "GET",
   });
   if (!response.ok) {
-    throw new Error("Không đọc được tiến trình tải.");
+    throw new Error(t("Không đọc được tiến trình tải."));
   }
-  return await response.json();
+  return localize(await response.json());
 }
 
 export async function cancelModelDownload(apiUrl: string): Promise<void> {
@@ -626,8 +631,8 @@ export async function cancelModelDownload(apiUrl: string): Promise<void> {
     method: "POST",
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail || "Không huỷ được việc tải.");
+    const err = localize(await response.json()).catch(() => null);
+    throw new Error(err?.detail || t("Không huỷ được việc tải."));
   }
 }
 
@@ -638,7 +643,7 @@ export async function cancelModelDownload(apiUrl: string): Promise<void> {
 async function detailOf(response: Response, fallback: string): Promise<string> {
   const raw = await response.text().catch(() => "");
   try {
-    const body = JSON.parse(raw);
+    const body = localize(JSON.parse(raw));
     if (typeof body.detail === "string") {
       return body.detail;
     }
@@ -684,10 +689,13 @@ export async function synthesizeSpeechWithSubtitles(
   );
   if (!response.ok) {
     throw new Error(
-      `Lỗi tổng hợp giọng nói: ${await detailOf(response, response.statusText)}`
+      t(
+        "Lỗi tổng hợp giọng nói: {0}",
+        await detailOf(response, response.statusText)
+      )
     );
   }
-  const body = await response.json();
+  const body = localize(await response.json());
   const bytes = Uint8Array.from(atob(body.audio_base64), (c) =>
     c.charCodeAt(0)
   );
@@ -751,12 +759,12 @@ export async function generateToHistory(
     signal,
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => null);
+    const err = localize(await response.json()).catch(() => null);
     throw new Error(
-      `Lỗi tổng hợp giọng nói: ${err?.detail || response.statusText}`
+      t("Lỗi tổng hợp giọng nói: {0}", err?.detail || response.statusText)
     );
   }
-  return toHistoryResult(await response.json());
+  return toHistoryResult(localize(await response.json()));
 }
 
 export interface SrtCue {
@@ -776,9 +784,9 @@ export async function parseSrt(
     body: JSON.stringify({ srt }),
   });
   if (!response.ok) {
-    throw new Error(await detailOf(response, "Không đọc được file phụ đề."));
+    throw new Error(await detailOf(response, t("Không đọc được file phụ đề.")));
   }
-  const body = await response.json();
+  const body = localize(await response.json());
   return { cues: body.cues, durationSeconds: body.duration_seconds };
 }
 
@@ -812,10 +820,10 @@ export async function dubSrtToHistory(
   });
   if (!response.ok) {
     throw new Error(
-      `Lỗi lồng tiếng: ${await detailOf(response, response.statusText)}`
+      t("Lỗi lồng tiếng: {0}", await detailOf(response, response.statusText))
     );
   }
-  const body = await response.json();
+  const body = localize(await response.json());
   return { ...toHistoryResult(body), stats: body.stats };
 }
 
@@ -851,10 +859,10 @@ export async function fetchHistory(apiUrl: string): Promise<HistoryApiEntry[]> {
   });
   if (!response.ok) {
     throw new Error(
-      await detailOf(response, "Không đọc được danh sách bản đã tạo.")
+      await detailOf(response, t("Không đọc được danh sách bản đã tạo."))
     );
   }
-  return (await response.json()).entries;
+  return localize(await response.json()).entries;
 }
 
 export interface HistoryInfo {
@@ -876,10 +884,10 @@ export async function fetchHistoryInfo(
   });
   if (!response.ok) {
     throw new Error(
-      await detailOf(response, "Không đọc được danh sách bản đã tạo.")
+      await detailOf(response, t("Không đọc được danh sách bản đã tạo."))
     );
   }
-  return response.json();
+  return localize(await response.json());
 }
 
 export async function openHistoryFolder(apiUrl: string): Promise<void> {
@@ -888,7 +896,7 @@ export async function openHistoryFolder(apiUrl: string): Promise<void> {
   });
   if (!response.ok) {
     throw new Error(
-      await detailOf(response, "Không mở được thư mục bản đã tạo.")
+      await detailOf(response, t("Không mở được thư mục bản đã tạo."))
     );
   }
 }
@@ -922,9 +930,9 @@ export async function saveHistory(
     body: form,
   });
   if (!response.ok) {
-    throw new Error(await detailOf(response, "Không lưu được bản đã tạo."));
+    throw new Error(await detailOf(response, t("Không lưu được bản đã tạo.")));
   }
-  return response.json();
+  return localize(await response.json());
 }
 
 export async function deleteHistory(apiUrl: string, id: string): Promise<void> {
@@ -934,7 +942,7 @@ export async function deleteHistory(apiUrl: string, id: string): Promise<void> {
   );
   // 404 = da bi xoa (vd. tu don khi vuot gioi han) -> coi nhu thanh cong.
   if (!response.ok && response.status !== 404) {
-    throw new Error(await detailOf(response, "Không xoá được bản này."));
+    throw new Error(await detailOf(response, t("Không xoá được bản này.")));
   }
 }
 
@@ -946,7 +954,7 @@ export async function revealHistory(apiUrl: string, id: string): Promise<void> {
   );
   if (!response.ok) {
     throw new Error(
-      await detailOf(response, "Không mở được thư mục chứa file.")
+      await detailOf(response, t("Không mở được thư mục chứa file."))
     );
   }
 }
@@ -956,7 +964,9 @@ export async function clearHistory(apiUrl: string): Promise<void> {
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(await detailOf(response, "Không xoá được các bản đã tạo."));
+    throw new Error(
+      await detailOf(response, t("Không xoá được các bản đã tạo."))
+    );
   }
 }
 
@@ -984,7 +994,7 @@ async function remoteAccessCall(
   if (!response.ok) {
     throw new Error(await detailOf(response, fallback));
   }
-  return response.json();
+  return localize(await response.json());
 }
 
 export function fetchRemoteAccess(
@@ -994,7 +1004,7 @@ export function fetchRemoteAccess(
   return remoteAccessCall(
     `${clean(apiUrl)}/api/remote-access`,
     { signal },
-    "Không đọc được cài đặt truy cập từ máy khác."
+    t("Không đọc được cài đặt truy cập từ máy khác.")
   );
 }
 
@@ -1009,7 +1019,7 @@ export function saveRemoteAccess(
       headers: { "Content-Type": "application/json" },
       method: "PUT",
     },
-    "Không lưu được cài đặt truy cập từ máy khác."
+    t("Không lưu được cài đặt truy cập từ máy khác.")
   );
 }
 
@@ -1017,7 +1027,7 @@ export function regenerateRemoteKey(apiUrl: string): Promise<RemoteAccessInfo> {
   return remoteAccessCall(
     `${clean(apiUrl)}/api/remote-access/regenerate-key`,
     { method: "POST" },
-    "Không tạo được khoá mới."
+    t("Không tạo được khoá mới.")
   );
 }
 
@@ -1054,9 +1064,11 @@ export async function checkAppUpdate(
     { signal }
   );
   if (!response.ok) {
-    throw new Error(await detailOf(response, "Không kiểm tra được bản mới."));
+    throw new Error(
+      await detailOf(response, t("Không kiểm tra được bản mới."))
+    );
   }
-  return response.json();
+  return localize(await response.json());
 }
 
 export async function saveUpdateCheck(
@@ -1069,9 +1081,9 @@ export async function saveUpdateCheck(
     method: "PUT",
   });
   if (!response.ok) {
-    throw new Error(await detailOf(response, "Không lưu được cài đặt."));
+    throw new Error(await detailOf(response, t("Không lưu được cài đặt.")));
   }
-  const body = await response.json();
+  const body = localize(await response.json());
   return body.enabled === true;
 }
 
@@ -1086,7 +1098,7 @@ export async function skipAppUpdate(
     method: "PUT",
   });
   if (!response.ok) {
-    throw new Error(await detailOf(response, "Không lưu được."));
+    throw new Error(await detailOf(response, t("Không lưu được.")));
   }
 }
 
@@ -1112,20 +1124,20 @@ async function updateRequest(
   if (!response.ok) {
     throw new Error(await detailOf(response, fallback));
   }
-  return response.json();
+  return localize(await response.json());
 }
 
 export const getUpdateDownload = (apiUrl: string) =>
-  updateRequest(apiUrl, "GET", "download", "Không đọc được tiến độ tải.");
+  updateRequest(apiUrl, "GET", "download", t("Không đọc được tiến độ tải."));
 
 export const startUpdateDownload = (apiUrl: string) =>
-  updateRequest(apiUrl, "POST", "download", "Không tải được bản mới.");
+  updateRequest(apiUrl, "POST", "download", t("Không tải được bản mới."));
 
 export const cancelUpdateDownload = (apiUrl: string) =>
-  updateRequest(apiUrl, "DELETE", "download", "Không huỷ được.");
+  updateRequest(apiUrl, "DELETE", "download", t("Không huỷ được."));
 
 export const installUpdate = (apiUrl: string) =>
-  updateRequest(apiUrl, "POST", "install", "Không cài được bản mới.");
+  updateRequest(apiUrl, "POST", "install", t("Không cài được bản mới."));
 
 // ---- Khoi dong lai ung dung (cai dat chi ap dung luc mo app) ----
 
@@ -1134,7 +1146,7 @@ export async function fetchRestartSupport(apiUrl: string): Promise<boolean> {
   if (!response.ok) {
     return false;
   }
-  const body = await response.json();
+  const body = localize(await response.json());
   return body.supported === true;
 }
 
@@ -1144,7 +1156,7 @@ export async function restartApp(apiUrl: string): Promise<void> {
   });
   if (!response.ok) {
     throw new Error(
-      await detailOf(response, "Không khởi động lại được ứng dụng.")
+      await detailOf(response, t("Không khởi động lại được ứng dụng."))
     );
   }
 }
@@ -1156,11 +1168,11 @@ export interface TermsInfo {
 }
 
 export async function fetchTerms(apiUrl: string): Promise<TermsInfo> {
-  const response = await fetch(`${clean(apiUrl)}/api/terms`);
+  const response = await fetch(`${clean(apiUrl)}/api/terms?lang=${uiLanguage}`);
   if (!response.ok) {
-    throw new Error("Không đọc được điều khoản sử dụng.");
+    throw new Error(t("Không đọc được điều khoản sử dụng."));
   }
-  return await response.json();
+  return localize(await response.json());
 }
 
 export async function acceptTerms(apiUrl: string): Promise<void> {
@@ -1168,6 +1180,6 @@ export async function acceptTerms(apiUrl: string): Promise<void> {
     method: "POST",
   });
   if (!response.ok) {
-    throw new Error("Không lưu được lựa chọn đồng ý. Thử lại.");
+    throw new Error(t("Không lưu được lựa chọn đồng ý. Thử lại."));
   }
 }

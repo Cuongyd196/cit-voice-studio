@@ -85,3 +85,11 @@ def test_posix_listener_reuses_port_left_in_time_wait(monkeypatch):
         assert listener.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR)
     finally:
         listener.close()
+
+
+def test_error_box_follows_ui_language(monkeypatch):
+    from apps import ui_prefs
+
+    for language in ("vi", "en"):
+        monkeypatch.setattr(ui_prefs, "ui_language", lambda: language)
+        assert desktop._msg("vi", "en") == language

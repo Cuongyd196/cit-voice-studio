@@ -87,7 +87,9 @@ if not exist "build\CIT-Voice-Studio" mkdir "build\CIT-Voice-Studio"
     --exclude-module "torchaudio" ^
     --exclude-module "transformers" ^
     --add-data "docs\cit-voice-studio.md;." ^
+    --add-data "docs\cit-voice-studio.en.md;." ^
     --add-data "DIEU-KHOAN.md;." ^
+    --add-data "TERMS.en.md;." ^
     --add-data "app-desktop/cit-voice-app/dist;app-desktop/cit-voice-app/dist" ^
     --collect-all "onnxruntime" ^
     --collect-all "sea_g2p" ^
@@ -168,7 +170,9 @@ copy /y "NOTICE" "dist\CIT-Voice-Studio\" >nul 2>&1
 copy /y "THIRD-PARTY-NOTICES.md" "dist\CIT-Voice-Studio\" >nul 2>&1
 copy /y "PRIVACY.md" "dist\CIT-Voice-Studio\" >nul 2>&1
 copy /y "DIEU-KHOAN.md" "dist\CIT-Voice-Studio\" >nul 2>&1
+copy /y "TERMS.en.md" "dist\CIT-Voice-Studio\" >nul 2>&1
 copy /y "docs\cit-voice-studio.md" "dist\CIT-Voice-Studio\" >nul 2>&1
+copy /y "docs\cit-voice-studio.en.md" "dist\CIT-Voice-Studio\" >nul 2>&1
 
 :: 5. Don dep thu muc build tam thoi
 if exist "build" rmdir /s /q "build"

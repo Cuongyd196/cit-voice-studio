@@ -88,7 +88,9 @@ uv run pyinstaller --clean --noconfirm --onedir --windowed \
     --paths src \
     --exclude-module torch --exclude-module torchaudio --exclude-module transformers \
     --add-data "docs/cit-voice-studio.md:." \
+    --add-data "docs/cit-voice-studio.en.md:." \
     --add-data "DIEU-KHOAN.md:." \
+    --add-data "TERMS.en.md:." \
     --add-data "app-desktop/cit-voice-app/dist:app-desktop/cit-voice-app/dist" \
     --collect-all onnxruntime --collect-all sea_g2p --collect-all soundfile \
     --collect-all tokenizers --collect-all vieneu --collect-all vieneu_utils \
@@ -125,7 +127,7 @@ DMGSRC="$STAGE/dmg"
 rm -rf "$DMGSRC"; mkdir -p "$DMGSRC"
 cp -R "$APP" "$DMGSRC/"
 ln -s /Applications "$DMGSRC/Applications"
-cp LICENSE NOTICE THIRD-PARTY-NOTICES.md PRIVACY.md DIEU-KHOAN.md packaging/macos/HUONG-DAN.txt "$DMGSRC/"
+cp LICENSE NOTICE THIRD-PARTY-NOTICES.md PRIVACY.md DIEU-KHOAN.md TERMS.en.md packaging/macos/HUONG-DAN.txt "$DMGSRC/"
 # hdiutil trên máy CI đôi khi báo "Resource busy" -> thử lại vài lần.
 ok=0
 for i in 1 2 3 4 5; do
