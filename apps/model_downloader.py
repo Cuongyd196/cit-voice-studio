@@ -125,9 +125,17 @@ class _ProgressTqdm:
     def __iter__(self):
         if self._iterable is None:
             return
-        for item in self._iterable:
-            self.update(1)
-            yield item
+        try:
+            for item in self._iterable:
+                self.update(1)
+                yield item
+        except Cancelled:
+            # Đóng `ex.map(...)` để bỏ các file chưa tới lượt; không đóng thì executor
+            # tải nốt tất cả rồi mới báo huỷ.
+            close = getattr(self._iterable, "close", None)
+            if close:
+                close()
+            raise
 
     # huggingface_hub dùng thanh tiến trình như context manager và gọi vài
     # phương thức phụ; nuốt hết cho êm.
@@ -332,6 +340,9 @@ def _chay(spec, auto_apply: bool, apply_fn) -> None:
                 max_workers=4,
                 **({"set_main_ref": False} if src.revision else {}),
             )
+            # Huỷ khi file cuối đang tải thì `_ProgressTqdm` không còn lượt nào để chặn.
+            if _cancel.is_set():
+                raise Cancelled()
             da_xong += byte_repo
             _set_state(done_bytes=da_xong)
 

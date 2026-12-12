@@ -38,6 +38,8 @@ _FIELDS = {
     "theme": lambda v: v in ("light", "dark"),
     # Ngôn ngữ giao diện; web_stream gắn vào trang để giao diện biết ngay lúc nạp.
     "language": lambda v: v in ("vi", "en"),
+    # Đã tắt gợi ý tải giọng nước ngoài (giao diện tiếng Anh).
+    "foreignVoicesHintDismissed": lambda v: isinstance(v, bool),
     "autoPlayOnGenerate": lambda v: isinstance(v, bool),
     "playbackSpeed": _is_number(0.25, 4.0),
     "silenceDuration": _is_number(0.0, 10.0),

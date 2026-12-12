@@ -120,3 +120,18 @@ def test_ngon_ngu_chon_trong_bo_cai(chua_dung_app, tmp_path, monkeypatch, ghi, m
     assert ui_prefs.ui_language() == mong
     ui_prefs.update({"language": "vi"})  # đổi trong app thì app thắng
     assert ui_prefs.ui_language() == "vi"
+
+
+def test_goi_y_giong_nuoc_ngoai_khop_danh_muc():
+    """ForeignVoicesHint.tsx ghi thẳng mã mô hình: đổi mã ở danh mục thì phải đổi theo."""
+    import re
+    from pathlib import Path
+
+    from apps import model_catalog
+
+    source = (Path(__file__).resolve().parents[1] / "app-desktop/cit-voice-app/src/features/tts/components"
+              / "ForeignVoicesHint.tsx").read_text(encoding="utf-8")
+    prefixes = re.findall(r'prefix: "([^"]+)"', source)
+    first = [next(m.id for m in model_catalog.MODELS if m.id.startswith(p)) for p in prefixes]
+    assert first == [model_catalog.KOKORO_ID, model_catalog.SUPERTONIC_ID]
+    assert ui_prefs.update({"foreignVoicesHintDismissed": True})["foreignVoicesHintDismissed"] is True

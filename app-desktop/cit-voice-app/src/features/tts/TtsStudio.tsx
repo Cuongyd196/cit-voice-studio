@@ -47,6 +47,7 @@ import {
 import { AudioPlayerBar } from "./components/AudioPlayerBar";
 import { BatchTab } from "./components/BatchTab";
 import { ConversationTab } from "./components/ConversationTab";
+import { ForeignVoicesHint } from "./components/ForeignVoicesHint";
 import { Header } from "./components/Header";
 import { HistoryList } from "./components/HistoryList";
 import { HistoryStorageNote } from "./components/HistoryStorageNote";
@@ -162,6 +163,10 @@ export const TtsStudio: React.FC = () => {
   // Phien ban + ban moi: hoi mot lan khi server san sang (server tu gioi han 1 lan/ngay).
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [updateDismissed, setUpdateDismissed] = useState(false);
+  // null = chưa đọc xong tuỳ chọn đã lưu: chưa hiện gợi ý, khỏi nháy.
+  const [voicesHintDismissed, setVoicesHintDismissed] = useState<
+    boolean | null
+  >(null);
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
   const closeUpdateDialog = useCallback(() => setUpdateDialogOpen(false), []);
   // Người dùng tự bấm kiểm tra: có bản mới thì luôn mở hộp thoại, kể cả bản đã "Để sau".
@@ -257,7 +262,13 @@ export const TtsStudio: React.FC = () => {
         if (prefs.theme) {
           setIsDark(prefs.theme === "dark");
         }
-        const { theme: _theme, language: _language, ...rest } = prefs;
+        setVoicesHintDismissed(prefs.foreignVoicesHintDismissed ?? false);
+        const {
+          theme: _theme,
+          language: _language,
+          foreignVoicesHintDismissed: _hint,
+          ...rest
+        } = prefs;
         if (Object.keys(rest).length > 0) {
           setSettings((prev) => {
             const next = { ...prev, ...rest };
@@ -491,6 +502,15 @@ export const TtsStudio: React.FC = () => {
       },
     });
   }, [settings.apiUrl, connectionAttempt]);
+
+  const handleModelSwitched = useCallback(
+    (model: string) => {
+      setEngineName(model);
+      appliedDefaultVoice.current = "";
+      restartConnection();
+    },
+    [restartConnection]
+  );
 
   // Giọng tuỳ chỉnh đã được server lưu thật (xem VoiceCloningTab) - chỉ cần nạp
   // lại danh sách rồi chọn nó, không còn bookmark giả ở localStorage nữa.
@@ -795,6 +815,17 @@ export const TtsStudio: React.FC = () => {
             onOpen={() => setUpdateDialogOpen(true)}
           />
         )}
+
+        <ForeignVoicesHint
+          apiUrl={settings.apiUrl}
+          connected={connectionStatus === "connected"}
+          onDismiss={() => {
+            setVoicesHintDismissed(true);
+            persistUiPrefs({ foreignVoicesHintDismissed: true });
+          }}
+          onModelSwitched={handleModelSwitched}
+          visible={activeTab === "tts" && voicesHintDismissed === false}
+        />
 
         <div className="studio-body">
           <nav aria-label={t("Chức năng")} className="studio-sidebar">
@@ -1236,11 +1267,7 @@ export const TtsStudio: React.FC = () => {
           initialSection={settingsSection}
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
-          onModelSwitched={(model) => {
-            setEngineName(model);
-            appliedDefaultVoice.current = "";
-            restartConnection();
-          }}
+          onModelSwitched={handleModelSwitched}
           onSaveSettings={(newSettings) => {
             setSettings(newSettings);
             localStorage.setItem(

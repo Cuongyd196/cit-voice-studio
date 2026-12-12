@@ -159,6 +159,8 @@ export function saveGpuMemory(
 export interface UiPrefs {
   autoPlayOnGenerate?: boolean;
   defaultVoiceId?: string;
+  /** Đã tắt gợi ý tải giọng nước ngoài. */
+  foreignVoicesHintDismissed?: boolean;
   /** Ngôn ngữ giao diện; thiếu = chưa chọn, giao diện tự nhận theo máy. */
   language?: UiLanguage;
   playbackSpeed?: number;
@@ -396,7 +398,7 @@ export async function addCustomVoice(
   });
 
   if (!response.ok) {
-    const err = localize(await response.json()).catch(() => null);
+    const err = localize(await response.json().catch(() => null));
     throw new Error(err?.detail || t("Không lưu được giọng tuỳ chỉnh."));
   }
 
@@ -414,7 +416,7 @@ export async function deleteCustomVoice(
   );
 
   if (!response.ok) {
-    const err = localize(await response.json()).catch(() => null);
+    const err = localize(await response.json().catch(() => null));
     throw new Error(err?.detail || t("Không xoá được giọng tuỳ chỉnh."));
   }
 }
@@ -436,7 +438,7 @@ export async function fetchVoicePreview(
   });
 
   if (!response.ok) {
-    const err = localize(await response.json()).catch(() => null);
+    const err = localize(await response.json().catch(() => null));
     throw new Error(err?.detail || t("Không nghe thử được giọng này."));
   }
 
@@ -607,7 +609,7 @@ export async function startModelDownload(
 
   if (!response.ok) {
     // 409 = đã có việc tải khác đang chạy; backend gửi kèm câu tiếng Việt.
-    const err = localize(await response.json()).catch(() => null);
+    const err = localize(await response.json().catch(() => null));
     throw new Error(err?.detail || t("Không bắt đầu được việc tải mô hình."));
   }
 }
@@ -631,7 +633,7 @@ export async function cancelModelDownload(apiUrl: string): Promise<void> {
     method: "POST",
   });
   if (!response.ok) {
-    const err = localize(await response.json()).catch(() => null);
+    const err = localize(await response.json().catch(() => null));
     throw new Error(err?.detail || t("Không huỷ được việc tải."));
   }
 }
@@ -759,7 +761,7 @@ export async function generateToHistory(
     signal,
   });
   if (!response.ok) {
-    const err = localize(await response.json()).catch(() => null);
+    const err = localize(await response.json().catch(() => null));
     throw new Error(
       t("Lỗi tổng hợp giọng nói: {0}", err?.detail || response.statusText)
     );

@@ -735,5 +735,11 @@
   "Ngôn ngữ giao diện": "Interface language",
   "Ngôn ngữ hiển thị của ứng dụng.": "The language the app is displayed in.",
   "Đổi ngôn ngữ sẽ tải lại giao diện. Văn bản đang soạn chưa tạo giọng sẽ bị xoá. Tiếp tục?": "Changing the language reloads the app. Any text you have not turned into speech yet will be lost. Continue?",
-  "Chỉ đổi chữ trên giao diện. Ngôn ngữ giọng đọc do mô hình và giọng bạn chọn.": "This only changes the app's text. The spoken language depends on the model and voice you choose."
+  "Chỉ đổi chữ trên giao diện. Ngôn ngữ giọng đọc do mô hình và giọng bạn chọn.": "This only changes the app's text. The spoken language depends on the model and voice you choose.",
+  "8 ngôn ngữ, giọng bản xứ": "8 languages, native voices",
+  "31 ngôn ngữ": "31 languages",
+  "Giọng đọc tiếng nước ngoài": "Voices for other languages",
+  "Bạn đọc tiếng Anh hay ngôn ngữ khác?": "Reading in English or another language?",
+  "Giọng có sẵn là giọng Việt. Tải miễn phí giọng nước ngoài, tải một lần rồi dùng không cần mạng.": "The built-in voices are Vietnamese. Get free voices for other languages: download once, then use them offline.",
+  "Ẩn gợi ý": "Hide this suggestion"
 }

@@ -5,6 +5,7 @@ Không test nào chạm mạng hay tải mô hình thật — `snapshot_download
 """
 from __future__ import annotations
 
+import time
 import threading
 from unittest.mock import patch
 
@@ -428,3 +429,34 @@ def test_tai_khong_ghim_sha_thi_khong_dung_refs(tmp_path):
         md._snapshot_download(repo_id="a/b", repo_type="model")
         md._snapshot_download(repo_id="c/d", repo_type="model", revision="abc", set_main_ref=False)
     assert not any(tmp_path.rglob("main"))
+
+
+def test_huy_luc_tai_file_cuoi_thi_khong_ap_dung():
+    da_goi = []
+    with patch.object(md, "_model_info", return_value=_InfoGia()), \
+         patch.object(md, "_du_cho_trong_o", return_value=(True, "")), \
+         patch.object(md, "_snapshot_download", side_effect=lambda **kw: md._cancel.set()):
+        md._chay(_spec_gia(), auto_apply=True, apply_fn=da_goi.append)
+
+    assert md.get_state()["state"] == "cancelled" and da_goi == []
+
+
+def test_huy_thi_bo_cac_file_chua_toi_luot():
+    from tqdm.contrib.concurrent import thread_map
+
+    md._cancel.clear()
+    da_tai = []
+
+    def tai(i):
+        da_tai.append(i)
+        if i == 0:
+            md._cancel.set()
+        else:
+            time.sleep(0.05)
+
+    try:
+        with pytest.raises(md.Cancelled):
+            thread_map(tai, range(50), max_workers=2, tqdm_class=md._ProgressTqdm)
+    finally:
+        md._cancel.clear()
+    assert len(da_tai) < 10
