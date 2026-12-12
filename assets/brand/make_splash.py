@@ -1,5 +1,7 @@
 """Ve man hinh cho (--splash) luc dong goi: anh tinh, khong gia lap tien trinh.
 
+Chu ghi hai thu tieng: anh hien truoc khi app doc duoc ngon ngu giao dien.
+
 Chu dung Be Vietnam Pro nhu tieu de trong app (lay tu node_modules, vi npm build da
 chay truoc buoc nay); thieu thi lui ve Segoe UI. Fontsource tach font theo bo ky tu,
 nen moi ky tu duoc ve bang file chua no (tieng Viet / latin).
@@ -108,14 +110,14 @@ def render(output: Path = ROOT / "assets" / "splash.png") -> Path:
 
     _logo(canvas, 48, 62, 64)
     _text(draw, 130, 98, "CIT Voice Studio", 28, "#f8fafc", 700)
-    _text(draw, 131, 122, "Chuyển văn bản thành giọng nói tiếng Việt", 13, "#94a3b8", 400)
+    _text(draw, 131, 122, "Text to speech  ·  Chuyển văn bản thành giọng nói", 13, "#94a3b8", 400)
 
     _wave(canvas)
     draw = ImageDraw.Draw(canvas)
 
     draw.line((48 * s, 316 * s, 592 * s, 316 * s), fill="#1e293b", width=s)
     draw.ellipse((48 * s, 340 * s, 55 * s, 347 * s), fill="#2dd4bf")
-    _text(draw, 64, 348, "Đang khởi động…", 12, "#e2e8f0", 600)
+    _text(draw, 64, 348, "Starting…  ·  Đang khởi động…", 12, "#e2e8f0", 600)
     _text(draw, 592, 348, f"v{APP_VERSION}  ·  Cường IT", 11, "#64748b", 500, anchor_right=True)
 
     canvas.convert("RGB").resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS).save(output)
