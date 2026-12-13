@@ -806,17 +806,23 @@ def _synthesize_to_file(text: str, sr: int, infer_one, path, speed: float = 1.0,
 
 
 def _synthesize_with_cues_to_file(text: str, sr: int, infer_one, path, speed: float = 1.0,
-                                  use_dict: bool = True):
-    """Như ``_synthesize_with_cues`` nhưng ghi dần ra file WAV. Trả ``(số mẫu, cues)``."""
+                                  use_dict: bool = True, segments: Optional[list] = None,
+                                  infer_many=None):
+    """Như ``_synthesize_with_cues`` nhưng ghi dần ra file WAV. Trả ``(số mẫu, cues)``.
+
+    ``segments``: nếu truyền list, nhận thêm ``{"text", "start", "end"}`` (chỉ số mẫu)
+    của từng câu, để sau này sửa riêng câu đó (``history_store.replace_segment``)."""
     _require_language(text)
     units = build_units(text)
     if not any(display_text(u.text) for u in units):
         raise HTTPException(status_code=400, detail="Văn bản không có chữ để đọc")
     cues, cursor = [], 0
     with _open_output(str(path), sr) as out:
-        for wav, cue_text in _unit_audio(units, sr, infer_one, speed, use_dict):
+        for wav, cue_text in _unit_audio(units, sr, infer_one, speed, use_dict, infer_many):
             if cue_text is not None:
                 cues.extend(unit_cues(cue_text, cursor / sr, (cursor + len(wav)) / sr))
+                if segments is not None:
+                    segments.append({"text": cue_text, "start": cursor, "end": cursor + len(wav)})
             out.write(wav)
             cursor += len(wav)
     return cursor, cues
@@ -831,15 +837,38 @@ def _natural_pad(prev_wav, next_wav: np.ndarray, sr: int, gap: float) -> int:
     return pause_pad_samples(prev_wav, next_wav, sr, gap)
 
 
-def _unit_audio(units, sr: int, infer_one, speed: float, use_dict: bool):
+# Số câu mỗi lần gọi ``infer_batch`` trên GPU: bằng trần lô mặc định của Turbo, RAM
+# chỉ giữ audio của chừng ấy câu.
+UNIT_BATCH = 32
+
+
+def _batched_audio(units, speak_of, infer_many):
+    """Audio của từng đơn vị (None với đơn vị không có chữ), đọc theo lô ``UNIT_BATCH`` câu."""
+    for i in range(0, len(units), UNIT_BATCH):
+        window = units[i:i + UNIT_BATCH]
+        spoken = [u for u in window if u.text.strip()]
+        wavs = iter(infer_many([speak_of(u) for u in spoken]) if spoken else [])
+        for u in window:
+            yield next(wavs) if u.text.strip() else None
+
+
+def _unit_audio(units, sr: int, infer_one, speed: float, use_dict: bool, infer_many=None):
     """Đọc từng đơn vị phụ đề, sinh lần lượt ``(audio, chữ_phụ_đề | None)``: audio
     giọng nói kèm chữ của nó, hoặc khoảng lặng (chữ ``None``). Ngắt câu/đoạn chỉ bù
-    phần nghỉ còn thiếu; thẻ nghỉ chèn đúng số giây."""
+    phần nghỉ còn thiếu; thẻ nghỉ chèn đúng số giây.
+
+    ``infer_many`` (xem ``_tts_infer_many``): đọc nhiều câu một lượt - trên GPU các
+    câu chung một lượt tính, nhanh như đọc cả khối mà vẫn biết từng câu ở đâu."""
+    def speak_of(unit):
+        return pronunciation_settings.apply(unit.text) if use_dict and _dict_applies() else unit.text
+
+    if infer_many is None:
+        audios = (infer_one(speak_of(u)) if u.text.strip() else None for u in units)
+    else:
+        audios = _batched_audio(units, speak_of, infer_many)
     prev, pending = None, 0.0
-    for unit in units:
+    for unit, wav in zip(units, audios):
         if unit.text.strip():
-            speak = pronunciation_settings.apply(unit.text) if use_dict and _dict_applies() else unit.text
-            wav = infer_one(speak)
             if wav is not None and len(wav) > 0:
                 wav = _apply_speed(_trim_edges(np.asarray(wav, dtype=np.float32), sr), speed)
                 pad = _natural_pad(prev, wav, sr, pending)
@@ -1205,14 +1234,38 @@ def _tts_infer(seed: Optional[int] = None, **kwargs):
     extra = {"seed": seed} if "seed" in inspect.signature(vieneu.infer).parameters else {}
 
     def run(seg):
-        np.random.seed(seed)
-        torch = sys.modules.get("torch")
-        if torch is not None:
-            try:
-                torch.manual_seed(seed)
-            except Exception:
-                pass
+        _fix_seed(seed)
         return vieneu.infer(seg, **kwargs, **extra)
+
+    return run
+
+
+def _fix_seed(seed: int) -> None:
+    np.random.seed(seed)
+    torch = sys.modules.get("torch")
+    if torch is not None:
+        try:
+            torch.manual_seed(seed)
+        except Exception:
+            pass
+
+
+def _tts_infer_many(seed: Optional[int], cancelled: Optional[threading.Event] = None, **kwargs):
+    """``infer_many(các_câu)`` khi đọc theo lô có lợi, ngược lại None (đọc từng câu).
+
+    Chỉ trên GPU: engine gộp các câu vào chung lượt tính (CPU vẫn đọc tuần tự nên
+    không nhanh hơn). Cố định seed ("Giữ ổn định"): đặt lại seed trước mỗi lô, cùng
+    văn bản + giọng chia ra cùng các lô nên vẫn ra audio giống hệt nhau."""
+    batch = getattr(vieneu, "infer_batch", None)
+    if not callable(batch) or current_model_info.get("device") != "cuda":
+        return None
+
+    def run(texts):
+        if cancelled is not None and cancelled.is_set():
+            raise _ClientGone()
+        if seed is not None:
+            _fix_seed(int(seed) % (2 ** 32))
+        return batch(texts, **kwargs)
 
     return run
 
@@ -1320,6 +1373,9 @@ async def generate_tts(req: TtsGenerateReq):
 
 class TtsToHistoryReq(TtsGenerateReq):
     subtitles: bool = False
+    # "Cho phép sửa từng câu": đọc từng câu và ghi lại vị trí, để sau này sửa riêng một
+    # câu trong "Bản đã tạo". Tắt (mặc định) thì đọc theo khối như trước.
+    editable: bool = False
     voice_name: str = ""
     mode: str = "tts"
 
@@ -1347,8 +1403,15 @@ def _generate_to_history(req: TtsToHistoryReq, cancelled: Optional[threading.Eve
         _tts_infer(req.seed, voice=req.voice_id or None, temperature=req.temperature,
                    **_language_kwargs(req.language)), cancelled)
     wav_path = history_store.new_temp_path(".wav")
+    segments: list = []
     try:
-        if req.subtitles:
+        if req.editable:
+            infer_many = _tts_infer_many(req.seed, cancelled, voice=req.voice_id or None,
+                                         temperature=req.temperature, **_language_kwargs(req.language))
+            samples, cues = _synthesize_with_cues_to_file(
+                text, sr, infer_one, wav_path, speed=req.speed, use_dict=req.use_pronunciation_dict,
+                segments=segments, infer_many=infer_many)
+        elif req.subtitles:
             samples, cues = _synthesize_with_cues_to_file(
                 text, sr, infer_one, wav_path, speed=req.speed, use_dict=req.use_pronunciation_dict)
         else:
@@ -1357,12 +1420,17 @@ def _generate_to_history(req: TtsToHistoryReq, cancelled: Optional[threading.Eve
         if samples == 0:
             raise HTTPException(status_code=500, detail="Không tạo được dữ liệu âm thanh")
         duration_sec = samples / sr
-        srt = to_srt(cues) if cues else None
+        srt = to_srt(cues) if req.subtitles and cues else None
         if cancelled is not None and cancelled.is_set():
             raise _ClientGone()  # dừng đúng lúc đọc xong: vẫn không lưu
         entry = history_store.add_file(
             wav_path, text=text, voice_id=req.voice_id or "", voice_name=req.voice_name or req.voice_id or "",
             duration_seconds=duration_sec, fmt="wav", mode=req.mode, subtitles=srt,
+            segments={
+                "version": 1, "sample_rate": sr, "model": current_model_info.get("name"),
+                "voice_id": req.voice_id or None, "speed": req.speed, "temperature": req.temperature,
+                "language": req.language, "use_dict": req.use_pronunciation_dict, "segments": segments,
+            } if segments else None,
         )
     except (HTTPException, _ClientGone):
         _remove_quietly(wav_path)
@@ -1379,6 +1447,106 @@ def _generate_to_history(req: TtsToHistoryReq, cancelled: Optional[threading.Eve
         "rtf": round(elapsed / duration_sec, 3) if duration_sec else 0,
         "srt": srt,
     }
+
+
+# ---------------------------------------------------------------------------
+# Sửa từng câu trong "Bản đã tạo" (lưu trữ + ghép file: history_store).
+# ---------------------------------------------------------------------------
+class SegmentPreviewReq(BaseModel):
+    text: Optional[str] = None  # bỏ trống = đọc lại đúng chữ cũ (lấy mẫu ngẫu nhiên khác)
+
+
+class SegmentApplyReq(BaseModel):
+    preview_id: str
+    text: str
+
+
+def _segment_text(meta: dict, index: int, text: Optional[str]) -> str:
+    segs = meta["segments"]
+    if not 0 <= index < len(segs):
+        raise HTTPException(status_code=404, detail="Không có câu này trong bản đã tạo.")
+    text = segs[index]["text"] if text is None else " ".join(text.split())
+    if not text:
+        raise HTTPException(status_code=400, detail="Văn bản không được để trống")
+    if split_pauses(text) != [(text, 0.0)]:
+        raise HTTPException(status_code=400, detail="Khi sửa từng câu không dùng được thẻ nghỉ. Hãy tạo lại cả bài nếu cần thêm chỗ nghỉ.")
+    return text
+
+
+@app.get("/api/history/{entry_id}/segments", include_in_schema=False)
+def history_segments(entry_id: str):
+    """Các câu của một bản đã tạo (giây bắt đầu/kết thúc) và mô hình đã dùng."""
+    _, meta = history_store.read_segments(entry_id)
+    sr = meta.get("sample_rate") or SAMPLE_RATE
+    return {
+        "model": meta.get("model"),
+        "same_model": meta.get("model") == current_model_info.get("name"),
+        # Kokoro đọc lần nào cũng y hệt: đọc lại mà không sửa chữ là vô ích.
+        "can_vary": current_model_info.get("supports_seed") is not False,
+        "segments": [
+            {"index": i, "text": s["text"], "start": round(s["start"] / sr, 3), "end": round(s["end"] / sr, 3)}
+            for i, s in enumerate(meta["segments"])
+        ],
+    }
+
+
+@app.post("/api/history/{entry_id}/segments/{index}/preview", include_in_schema=False)
+async def history_segment_preview(entry_id: str, index: int, req: SegmentPreviewReq):
+    from starlette.concurrency import run_in_threadpool
+    return await run_in_threadpool(_segment_preview, entry_id, index, req.text)
+
+
+def _segment_preview(entry_id: str, index: int, text: Optional[str]) -> dict:
+    """Đọc lại một câu với đúng giọng/tốc độ/thiết lập của bài, lưu thành file nghe
+    thử. Chưa đụng vào bài: người dùng nghe rồi mới chọn giữ (``.../apply``)."""
+    require_model()
+    _, meta = history_store.read_segments(entry_id)
+    if meta.get("model") != current_model_info.get("name"):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Bài này tạo bằng mô hình {meta.get('model')}. Hãy chuyển về mô hình đó "
+                   "(Cài đặt → Mô hình) rồi sửa câu, để giọng câu mới khớp với cả bài.")
+    sr = current_model_info.get("sample_rate", SAMPLE_RATE)
+    if sr != meta.get("sample_rate"):
+        raise HTTPException(status_code=409, detail="Mô hình đang chạy khác tần số mẫu với bài này.")
+    text = _segment_text(meta, index, text)
+    _require_language(text)
+    speak = pronunciation_settings.apply(text) if meta.get("use_dict", True) and _dict_applies() else text
+    # Không cố định seed: đọc lại y hệt thì câu sai vẫn sai.
+    infer_one = _tts_infer(None, voice=meta.get("voice_id"), temperature=meta.get("temperature", 0.8),
+                           **_language_kwargs(meta.get("language")))
+    try:
+        wav = infer_one(speak)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Lỗi tạo giọng nói: {e}")
+    if wav is None or len(wav) == 0:
+        raise HTTPException(status_code=500, detail="Không tạo được dữ liệu âm thanh")
+    wav = _apply_speed(_trim_edges(np.asarray(wav, dtype=np.float32), sr), meta.get("speed", 1.0))
+    path = history_store.new_temp_path(".wav")
+    with _open_output(str(path), sr) as out:
+        out.write(wav)
+    preview_id = path.stem[len(history_store._TEMP_PREFIX):]
+    return {
+        "preview_id": preview_id,
+        "text": text,
+        "duration": round(len(wav) / sr, 3),
+        "audio_url": f"/api/history/previews/{preview_id}",
+    }
+
+
+@app.get("/api/history/previews/{preview_id}", include_in_schema=False)
+def history_segment_preview_audio(preview_id: str):
+    return history_store._AudioResponse(history_store.preview_path(preview_id), media_type="audio/wav")
+
+
+@app.post("/api/history/{entry_id}/segments/{index}/apply", include_in_schema=False)
+def history_segment_apply(entry_id: str, index: int, req: SegmentApplyReq):
+    """Ghép câu nghe thử vào bài (thay câu cũ), cập nhật phụ đề và văn bản."""
+    _, meta = history_store.read_segments(entry_id)
+    text = _segment_text(meta, index, req.text)
+    return {"entry": history_store.replace_segment(entry_id, index, req.preview_id, text)}
 
 
 class SrtParseReq(BaseModel):

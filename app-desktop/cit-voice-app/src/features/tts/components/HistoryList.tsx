@@ -4,6 +4,7 @@ import {
   Download,
   FolderOpen,
   History,
+  ListOrdered,
   Pause,
   Play,
   RotateCcw,
@@ -28,6 +29,8 @@ interface HistoryListProps {
   onDeleteItem: (id: string) => void;
   /** Tai audio; khong co thi tai blob (muc chi co trong phien hien tai). */
   onDownloadItem?: (item: HistoryEntry) => void;
+  /** Mo hop thoai sua tung cau; chi voi muc server co vi tri tung cau. */
+  onEditSentences?: (item: HistoryEntry) => void;
   onPlayItem: (item: HistoryEntry) => void;
   /** Muc hoi thoai duoc dua ve tab Hoi thoai, con lai ve khung TTS. */
   onRestoreText: (item: HistoryEntry) => void;
@@ -42,6 +45,7 @@ export const HistoryList: React.FC<HistoryListProps> = ({
   onPlayItem,
   onRevealItem,
   onDownloadItem,
+  onEditSentences,
   onRestoreText,
   onDeleteItem,
   onClearAll,
@@ -153,6 +157,17 @@ export const HistoryList: React.FC<HistoryListProps> = ({
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
+
+                {onEditSentences && item.editable && item.serverId && (
+                  <button
+                    className="cursor-pointer rounded-lg p-2 text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
+                    onClick={() => onEditSentences(item)}
+                    title={t("Sửa từng câu")}
+                    type="button"
+                  >
+                    <ListOrdered className="h-3.5 w-3.5" />
+                  </button>
+                )}
 
                 {/* Download WAV */}
                 <button

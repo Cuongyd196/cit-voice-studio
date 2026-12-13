@@ -37,6 +37,8 @@ export interface HistoryEntry {
   /** blob: URL khi vua tao, hoac URL cua server voi muc da luu. */
   audioBlobUrl: string;
   durationSeconds: number;
+  /** Server có vị trí từng câu: sửa riêng từng câu được (SentenceEditor). */
+  editable?: boolean;
   format?: "wav" | "mp3";
   id: string;
   mode?: "tts" | "clone" | "conversation" | "pdf";

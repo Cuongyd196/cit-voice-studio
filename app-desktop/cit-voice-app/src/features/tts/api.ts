@@ -157,6 +157,8 @@ export function saveGpuMemory(
 
 /** Tuỳ chọn giao diện lưu ở máy chủ: app desktop xoá localStorage mỗi lần tắt. */
 export interface UiPrefs {
+  /** Công tắc "Cho phép sửa từng câu". */
+  allowSentenceEdit?: boolean;
   autoPlayOnGenerate?: boolean;
   defaultVoiceId?: string;
   /** Đã tắt gợi ý tải giọng nước ngoài. */
@@ -165,7 +167,11 @@ export interface UiPrefs {
   language?: UiLanguage;
   playbackSpeed?: number;
   silenceDuration?: number;
+  /** Công tắc "Ổn định". */
+  stableVoice?: boolean;
   theme?: "light" | "dark";
+  /** Công tắc "Kèm phụ đề .srt". */
+  withSubtitles?: boolean;
 }
 
 export function fetchUiPrefs(
@@ -739,6 +745,8 @@ export async function generateToHistory(
     temperature?: number;
     silenceDuration?: number;
     subtitles?: boolean;
+    /** Ghi lại vị trí từng câu để sau này sửa riêng một câu. */
+    editable?: boolean;
     seed?: number;
   },
   signal?: AbortSignal
@@ -755,6 +763,7 @@ export async function generateToHistory(
       temperature: params.temperature ?? 0.8,
       silence_duration: params.silenceDuration ?? 0.2,
       subtitles: params.subtitles ?? false,
+      editable: params.editable ?? false,
       mode: "tts",
       seed: params.seed ?? null,
     }),
@@ -844,6 +853,7 @@ function toHistoryResult(body: any): GenerateToHistoryResult {
 export interface HistoryApiEntry {
   audio_url: string;
   duration_seconds: number;
+  editable?: boolean;
   format: "wav" | "mp3";
   has_subtitles: boolean;
   id: string;
@@ -1184,4 +1194,89 @@ export async function acceptTerms(apiUrl: string): Promise<void> {
   if (!response.ok) {
     throw new Error(t("Không lưu được lựa chọn đồng ý. Thử lại."));
   }
+}
+
+// ---------------------------------------------------------------------------
+// Sửa từng câu trong "Bản đã tạo" (apps/web_stream.py, apps/history_store.py)
+// ---------------------------------------------------------------------------
+export interface HistorySegment {
+  end: number;
+  index: number;
+  start: number;
+  text: string;
+}
+
+export interface HistorySegments {
+  /** Đọc lại cùng một chữ có ra cách đọc khác không (Kokoro: không). */
+  can_vary: boolean;
+  model: string | null;
+  /** Mô hình đang chạy đúng là mô hình đã tạo bài: mới đọc lại câu được. */
+  same_model: boolean;
+  segments: HistorySegment[];
+}
+
+export interface SegmentPreview {
+  audio_url: string;
+  duration: number;
+  preview_id: string;
+  text: string;
+}
+
+export async function fetchHistorySegments(
+  apiUrl: string,
+  entryId: string
+): Promise<HistorySegments> {
+  const response = await fetch(
+    `${clean(apiUrl)}/api/history/${encodeURIComponent(entryId)}/segments`,
+    { cache: "no-store" }
+  );
+  if (!response.ok) {
+    throw new Error(
+      await detailOf(response, t("Không đọc được các câu của bản này."))
+    );
+  }
+  return localize(await response.json());
+}
+
+export async function previewHistorySegment(
+  apiUrl: string,
+  entryId: string,
+  index: number,
+  text?: string
+): Promise<SegmentPreview> {
+  const response = await fetch(
+    `${clean(apiUrl)}/api/history/${encodeURIComponent(entryId)}/segments/${index}/preview`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text ?? null }),
+    }
+  );
+  if (!response.ok) {
+    throw new Error(await detailOf(response, t("Không đọc lại được câu này.")));
+  }
+  return localize(await response.json());
+}
+
+export async function applyHistorySegment(
+  apiUrl: string,
+  entryId: string,
+  index: number,
+  previewId: string,
+  text: string
+): Promise<HistoryApiEntry> {
+  const response = await fetch(
+    `${clean(apiUrl)}/api/history/${encodeURIComponent(entryId)}/segments/${index}/apply`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preview_id: previewId, text }),
+    }
+  );
+  if (!response.ok) {
+    throw new Error(
+      await detailOf(response, t("Không ghép được câu mới vào bài."))
+    );
+  }
+  return localize(await response.json()).entry;
 }

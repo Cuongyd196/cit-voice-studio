@@ -41,6 +41,10 @@ _FIELDS = {
     # Đã tắt gợi ý tải giọng nước ngoài (giao diện tiếng Anh).
     "foreignVoicesHintDismissed": lambda v: isinstance(v, bool),
     "autoPlayOnGenerate": lambda v: isinstance(v, bool),
+    # Ba công tắc trong "Tuỳ chọn nâng cao" của tab Đọc văn bản.
+    "withSubtitles": lambda v: isinstance(v, bool),
+    "allowSentenceEdit": lambda v: isinstance(v, bool),
+    "stableVoice": lambda v: isinstance(v, bool),
     "playbackSpeed": _is_number(0.25, 4.0),
     "silenceDuration": _is_number(0.0, 10.0),
     # Rỗng = dùng giọng mặc định của mô hình.

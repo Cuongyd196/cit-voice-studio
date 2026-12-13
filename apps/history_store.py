@@ -7,6 +7,7 @@ Bố cục: ``%LOCALAPPDATA%/CitVoiceStudio/history/``
     index.json        danh sách mục (mới nhất trước), ghi nguyên tử
     <tên>.wav|.mp3    audio, tên dạng "2026-09-24_20-14-12_Minh Đức_3f2a1b2c"
     <tên>.srt         phụ đề (nếu có)
+    <tên>.segments.json  vị trí từng câu trong audio, để sửa từng câu (mục "editable")
 (mục lưu trước khi có tên dễ đọc thì <tên> là id)
 
 KHÔNG tự xoá: bài đã tạo là thành quả của người dùng. Trước đây app lặng lẽ xoá bài
@@ -103,13 +104,85 @@ def _files_of(entry: dict) -> list:
     out = [d / f"{_stem(entry)}{_AUDIO_EXT.get(entry.get('format'), '.wav')}"]
     if entry.get("has_subtitles"):
         out.append(d / f"{_stem(entry)}.srt")
+    if entry.get("editable"):
+        out.append(_segments_path(entry))
     return out
+
+
+def _segments_path(entry: dict) -> Path:
+    return history_dir() / f"{_stem(entry)}.segments.json"
+
+
+def _write_json(path: Path, data) -> int:
+    """Ghi nguyên tử; trả số byte."""
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    tmp = path.with_name(f"{_TEMP_PREFIX}{uuid.uuid4().hex}.json")
+    try:
+        tmp.write_bytes(raw)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return len(raw)
+
+
+# ---------------------------------------------------------------------------
+# Windows không cho thay/xoá file đang mở. Trình duyệt phát bài dài chỉ tải trước
+# một đoạn rồi giữ kết nối (kể cả khi đã tạm dừng), nên FileResponse giữ file mở
+# suốt: "nghe câu gốc rồi bấm Giữ" sẽ báo lỗi. Vì vậy ghi lại các lượt đang gửi
+# file audio và ngắt chúng trước khi thay/xoá; trình phát cần thì tự tải lại.
+# ---------------------------------------------------------------------------
+_sending: dict = {}   # đường dẫn -> {(event loop, task)}
+_sending_lock = threading.Lock()
+
+
+class _AudioResponse(FileResponse):
+    """``FileResponse`` ngắt được từ luồng khác (``_when_released``)."""
+
+    async def __call__(self, scope, receive, send) -> None:
+        import asyncio
+
+        key = str(self.path)
+        task = asyncio.ensure_future(super().__call__(scope, receive, send))
+        item = (asyncio.get_running_loop(), task)
+        with _sending_lock:
+            _sending.setdefault(key, set()).add(item)
+        try:
+            await asyncio.wait({task})
+            if not task.cancelled():   # bị ngắt: kết thúc lặng lẽ, uvicorn đóng kết nối
+                task.result()
+        finally:
+            task.cancel()   # chính request bị huỷ: đừng để lượt gửi chạy tiếp
+            with _sending_lock:
+                items = _sending.get(key, set())
+                items.discard(item)
+                if not items:
+                    _sending.pop(key, None)
+
+
+def _when_released(path: Path, action, timeout: float):
+    """Chạy ``action()`` (thay/xoá ``path``); file đang được phát thì ngắt lượt phát
+    rồi thử lại, quá ``timeout`` giây (chương trình khác giữ file) thì ném PermissionError."""
+    deadline = time.monotonic() + timeout
+    while True:
+        with _sending_lock:
+            items = list(_sending.get(str(path), ()))
+        for loop, task in items:
+            try:
+                loop.call_soon_threadsafe(task.cancel)
+            except RuntimeError:
+                pass   # event loop đã đóng
+        try:
+            return action()
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
 
 
 def _remove_files(entry: dict) -> None:
     for p in _files_of(entry):
         try:
-            p.unlink(missing_ok=True)
+            _when_released(p, lambda p=p: p.unlink(missing_ok=True), timeout=1.0)
         except OSError:
             pass  # file đang bị khoá: để lại rác nhỏ còn hơn làm hỏng thao tác xoá
 
@@ -223,8 +296,8 @@ def _new_entry(text, voice_id, voice_name, duration_seconds, fmt, mode, subtitle
     return entry
 
 
-def _store(entry: dict, write_audio, subtitles: Optional[str]) -> dict:
-    """Ghi audio (qua ``write_audio(đường_dẫn)``) + phụ đề, thêm vào index."""
+def _store(entry: dict, write_audio, subtitles: Optional[str], segments: Optional[dict] = None) -> dict:
+    """Ghi audio (qua ``write_audio(đường_dẫn)``) + phụ đề + vị trí câu, thêm vào index."""
     with _lock:
         d = history_dir()
         d.mkdir(parents=True, exist_ok=True)
@@ -235,6 +308,9 @@ def _store(entry: dict, write_audio, subtitles: Optional[str]) -> dict:
                 srt = subtitles.encode("utf-8")
                 (d / f"{entry['file']}.srt").write_bytes(srt)
                 entry["size"] += len(srt)
+            if segments is not None:
+                entry["editable"] = True
+                entry["size"] += _write_json(_segments_path(entry), segments)
             _save([entry] + _load())
         except OSError as e:
             _remove_files(entry)
@@ -263,13 +339,161 @@ def new_temp_path(suffix: str = ".wav") -> Path:
 
 def add_file(src: Path, *, text: str, voice_id: str = "", voice_name: str = "",
              duration_seconds: float = 0.0, fmt: str = "wav", mode: str = "tts",
-             subtitles: Optional[str] = None) -> dict:
+             subtitles: Optional[str] = None, segments: Optional[dict] = None) -> dict:
     """Như ``POST /api/history`` nhưng nhận file audio đã có trên đĩa (backend vừa
-    tạo) và CHUYỂN nó vào lịch sử - không đọc vào RAM, không giới hạn 300 MB."""
+    tạo) và CHUYỂN nó vào lịch sử - không đọc vào RAM, không giới hạn 300 MB.
+
+    ``segments``: vị trí từng câu (xem ``replace_segment``); có thì mục sửa được từng câu."""
     src = Path(src)
     entry = _new_entry(text, voice_id, voice_name, duration_seconds, fmt, mode, subtitles,
                        src.stat().st_size)
-    return _store(entry, lambda target: os.replace(src, target), subtitles)
+    return _store(entry, lambda target: os.replace(src, target), subtitles, segments)
+
+
+# ---------------------------------------------------------------------------
+# Sửa từng câu: bài dài sai một câu thì đọc lại riêng câu đó rồi ghép vào file,
+# không phải tạo lại cả bài. <tên>.segments.json ghi:
+#   {"version": 1, "sample_rate", "model", "voice_id", "speed", "temperature",
+#    "language", "use_dict", "segments": [{"text", "start", "end"}]}
+# start/end là chỉ số MẪU của phần giọng nói của câu (khoảng lặng giữa các câu nằm
+# ngoài). Thay một câu chỉ đổi đoạn [start, end); các câu sau dời theo độ chênh.
+# ---------------------------------------------------------------------------
+_PREVIEW_RE = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _editable(entry_id: str) -> tuple:
+    entry = _get(entry_id)
+    if not entry.get("editable") or entry.get("format") != "wav":
+        raise HTTPException(status_code=409, detail='Bản này không sửa từng câu được, vì lúc tạo chưa bật "Cho phép sửa từng câu".')
+    try:
+        meta = json.loads(_segments_path(entry).read_text(encoding="utf-8"))
+        segs = meta["segments"]
+        if not isinstance(segs, list):
+            raise ValueError("segments")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise HTTPException(status_code=409, detail="Không đọc được vị trí các câu của bản này.") from e
+    return entry, meta
+
+
+def read_segments(entry_id: str) -> tuple:
+    """``(mục, thông tin câu)`` của một mục sửa được; 409 nếu không sửa được."""
+    with _lock:
+        return _editable(entry_id)
+
+
+def preview_path(preview_id: str) -> Path:
+    """File nghe thử của một câu đọc lại (file tạm trong thư mục lịch sử)."""
+    if not _PREVIEW_RE.match(preview_id or ""):
+        raise HTTPException(status_code=404, detail="Bản nghe thử đã hết hạn, hãy tạo lại câu này.")
+    path = history_dir() / f"{_TEMP_PREFIX}{preview_id}.wav"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Bản nghe thử đã hết hạn, hãy tạo lại câu này.")
+    return path
+
+
+def _segment_srt(segments: list, sr: int) -> str:
+    from vieneu_utils.subtitles import to_srt, unit_cues
+
+    cues = []
+    for seg in segments:
+        cues.extend(unit_cues(seg["text"], seg["start"] / sr, seg["end"] / sr))
+    return to_srt(cues)
+
+
+def replace_segment(entry_id: str, index: int, preview_id: str, text: str) -> dict:
+    """Thay câu ``index`` bằng audio nghe thử ``preview_id``; trả mục đã cập nhật.
+
+    Chép file theo từng đoạn ở dạng PCM 16-bit (không đổi mẫu nào ngoài câu được
+    thay, không đọc cả bài vào RAM), ghi ra file tạm rồi đổi tên: lỗi giữa chừng
+    thì file cũ vẫn nguyên.
+    """
+    import soundfile as sf
+
+    from apps import ai_label
+
+    src_preview = preview_path(preview_id)
+    with _lock:
+        entry, meta = _editable(entry_id)
+        segs = meta["segments"]
+        if not 0 <= index < len(segs):
+            raise HTTPException(status_code=404, detail="Không có câu này trong bản đã tạo.")
+        audio = _files_of(entry)[0]
+        if not audio.exists():
+            raise HTTPException(status_code=404, detail="File audio của mục này đã bị xoá.")
+        start, end = int(segs[index]["start"]), int(segs[index]["end"])
+        tmp = history_dir() / f"{_TEMP_PREFIX}{uuid.uuid4().hex}.wav"
+        try:
+            with sf.SoundFile(str(audio)) as fin, sf.SoundFile(str(src_preview)) as fnew:
+                sr = fin.samplerate
+                if fnew.samplerate != sr:
+                    raise HTTPException(status_code=409, detail="Câu đọc lại khác tần số mẫu với bài, hãy tạo lại câu này.")
+                if not 0 <= start <= end <= fin.frames:
+                    raise HTTPException(status_code=409, detail="Không đọc được vị trí các câu của bản này.")
+                with sf.SoundFile(str(tmp), "w", samplerate=sr, channels=fin.channels,
+                                  format="WAV", subtype="PCM_16") as fout:
+                    ai_label.label(fout)
+                    block = sr * 30
+
+                    def copy(f, frames):
+                        while frames > 0:
+                            data = f.read(min(block, frames), dtype="int16")
+                            if len(data) == 0:
+                                break
+                            fout.write(data)
+                            frames -= len(data)
+
+                    copy(fin, start)
+                    new_len = fnew.frames
+                    copy(fnew, new_len)
+                    fin.seek(end)
+                    copy(fin, fin.frames - end)
+                    total = fout.frames
+            _when_released(audio, lambda: os.replace(tmp, audio), timeout=5.0)
+        except HTTPException:
+            raise
+        except PermissionError as e:
+            raise HTTPException(status_code=409, detail="File audio của bài đang được chương trình khác mở. Hãy đóng chương trình đó rồi thử lại.") from e
+        except (OSError, RuntimeError) as e:
+            raise HTTPException(status_code=500, detail="Không ghép được câu mới vào bài. Hãy kiểm tra dung lượng ổ đĩa.") from e
+        finally:
+            tmp.unlink(missing_ok=True)
+
+        delta = new_len - (end - start)
+        entry["text"] = _replace_text(entry["text"], segs, index, text)
+        segs[index] = {"text": text, "start": start, "end": start + new_len}
+        for seg in segs[index + 1:]:
+            seg["start"] += delta
+            seg["end"] += delta
+        size = audio.stat().st_size + _write_json(_segments_path(entry), meta)
+        if entry.get("has_subtitles"):
+            srt = _segment_srt(segs, sr).encode("utf-8")
+            (history_dir() / f"{_stem(entry)}.srt").write_bytes(srt)
+            size += len(srt)
+        entry["duration_seconds"] = total / sr
+        entry["size"] = size
+        _save([entry if e["id"] == entry_id else e for e in _load()])
+        try:
+            _when_released(src_preview, lambda: src_preview.unlink(missing_ok=True), timeout=1.0)
+        except OSError:
+            pass   # đã ghép xong; file tạm cũ được dọn sau
+    return _public(entry)
+
+
+def _replace_text(full: str, segs: list, index: int, text: str) -> str:
+    """Thay chữ câu ``index`` trong văn bản của mục (gọi TRƯỚC khi ghi câu mới vào
+    ``segs``), để "Đưa lại vào khung soạn thảo" ra đúng chữ đang nghe mà vẫn giữ
+    thẻ nghỉ và xuống dòng. Câu lặp lại nhiều lần: thay đúng lần xuất hiện thứ k.
+    Không tìm thấy (câu ngắn bị gộp qua dòng): giữ nguyên văn bản."""
+    old = segs[index]["text"]
+    if old == text:
+        return full
+    nth = sum(1 for s in segs[:index] if s["text"] == old)
+    pos = -1
+    for _ in range(nth + 1):
+        pos = full.find(old, pos + 1)
+        if pos < 0:
+            return full
+    return full[:pos] + text + full[pos + len(old):]
 
 
 def _audio_path(entry_id: str) -> tuple:
@@ -329,7 +553,7 @@ def history_audio(entry_id: str, download: bool = False):
     fmt = "mp3" if entry.get("format") == "mp3" else "wav"
     media = "audio/mpeg" if fmt == "mp3" else "audio/wav"
     headers = _download_headers(entry, fmt) if download else None
-    return FileResponse(path, media_type=media, headers=headers)
+    return _AudioResponse(path, media_type=media, headers=headers)
 
 
 @router.get("/api/history/{entry_id}/mp3")

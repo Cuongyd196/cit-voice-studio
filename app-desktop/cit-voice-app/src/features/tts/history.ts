@@ -17,6 +17,7 @@ export function fromServer(apiUrl: string, e: HistoryApiEntry): HistoryEntry {
     serverId: e.id,
     audioBlobUrl: `${base}${e.audio_url}`,
     durationSeconds: e.duration_seconds,
+    editable: e.editable ?? false,
     format: e.format,
     mode: MODES.has(e.mode) ? (e.mode as HistoryEntry["mode"]) : "tts",
     subtitlesUrl: e.subtitles_url ? `${base}${e.subtitles_url}` : undefined,

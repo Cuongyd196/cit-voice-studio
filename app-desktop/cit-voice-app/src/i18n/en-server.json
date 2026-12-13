@@ -215,5 +215,15 @@
   "Không lưu được cài đặt.": "Could not save the settings.",
   "Tiếng Anh (Mỹ)": "English (US)",
   "Tiếng Anh (Anh)": "English (UK)",
-  "Tiếng Bồ Đào Nha (Brazil)": "Portuguese (Brazil)"
+  "Tiếng Bồ Đào Nha (Brazil)": "Portuguese (Brazil)",
+  "Bản này không sửa từng câu được, vì lúc tạo chưa bật \"Cho phép sửa từng câu\".": "This recording cannot be edited sentence by sentence: \"Allow sentence editing\" was off when it was made.",
+  "Không đọc được vị trí các câu của bản này.": "Could not read the sentence positions of this recording.",
+  "Bản nghe thử đã hết hạn, hãy tạo lại câu này.": "The preview has expired. Regenerate this sentence.",
+  "Không có câu này trong bản đã tạo.": "This sentence is not in the recording.",
+  "Câu đọc lại khác tần số mẫu với bài, hãy tạo lại câu này.": "The new take has a different sample rate from the recording. Regenerate this sentence.",
+  "File audio của bài đang được chương trình khác mở. Hãy đóng chương trình đó rồi thử lại.": "Another program has this recording open. Close it, then try again.",
+  "Không ghép được câu mới vào bài. Hãy kiểm tra dung lượng ổ đĩa.": "Could not put the new sentence into the recording. Check your free disk space.",
+  "Khi sửa từng câu không dùng được thẻ nghỉ. Hãy tạo lại cả bài nếu cần thêm chỗ nghỉ.": "Pause tags cannot be used when editing a single sentence. Regenerate the whole recording to add a pause.",
+  "Bài này tạo bằng mô hình {0}. Hãy chuyển về mô hình đó (Cài đặt → Mô hình) rồi sửa câu, để giọng câu mới khớp với cả bài.": "This recording was made with the {0} model. Switch back to that model (Settings → Models) before editing a sentence, so the new sentence matches the rest.",
+  "Mô hình đang chạy khác tần số mẫu với bài này.": "The current model uses a different sample rate from this recording."
 }

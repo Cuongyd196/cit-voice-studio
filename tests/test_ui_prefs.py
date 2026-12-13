@@ -135,3 +135,11 @@ def test_goi_y_giong_nuoc_ngoai_khop_danh_muc():
     first = [next(m.id for m in model_catalog.MODELS if m.id.startswith(p)) for p in prefixes]
     assert first == [model_catalog.KOKORO_ID, model_catalog.SUPERTONIC_ID]
     assert ui_prefs.update({"foreignVoicesHintDismissed": True})["foreignVoicesHintDismissed"] is True
+
+
+def test_nho_cac_cong_tac_tao_giong():
+    bat = {"withSubtitles": True, "allowSentenceEdit": True, "stableVoice": True}
+    ui_prefs.update(bat)
+    assert ui_prefs.load() == bat
+    ui_prefs.update({"allowSentenceEdit": False, "stableVoice": "true"})  # sai kiểu thì bỏ qua
+    assert ui_prefs.load() == {**bat, "allowSentenceEdit": False}

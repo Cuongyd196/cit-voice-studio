@@ -27,6 +27,7 @@ import {
   fetchUiPrefs,
   fetchVoices,
   generateToHistory,
+  type HistoryApiEntry,
   type LanguageOption,
   revealHistory,
   saveHistory,
@@ -56,6 +57,7 @@ import { LoadingScreen } from "./components/LoadingScreen";
 import { PdfReaderTab } from "./components/PdfReaderTab";
 import { PronunciationDictionaryModal } from "./components/PronunciationDictionary";
 import { SavedFileToast } from "./components/SavedFileToast";
+import { SentenceEditor } from "./components/SentenceEditor";
 import { SettingsModal } from "./components/SettingsModal";
 import { TermsGate } from "./components/TermsGate";
 import { TextEditor } from "./components/TextEditor";
@@ -205,8 +207,13 @@ export const TtsStudio: React.FC = () => {
   );
   const [currentAudioBlob, setCurrentAudioBlob] = useState<Blob | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  // Mục đang mở hộp thoại "Sửa từng câu".
+  const [sentenceItem, setSentenceItem] = useState<HistoryEntry | null>(null);
+  const closeSentenceEditor = useCallback(() => setSentenceItem(null), []);
   // Tao kem phu de .srt (doc theo tung cau de do moc thoi gian that).
   const [withSubtitles, setWithSubtitles] = useState(false);
+  // "Cho phép sửa từng câu": đọc từng câu, ghi lại vị trí. Tắt thì đọc như trước.
+  const [allowSentenceEdit, setAllowSentenceEdit] = useState(false);
   // "Ổn định": seed cố định nên cùng văn bản + giọng ra y hệt nhau, kể cả sau khi
   // mở lại app. Mặc định tắt để giữ cách đọc cũ (mỗi lần một ngữ điệu).
   const [stableVoice, setStableVoice] = useState(false);
@@ -267,8 +274,14 @@ export const TtsStudio: React.FC = () => {
           theme: _theme,
           language: _language,
           foreignVoicesHintDismissed: _hint,
+          withSubtitles: savedSubtitles,
+          allowSentenceEdit: savedSentenceEdit,
+          stableVoice: savedStable,
           ...rest
         } = prefs;
+        setWithSubtitles(savedSubtitles ?? false);
+        setAllowSentenceEdit(savedSentenceEdit ?? false);
+        setStableVoice(savedStable ?? false);
         if (Object.keys(rest).length > 0) {
           setSettings((prev) => {
             const next = { ...prev, ...rest };
@@ -403,6 +416,29 @@ export const TtsStudio: React.FC = () => {
     setCurrentAudioBlobUrl(null);
     setCurrentAudioBlob(null);
     setTtfaMs(null);
+  };
+
+  // Đã ghép câu mới: audio (và phụ đề) trên đĩa đã đổi. Thêm ?v= để trình duyệt
+  // không phát bản cũ đã lưu đệm; đang phát mục này thì dừng.
+  const handleSentenceUpdated = (entry: HistoryApiEntry) => {
+    const v = `?v=${Date.now()}`;
+    const fresh = fromServer(settings.apiUrl, entry);
+    setHistory((prev) =>
+      prev.map((h) => {
+        if (h.serverId !== entry.id) {
+          return h;
+        }
+        if (currentEntryIdRef.current === h.id) {
+          clearCurrentAudio();
+        }
+        return {
+          ...fresh,
+          id: h.id,
+          audioBlobUrl: `${fresh.audioBlobUrl}${v}`,
+          subtitlesUrl: fresh.subtitlesUrl && `${fresh.subtitlesUrl}${v}`,
+        };
+      })
+    );
   };
 
   const [connectionAttempt, setConnectionAttempt] = useState(0);
@@ -604,6 +640,7 @@ export const TtsStudio: React.FC = () => {
           temperature,
           silenceDuration: settings.silenceDuration ?? 0.2,
           subtitles: withSubtitles,
+          editable: allowSentenceEdit,
           seed: stableVoice && supportsSeed ? STABLE_SEED : undefined,
         },
         controller.signal
@@ -977,9 +1014,44 @@ export const TtsStudio: React.FC = () => {
                           checked={withSubtitles}
                           className="studio-switch"
                           disabled={isGenerating}
-                          onChange={(event) =>
-                            setWithSubtitles(event.target.checked)
-                          }
+                          onChange={(event) => {
+                            setWithSubtitles(event.target.checked);
+                            persistUiPrefs({
+                              withSubtitles: event.target.checked,
+                            });
+                          }}
+                          type="checkbox"
+                        />
+                      </label>
+                      <label className="studio-switch-row">
+                        <span className="flex items-center gap-1">
+                          {t("Cho phép sửa từng câu")}
+                          <InfoTip label={t("Cho phép sửa từng câu")}>
+                            <strong>
+                              {t("Sai câu nào, đọc lại riêng câu đó")}
+                            </strong>
+                            <span>
+                              {t(
+                                "Hợp với bài dài. Tạo xong, mở Bản đã tạo → Sửa từng câu."
+                              )}
+                            </span>
+                            <span>
+                              {t(
+                                "Phải bật trước khi tạo. App đọc từng câu rồi ghép lại, nên nhịp đọc có thể hơi khác."
+                              )}
+                            </span>
+                          </InfoTip>
+                        </span>
+                        <input
+                          checked={allowSentenceEdit}
+                          className="studio-switch"
+                          disabled={isGenerating}
+                          onChange={(event) => {
+                            setAllowSentenceEdit(event.target.checked);
+                            persistUiPrefs({
+                              allowSentenceEdit: event.target.checked,
+                            });
+                          }}
                           type="checkbox"
                         />
                       </label>
@@ -1007,9 +1079,12 @@ export const TtsStudio: React.FC = () => {
                             checked={stableVoice}
                             className="studio-switch"
                             disabled={isGenerating}
-                            onChange={(event) =>
-                              setStableVoice(event.target.checked)
-                            }
+                            onChange={(event) => {
+                              setStableVoice(event.target.checked);
+                              persistUiPrefs({
+                                stableVoice: event.target.checked,
+                              });
+                            }}
                             type="checkbox"
                           />
                         </label>
@@ -1152,6 +1227,7 @@ export const TtsStudio: React.FC = () => {
                         )
                         .catch((e) => console.warn("[History]", e));
                     }}
+                    onEditSentences={setSentenceItem}
                     onPlayItem={handlePlayHistory}
                     onRestoreText={(item) => {
                       if (item.mode === "conversation") {
@@ -1243,6 +1319,15 @@ export const TtsStudio: React.FC = () => {
             </footer>
           </div>
         </div>
+
+        {sentenceItem && (
+          <SentenceEditor
+            apiUrl={settings.apiUrl}
+            item={sentenceItem}
+            onClose={closeSentenceEditor}
+            onUpdated={handleSentenceUpdated}
+          />
+        )}
 
         <PronunciationDictionaryModal
           apiUrl={settings.apiUrl}

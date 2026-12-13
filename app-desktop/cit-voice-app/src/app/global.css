@@ -7,6 +7,7 @@
 @import "@fontsource/be-vietnam-pro/700.css";
 @import "./settings.css";
 @import "./dictionary.css";
+@import "./sentence.css";
 
 @custom-variant dark (&:is(.dark *));
 
