@@ -31,7 +31,7 @@ No account · No Internet needed after install · Your text and voices never lea
 
 <br>
 
-> The app's interface is in Vietnamese. This page gives the Vietnamese menu names followed by an English translation, e.g. **Cài đặt** (Settings).
+> **Reading English or another language?** The voices included in the installer are Vietnamese. Download **Kokoro** or **Supertonic 3** once in **Settings → AI models**, see [Choosing a model](#choosing-a-model).
 
 | 🎙️ **25 Vietnamese voices** | 🧬 **Voice cloning** | 🌍 **Foreign-language voices** |
 |---|---|---|
@@ -39,17 +39,18 @@ No account · No Internet needed after install · Your text and voices never lea
 | 🎧 **Podcasts, dialogues** | 🎬 **Dubbing from subtitles** | 🔌 **API for other apps** |
 | One voice per character, merged into a single audio file. | Drop in an `.srt` file and the speech lands exactly on the video's timestamps. | Call it from scripts, other software or AI agents at `http://127.0.0.1:8001`. |
 
+### What's new in 1.0.9
+
+- **English interface**: follows your system language on a new install, or change it in **Settings → Language** (**Cài đặt → Ngôn ngữ**). The Windows installer and the API documentation are in English too. If you update from an older version, the app stays in Vietnamese until you change it.
+- **Edit sentences**: when one sentence in a long recording comes out wrong, regenerate just that sentence instead of the whole text. Turn on **Allow sentence editing** before generating, see [how it works](#edit-sentences).
+- **Switches are remembered**: subtitles, sentence editing and stable voice keep their setting after you close the app.
+- Fixed on Windows: deleting a recording while it was playing left its audio file on disk.
+
 ### What's new in 1.0.8
 
 - **Security fix** for the NVIDIA GPU builds, following the VieNeu-TTS 3.8.6 fix ([GHSA-v89x-433c-4w5r](https://github.com/pnnbao97/VieNeu-TTS/security/advisories/GHSA-v89x-433c-4w5r)): downloaded models can no longer run bundled code on your machine. The app only downloads models from fixed sources, so it was not exploitable before; this closes it for good.
 - **Ngọc Huyền voice** no longer repeats very short sentences (from VieNeu-TTS 3.8.6).
-- Windows 1.0.7 and later: update with the **Tải về & cài đặt** (download & install) button inside the app.
-
-### What's new in 1.0.7
-
-- **Update inside the app** (Windows): when a new version is out, click **Tải về & cài đặt** (download & install); the app downloads it, verifies the file, installs over the old version and reopens. No more hunting for the file on the Releases page. Works from 1.0.7 on; 1.0.6 and older need to download this version by hand once.
-- **Model blaze-voice-ai/vienue-v3-turbo-enhanced by Blaze AI**, named **VieNeu-TTS v3 Turbo d3** in the app (optional download in **Cài đặt → Mô hình**, Settings → Models; CPU and NVIDIA GPU builds). Details and evaluation: [Blaze AI's page](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced).
-- **Easier voice cloning**: pick the exact sample on a waveform (long files no longer use only the first seconds), listen right after creating; if you don't like it, click **Bỏ giọng này** (discard) and pick again, without going to the voice list.
+- Windows 1.0.7 and later: update with the **Download & install** button inside the app.
 
 Full history: [Releases](../../releases).
 
@@ -61,10 +62,10 @@ Full history: [Releases](../../releases).
 
 | Your machine | File | Size |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.8-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.8-amd64.deb` | ~457 MB |
-| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.0.8-macos-arm64.dmg` | ~425 MB |
-| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.0.8-macos-x86_64.dmg` | ~442 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.9-win-x86_64.exe` | ~361 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.9-amd64.deb` | ~457 MB |
+| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.0.9-macos-arm64.dmg` | ~425 MB |
+| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.0.9-macos-x86_64.dmg` | ~442 MB |
 
 Every package ships with the voice model: it works right after install, with no Internet, and all data stays on your machine.
 
@@ -80,11 +81,11 @@ Every package ships with the voice model: it works right after install, with no 
 
 Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes about 5 minutes to generate.
 
-**How much text per run?** No limit (since 1.0.1). The app writes audio to disk as it goes, so long texts don't use more RAM: a ~84,000-character text (~2 hours of audio) used about 1 GB of RAM. You only need time and disk space: one hour of WAV audio is about 330 MB. For texts several hours long, split them into chapters or use the **Tạo hàng loạt** (Batch) tab, so an interruption doesn't send you back to the start and each part is easy to fix.
+**How much text per run?** No limit (since 1.0.1). The app writes audio to disk as it goes, so long texts don't use more RAM: a ~84,000-character text (~2 hours of audio) used about 1 GB of RAM. You only need time and disk space: one hour of WAV audio is about 330 MB. For texts several hours long, split them into chapters or use the **Batch generation** tab, so an interruption doesn't send you back to the start and each part is easy to fix.
 
 ### Windows
 
-1. Download `CIT-Voice-Studio-v1.0.8-win-x86_64.exe`.
+1. Download `CIT-Voice-Studio-v1.0.9-win-x86_64.exe`.
 2. Double-click it and follow the steps. The installer does not need administrator rights.
 3. Open the app from the Desktop shortcut or the Start Menu.
 
@@ -97,7 +98,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 Install the `.deb` package (Ubuntu, Debian, Linux Mint and other Debian-based distributions):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.0.8-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.0.9-amd64.deb
 ```
 
 Open **CIT Voice Studio** from the application menu, or run `cit-voice-studio` in a terminal. Uninstall: `sudo apt remove cit-voice-studio`.
@@ -126,14 +127,14 @@ The Linux and macOS packages include a detailed `HUONG-DAN.txt` guide (in Vietna
 - Export **WAV** or **MP3**; sample rate depends on the model: Turbo 48 kHz, Nano 24 kHz, Supertonic 44.1 kHz, Kokoro 24 kHz.
 
 ### Controlling the delivery
-- **Emotion tags** inside a sentence: `[cười]` (laugh), `[thở dài]` (sigh), `[hắng giọng]` (clear throat).
-- **Pause tags** for an exact silence: `[nghỉ 2s]`, `[nghỉ 500ms]` (`[pause 2s]` also works; up to 10 seconds each).
-- **Pronunciation dictionary**: set how abbreviations or names the model gets wrong should be read, e.g. `KTX` → "ký túc xá", `SGK` → "sách giáo khoa". Open it with the **Từ điển** (Dictionary) button above the editor; it is saved and used for every run.
+- **Emotion tags** inside a sentence: `[chuckle]`, `[sigh]`, `[clear throat]` (the Vietnamese forms `[cười]`, `[thở dài]`, `[hắng giọng]` work too).
+- **Pause tags** for an exact silence: `[pause 2s]`, `[pause 500ms]` (up to 10 seconds each; the Vietnamese form `[nghỉ 2s]` works too).
+- **Pronunciation dictionary**: set how abbreviations or names the model gets wrong should be read, e.g. `KTX` → "ký túc xá", `SGK` → "sách giáo khoa". Open it with the **Dictionary** button above the editor; it is saved and used for every run.
 - **Import/export the dictionary as CSV** (opens in Excel, sample file included), with paging for long dictionaries.
 
 ### Foreign-language voices with Supertonic 3
-- Download **Supertonic 3** (~400 MB) in **Cài đặt → Mô hình** (Settings → Models) to read **31 languages**: English, Japanese, Korean, French, German, Spanish, Russian, Arabic… (no Chinese) with 10 male and female voices.
-- Choose the language of your text in **Ngôn ngữ văn bản** (Text language): English by default, or auto-detect. Voice previews read a sample sentence in that language. Works in every tab: TTS Studio, dialogue, batch, subtitle dubbing.
+- Download **Supertonic 3** (~400 MB) in **Settings → AI models** to read **31 languages**: English, Japanese, Korean, French, German, Spanish, Russian, Arabic… (no Chinese) with 10 male and female voices.
+- Choose the language of your text in **Text language**: English by default, or auto-detect. Voice previews read a sample sentence in that language. Works in every tab: text to speech, conversation, batch, subtitle dubbing.
 - Runs on CPU with nothing else to install, on Windows, Linux and macOS. For Vietnamese, VieNeu still sounds better; this model cannot clone voices.
 - **The same 10 voices for all 31 languages** (5 female F1–F5, 5 male M1–M5). Character as described by Supertone:
 
@@ -156,16 +157,16 @@ The Linux and macOS packages include a detailed `HUONG-DAN.txt` guide (in Vietna
 - The **pronunciation dictionary** works here too, handy for names and abbreviations, e.g. `CIT` → `C I T`, `km` → `kilometers`.
 
 ### Native voices with Kokoro (new in 1.0.6)
-- Download **Kokoro** in **Cài đặt → Mô hình** (~350 MB; on first use the app also installs a ~22 MB phonemizer) to get **41 native voices**: English (US, UK), Spanish, French, Italian, Portuguese, Hindi. Japanese (~52 MB download, ~250 MB on disk) and Chinese (~25 MB) are added with a button under the Kokoro entry. 24 kHz audio.
-- Each voice is a native speaker of one language; picking a voice switches **Ngôn ngữ văn bản** (Text language) to it. English has the best and most voices.
+- Download **Kokoro** in **Settings → AI models** (~350 MB; on first use the app also installs a ~22 MB phonemizer) to get **41 native voices**: English (US, UK), Spanish, French, Italian, Portuguese, Hindi. Japanese (~52 MB download, ~250 MB on disk) and Chinese (~25 MB) are added with a button under the Kokoro entry. 24 kHz audio.
+- Each voice is a native speaker of one language; picking a voice switches **Text language** to it. English has the best and most voices.
 - **Does not read Vietnamese**, cannot clone voices, has no emotion tags; the pronunciation dictionary (written for Vietnamese) does not apply. Pause tags work as usual.
 - With an NVIDIA card, choose **Kokoro (GPU NVIDIA)** for faster long texts (requires the GPU support install, like v3 Turbo GPU).
 - Kokoro's phonemizer (partly GPL-licensed) is **not part of the installer**: your machine downloads it from PyPI when you click Download, into a separate `addons/` folder. Not available on macOS yet.
 
 ### Voice cloning
-- Choose **Thu micro** (record about 3–8 seconds of natural speech, any content) or **Nhập file âm thanh** (import an MP3, WAV or M4A file) with one clear speaker and no background music.
+- Choose **Microphone** (record about 3–8 seconds of natural speech, any content) or **Import audio file** (MP3, WAV or M4A) with one clear speaker and no background music.
 - **Pick the sample** on the waveform: by default 8 seconds from the first speech; for long files (the first 2 minutes are shown) click the waveform or drag the sliders to pick the clearest 3–15 seconds, and listen before creating. Turbo only uses the first 8 seconds of the selection.
-- **Create & preview**: listen right away in the tab; if you don't like it, click **Bỏ giọng này** (discard) to delete it (with its declaration) and pick another sample, without going to the voice list.
+- **Create & preview voice**: listen right away in the tab; if you don't like it, click **Discard this voice** to delete it (with its declaration) and pick another sample, without going to the voice list.
 - Only clone your own voice, or a voice whose owner allowed you to clone and use it. You must confirm your right to use it before saving; this is a declaration, not an identity check.
 - Voices and declarations are stored on your machine and deleted together; nothing is sent to the author, and the original audio file is not copied.
 - Save cloned voices to reuse them, and delete them when no longer needed.
@@ -176,7 +177,7 @@ The Linux and macOS packages include a detailed `HUONG-DAN.txt` guide (in Vietna
 ### Reading files
 - Extract text from **PDF, Word (.docx) and TXT**.
 - Drop in an **.srt** subtitle file to dub along its timestamps (see below).
-- **Làm sạch** (Clean up) removes extra spaces, bullets and line breaks in the middle of sentences, but keeps formulas such as `1 + 1`.
+- **Clean up** removes extra spaces, bullets and line breaks in the middle of sentences, but keeps formulas such as `1 + 1`.
 
 ### Batch generation
 - Put markers `[P1]`, `[P2]`… at the start of lines: each marker becomes **its own audio file**.
@@ -186,21 +187,34 @@ The Linux and macOS packages include a detailed `HUONG-DAN.txt` guide (in Vietna
 ### Subtitles for video
 - Generate audio with an **.srt subtitle file**, timed sentence by sentence. Works directly in CapCut, Premiere, DaVinci Resolve…
 
+### Edit sentences
+New in 1.0.9, meant for long texts: fix one sentence without generating everything again.
+
+1. In the **Text to speech** tab, open **Advanced options**, turn on **Allow sentence editing**, then generate as usual.
+2. Open **Creations** and click **Edit sentences** on that recording.
+3. Find the sentence. Click **Edit text** to change the words, then **Regenerate**; or click **Regenerate** right away to get a different reading of the same words.
+4. Listen to the new take, then click **Use this take** or **Keep original**. The audio file and the .srt subtitles (if any) are updated to match.
+
+- Turn the switch on **before generating**: recordings made with it off cannot be edited by sentence.
+- With it on, the app reads sentence by sentence and joins the parts, so the rhythm may differ slightly. With it off (the default), speech is generated as in earlier versions.
+- You need the same model that made the recording. After **Use this take**, the old version cannot be restored.
+- Kokoro voices read the same way every time, so they only offer **Edit text**.
+
 ### Dubbing from subtitles
 Already have a subtitle file for your video (typed by hand, exported from CapCut/Premiere, or translated)? The app reads each line **at its timestamp** and produces one audio file to drop onto the video.
 
-1. Open the **Đọc file** (Read file) tab and drop in the `.srt` (or `.vtt`). The app lists the lines with their timestamps.
-2. Pick a voice (built-in or cloned) and a speed, then click **Lồng tiếng** (Dub).
-3. Done: preview and download **WAV/MP3**. The audio is exactly as long as the video, every line on its timestamp. The result is saved in **Bản đã tạo** (History).
+1. Open the **Read a file** tab and drop in the `.srt` (or `.vtt`). The app lists the lines with their timestamps.
+2. Pick a voice (built-in or cloned) and a speed, then click **Dub**.
+3. Done: preview and download **WAV/MP3**. The audio is exactly as long as the video, every line on its timestamp. The result is saved in **Creations**.
 
 - A line longer than its slot is **read faster to fit** (up to 1.5x). If it still doesn't fit, it runs into the following silence or pushes the next line back slightly. **Words are never cut.**
 - When lines get pushed back, the app also gives you an **adjusted subtitle file** so the on-screen text matches the speech.
 - Formatting tags in subtitles (`<i>`, `{\an8}`…) are removed and the pronunciation dictionary is applied.
 - Tip: if many lines are sped up or pushed back, lower the reading speed or shorten the lines.
 
-### History
+### Creations
 - Everything you generate is saved on your machine and **survives closing the app**: replay, re-download WAV/MP3/SRT, open the containing folder.
-- Nothing is deleted automatically. The History tab shows the count and disk usage and reminds you to clean up when it grows large.
+- Nothing is deleted automatically. The Creations tab shows the count and disk usage and reminds you to clean up when it grows large.
 
 ---
 
@@ -208,20 +222,20 @@ Already have a subtitle file for your video (typed by hand, exported from CapCut
 
 | Write in your text | Result |
 |---|---|
-| `Tin vui [cười] cho cả nhà.` | A laugh at that exact spot |
-| `Phần một. [nghỉ 2s] Phần hai.` | Exactly 2 seconds of silence between the parts |
-| `[P1]` … `[P2]` … | **Tạo hàng loạt** (Batch) tab: split into several files |
+| `Good news [chuckle] for everyone.` | A laugh at that exact spot |
+| `Part one. [pause 2s] Part two.` | Exactly 2 seconds of silence between the parts |
+| `[P1]` … `[P2]` … | **Batch generation** tab: split into several files |
 
 ---
 
 ## Choosing a model
 
-Change the model in **Cài đặt → Quản lý & Chọn Mô hình AI** (Settings → Manage & choose AI model). Models your machine cannot run are greyed out; hover to see why. The app remembers your choice and uses it next time (falling back to the default if that model was removed or fails).
+Change the model in **Settings → AI models**. Models your machine cannot run are greyed out; hover to see why. The app remembers your choice and uses it next time (falling back to the default if that model was removed or fails).
 
 | Your machine | Use | Notes |
 |---|---|---|
 | Regular PC, office laptop, **low-end machine** | **v3 Turbo INT8** (default) | Included in the installer. Fastest on CPU, 48 kHz audio |
-| Machine with an **NVIDIA card** (Windows, Linux) | **v3 Turbo GPU NVIDIA** | Click **Cài hỗ trợ GPU** (Install GPU support) on that model |
+| Machine with an **NVIDIA card** (Windows, Linux) | **v3 Turbo GPU NVIDIA** | Click **Install GPU support** on that model |
 | Want to try Blaze AI's fine-tune | **v3 Turbo d3 - by Blaze AI** | Model blaze-voice-ai/vienue-v3-turbo-enhanced. ~520 MB download (CPU) or ~625 MB (NVIDIA GPU), as fast as FP32. Details: [Blaze AI's page](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) |
 | Want to try a small model | v3 Nano (experimental) | ~400 MB download, 24 kHz audio, weaker English |
 | **Foreign-language** text with native voices | **Kokoro** | ~350 MB download; English, Spanish, French, Italian, Portuguese, Hindi, plus Japanese/Chinese. No Vietnamese; not on macOS yet |
@@ -231,7 +245,7 @@ Change the model in **Cài đặt → Quản lý & Chọn Mô hình AI** (Settin
 
 On a weak machine keep **Turbo INT8**. Nano is smaller but **not faster**: on that same laptop, Nano at default settings is almost twice as slow as Turbo INT8.
 
-**NVIDIA cards:** there is no separate GPU installer. In the app, go to **Cài đặt → Quản lý & Chọn Mô hình AI** and click **Cài hỗ trợ GPU** on the GPU NVIDIA model. The app downloads PyTorch/CUDA once (a few GB, needs at least 12 GB free). An NVIDIA driver must already be installed (check with `nvidia-smi`). The gain is clearest on long texts. macOS runs on CPU only.
+**NVIDIA cards:** there is no separate GPU installer. In the app, go to **Settings → AI models** and click **Install GPU support** on the GPU NVIDIA model. The app downloads PyTorch/CUDA once (a few GB, needs at least 12 GB free). An NVIDIA driver must already be installed (check with `nvidia-smi`). The gain is clearest on long texts. macOS runs on CPU only.
 
 ---
 
@@ -275,8 +289,8 @@ open("speech.wav", "wb").write(r.content)
 By default only software **on the same machine** can call the API, and no key is needed.
 
 To allow other machines:
-1. Open **Cài đặt → Cho máy khác truy cập API** (Settings → Allow other machines to access the API) and turn it on.
-2. Click **Khởi động lại ngay** (Restart now). On first run Windows asks for firewall access: choose **Allow** for **Private** networks. On Linux with a firewall enabled, run `sudo ufw allow 8001/tcp`.
+1. Open **Settings → Network (LAN) → Let other computers use the API** and turn it on.
+2. Click **Restart now**. On first run Windows asks for firewall access: choose **Allow** for **Private** networks. On Linux with a firewall enabled, run `sudo ufw allow 8001/tcp`.
 3. Copy the address (like `http://192.168.x.x:8001`) and the **API key** shown in Settings.
 4. Other machines send the key in the `X-API-Key` header:
 
@@ -284,7 +298,7 @@ To allow other machines:
 curl.exe -H "X-API-Key: <key>" http://192.168.1.5:8001/health
 ```
 
-Other machines can only call the speech endpoints in the table above; they cannot see your history or settings. Click **Khoá mới** (New key) to revoke the old key immediately.
+Other machines can only call the speech endpoints in the table above; they cannot see your history or settings. Click **New key** to revoke the old key immediately.
 
 > ⚠️ Only enable this on a trusted network. The key travels over unencrypted HTTP. To expose it to the Internet, use an HTTPS tunnel (Cloudflare Tunnel, ngrok) instead of opening a port on your router.
 
@@ -330,7 +344,7 @@ Restart the server so it listens on all addresses (`0.0.0.0`), then call it as i
 ssh -L 8001:127.0.0.1:8001 user@<server-ip>
 ```
 
-Through the tunnel the server treats you as local, so no key is needed. The **Khởi động lại ngay** (Restart now) button in Settings does not work in this mode: after changing the port or remote access, restart from the command line (step 5).
+Through the tunnel the server treats you as local, so no key is needed. The **Restart now** button in Settings does not work in this mode: after changing the port or remote access, restart from the command line (step 5).
 
 **5. Start on boot** (systemd user service, no root needed):
 
@@ -422,7 +436,7 @@ Inside it:
 | `pronunciation-dict.json` | Pronunciation dictionary |
 | `remote-access.json` | Remote access settings and API key |
 | `server-settings.json` | Server port |
-| `ui-prefs.json` | Light/dark theme, auto-play, playback speed |
+| `ui-prefs.json` | Language, light/dark theme, auto-play, playback speed, generation switches |
 | `save-settings.json` | Save folder, open after saving |
 
 On Windows, models and cloned voices live in the `models` folder next to the app; Kokoro's phonemizer and GPU support (if installed) live in `addons` and `gpu_venv`, also next to the app, and are removed on uninstall. Linux and macOS keep them in the data folder above. Updating to a new version keeps your data.
@@ -468,16 +482,16 @@ Your machine cannot run that model. Hover over it to see why.
 On first use the app downloads the model from Hugging Face and the phonemizer from PyPI, so it needs Internet access to both (company networks or proxies may block them). Antivirus software sometimes locks freshly downloaded files: click Download again; finished parts are not downloaded twice.
 
 **Port 8001 is already in use**
-Quit the app completely and reopen it. If it still fails, change the port in **Cài đặt → Cổng server** (Settings → Server port), or restart the computer.
+Quit the app completely and reopen it. If it still fails, change the port in **Settings → Connection**, or restart the computer.
 
 **Other machines cannot call the API**
-- Connection refused: check that **Cho máy khác truy cập API** is on, the app was restarted, and the Windows firewall allows the app.
+- Connection refused: check that **Let other computers use the API** is on, the app was restarted, and the Windows firewall allows the app.
 - `401`: missing or wrong key.
 - `403`: the feature is turned off.
 - `404`: the path is not one of the public API endpoints.
 
 **An abbreviation is read wrong**
-Add it to the **Từ điển** (Dictionary) with the reading you want, e.g. `KTX` → `ký túc xá`.
+Add it to the **Dictionary** with the reading you want, e.g. `KTX` → `ký túc xá`.
 
 ---
 

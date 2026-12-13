@@ -37,17 +37,18 @@ Không cần tài khoản · Không cần Internet sau khi cài · Văn bản v�
 | 🎧 **Podcast, hội thoại** | 🎬 **Lồng tiếng theo phụ đề** | 🔌 **API cho phần mềm khác** |
 | Mỗi nhân vật một giọng, ghép thành một file audio. | Thả file `.srt`, giọng đọc khớp đúng mốc thời gian của video. | Gọi từ script, phần mềm khác hay AI Agent qua `http://127.0.0.1:8001`. |
 
+### Có gì mới ở 1.0.9
+
+- **Sửa từng câu**: bài dài có một câu đọc sai thì chỉ đọc lại câu đó, không phải tạo lại cả bài. Bật **Cho phép sửa từng câu** trước khi tạo, xem [hướng dẫn](#sửa-từng-câu).
+- **Giao diện tiếng Anh**: đổi trong **Cài đặt → Ngôn ngữ**. Bộ cài Windows và tài liệu API cũng có tiếng Anh. Nâng cấp từ bản cũ vẫn giữ tiếng Việt.
+- **Nhớ các công tắc** Kèm phụ đề, Cho phép sửa từng câu và Ổn định: tắt ứng dụng mở lại vẫn giữ nguyên.
+- Sửa lỗi trên Windows: xoá một bản đang phát thì file âm thanh vẫn nằm lại trên ổ đĩa.
+
 ### Có gì mới ở 1.0.8
 
 - **Vá lỗi bảo mật** ở bản GPU NVIDIA, theo bản vá của VieNeu-TTS 3.8.6 ([GHSA-v89x-433c-4w5r](https://github.com/pnnbao97/VieNeu-TTS/security/advisories/GHSA-v89x-433c-4w5r)): mô hình tải về không còn chạy được mã kèm theo trên máy bạn. Ứng dụng chỉ tải mô hình từ các nguồn cố định nên trước đó chưa bị khai thác, bản này chặn hẳn.
 - **Giọng Ngọc Huyền** hết đọc lặp ở câu rất ngắn (theo VieNeu-TTS 3.8.6).
 - Bản Windows 1.0.7 trở lên: cập nhật bằng nút **Tải về & cài đặt** ngay trong ứng dụng.
-
-### Có gì mới ở 1.0.7
-
-- **Cập nhật ngay trong ứng dụng** (Windows): có bản mới thì bấm **Tải về & cài đặt**, ứng dụng tự tải, kiểm tra file, cài đè và mở lại. Không phải vào trang Releases tìm file nữa. Áp dụng từ bản 1.0.7 trở đi; bản 1.0.6 trở về trước cần tải bản này bằng tay một lần.
-- **Mô hình blaze-voice-ai/vienue-v3-turbo-enhanced của Blaze AI**, trong ứng dụng tên **VieNeu-TTS v3 Turbo d3** (tải thêm trong **Cài đặt → Mô hình**, có bản CPU và GPU NVIDIA). Thông tin và đánh giá: [trang của Blaze AI](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced).
-- **Nhân bản giọng dễ hơn**: chọn đúng đoạn giọng mẫu trên dạng sóng (file dài không còn bị lấy vài giây đầu), tạo xong nghe thử ngay; không ưng thì bấm **Bỏ giọng này** và chọn lại, không phải sang danh sách giọng để xoá.
 
 Chi tiết từng phiên bản: [trang Releases](../../releases).
 
@@ -59,10 +60,10 @@ Chi tiết từng phiên bản: [trang Releases](../../releases).
 
 | Máy của bạn | File tải | Dung lượng |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.8-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.8-amd64.deb` | ~457 MB |
-| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.0.8-macos-arm64.dmg` | ~425 MB |
-| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.0.8-macos-x86_64.dmg` | ~442 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.9-win-x86_64.exe` | ~361 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.9-amd64.deb` | ~457 MB |
+| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.0.9-macos-arm64.dmg` | ~425 MB |
+| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.0.9-macos-x86_64.dmg` | ~442 MB |
 
 Mọi bản đều kèm sẵn mô hình giọng nói: cài xong dùng được ngay, không cần Internet, dữ liệu lưu trực tiếp trên máy bạn.
 
@@ -93,7 +94,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 
 ### Windows
 
-1. Tải file `CIT-Voice-Studio-v1.0.8-win-x86_64.exe`.
+1. Tải file `CIT-Voice-Studio-v1.0.9-win-x86_64.exe`.
 2. Bấm đúp và làm theo hướng dẫn. Bộ cài không đòi quyền quản trị (Administrator).
 3. Mở ứng dụng từ biểu tượng ngoài Desktop hoặc trong Start Menu.
 
@@ -106,7 +107,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 Cài file `.deb` (Ubuntu, Debian, Linux Mint và các bản dựa trên Debian):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.0.8-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.0.9-amd64.deb
 ```
 
 Mở bằng mục **CIT Voice Studio** trong menu ứng dụng, hoặc gõ `cit-voice-studio` trong Terminal. Gỡ: `sudo apt remove cit-voice-studio`.
@@ -141,7 +142,7 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 - Từ 1.0.4: **nhập/xuất từ điển bằng file CSV** (mở được bằng Excel, có file mẫu để tải về) và chia trang khi từ điển dài.
 
 ### Giọng nước ngoài (mới ở 1.0.3)
-- Tải thêm mô hình **Supertonic 3** (~400 MB) trong **Cài đặt → Mô hình** để đọc **31 ngôn ngữ**: Anh, Nhật, Hàn, Pháp, Đức, Tây Ban Nha, Nga, Ả Rập… (chưa có tiếng Trung) với 10 giọng nam nữ.
+- Tải thêm mô hình **Supertonic 3** (~400 MB) trong **Cài đặt → Mô hình AI** để đọc **31 ngôn ngữ**: Anh, Nhật, Hàn, Pháp, Đức, Tây Ban Nha, Nga, Ả Rập… (chưa có tiếng Trung) với 10 giọng nam nữ.
 - Chọn tiếng của đoạn văn ở ô **Ngôn ngữ văn bản** (mặc định **Tiếng Anh**, hoặc **Tự nhận theo văn bản**). Nút nghe thử giọng cũng đọc câu mẫu bằng tiếng đó. Dùng được ở mọi tab: TTS Studio, hội thoại, tạo hàng loạt, lồng tiếng theo phụ đề.
 - Chạy bằng CPU, không cần cài gì thêm, có trên cả Windows, Linux và macOS. Tiếng Việt vẫn nên dùng VieNeu (chất lượng tốt hơn); mô hình này không nhân bản giọng.
 - **10 giọng dùng chung cho cả 31 ngôn ngữ** (5 nữ F1–F5, 5 nam M1–M5). Chất giọng theo mô tả của Supertone:
@@ -165,7 +166,7 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 - **Từ điển phát âm** dùng được như với VieNeu, tiện để sửa tên riêng, viết tắt mà mô hình đọc sai, ví dụ `CIT` → `C I T`, `Nguyễn` → `Nwin`, `km` → `kilometers`. Từ điển dùng chung cho mọi mô hình đọc được tiếng Việt.
 
 ### Giọng bản xứ với Kokoro (mới ở 1.0.6)
-- Tải thêm mô hình **Kokoro** trong **Cài đặt → Mô hình** (~350 MB, lần đầu ứng dụng tự cài thêm bộ tách âm khoảng 22 MB) để có **41 giọng bản xứ**: tiếng Anh (Mỹ, Anh), Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi. Tiếng Nhật (~52 MB, chiếm ~250 MB trên ổ đĩa) và tiếng Trung (~25 MB) thêm bằng nút ngay dưới dòng Kokoro. Âm thanh 24 kHz.
+- Tải thêm mô hình **Kokoro** trong **Cài đặt → Mô hình AI** (~350 MB, lần đầu ứng dụng tự cài thêm bộ tách âm khoảng 22 MB) để có **41 giọng bản xứ**: tiếng Anh (Mỹ, Anh), Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi. Tiếng Nhật (~52 MB, chiếm ~250 MB trên ổ đĩa) và tiếng Trung (~25 MB) thêm bằng nút ngay dưới dòng Kokoro. Âm thanh 24 kHz.
 - Mỗi giọng là người bản xứ của một thứ tiếng; chọn giọng thì ô **Ngôn ngữ văn bản** tự chuyển sang tiếng đó. Giọng tiếng Anh tốt nhất; các thứ tiếng khác ít giọng hơn.
 - **Không đọc tiếng Việt**, không nhân bản giọng, không có thẻ cảm xúc; từ điển phát âm (viết theo cách đọc tiếng Việt) không áp dụng. Thẻ nghỉ dùng như bình thường.
 - Máy có card NVIDIA chọn **Kokoro (GPU NVIDIA)** để đọc văn bản dài nhanh hơn (cần cài hỗ trợ GPU như v3 Turbo GPU).
@@ -194,6 +195,19 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 
 ### Phụ đề cho video
 - Tạo audio kèm **phụ đề .srt**, mốc thời gian khớp theo từng câu. Dùng thẳng trong CapCut, Premiere, DaVinci Resolve…
+
+### Sửa từng câu
+Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng câu đó.
+
+1. Trong tab **Đọc văn bản**, mở **Tuỳ chọn nâng cao**, bật **Cho phép sửa từng câu** rồi tạo giọng như bình thường.
+2. Mở **Bản đã tạo**, bấm nút **Sửa từng câu** ở bài đó.
+3. Tìm câu bị sai, bấm **Sửa chữ** để đổi chữ rồi **Đọc lại**, hoặc bấm **Tạo lại** để lấy một cách đọc khác.
+4. Nghe bản mới. Ưng thì bấm **Dùng bản này**, không thì **Giữ bản cũ**. File audio và phụ đề .srt (nếu có) được cập nhật theo.
+
+- Phải bật **trước khi tạo**; bài tạo lúc tắt công tắc thì không sửa từng câu được.
+- Khi bật, ứng dụng đọc từng câu rồi ghép lại nên nhịp đọc có thể hơi khác. Khi tắt (mặc định), cách đọc như các bản trước.
+- Cần dùng đúng mô hình đã tạo bài đó. Bấm **Dùng bản này** rồi thì không quay lại bản cũ được.
+- Giọng Kokoro đọc lần nào cũng như nhau nên không có nút **Tạo lại**, chỉ sửa chữ.
 
 ### Lồng tiếng theo phụ đề (mới ở 1.0.2)
 Đã có sẵn file phụ đề của video (tự gõ, xuất từ CapCut/Premiere, hoặc dịch từ phụ đề tiếng nước ngoài)? Ứng dụng đọc từng câu **đúng mốc thời gian** và ra một file audio để ghép thẳng vào video.
@@ -225,7 +239,7 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 
 ## Chọn mô hình theo máy
 
-Đổi mô hình trong **Cài đặt → Quản lý & Chọn Mô hình AI**. Mô hình nào máy không chạy được sẽ bị làm mờ, di chuột vào để xem lý do. Từ 1.0.3, ứng dụng nhớ mô hình bạn chọn: lần mở sau dùng lại đúng mô hình đó (nếu mô hình bị xoá hoặc lỗi thì quay về mô hình mặc định).
+Đổi mô hình trong **Cài đặt → Mô hình AI**. Mô hình nào máy không chạy được sẽ bị làm mờ, di chuột vào để xem lý do. Từ 1.0.3, ứng dụng nhớ mô hình bạn chọn: lần mở sau dùng lại đúng mô hình đó (nếu mô hình bị xoá hoặc lỗi thì quay về mô hình mặc định).
 
 | Máy của bạn | Nên dùng | Ghi chú |
 |---|---|---|
@@ -240,7 +254,7 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 
 Máy yếu cứ giữ **Turbo INT8**. Nano nhỏ hơn nhưng **không nhanh hơn**: trên cùng laptop đó, Nano ở cài đặt mặc định chậm gần gấp đôi Turbo INT8.
 
-**Máy có card NVIDIA:** không có bộ cài riêng cho GPU, vẫn dùng bộ cài như trên. Trong ứng dụng, vào **Cài đặt → Quản lý & Chọn Mô hình AI**, bấm **Cài hỗ trợ GPU** ở mô hình GPU NVIDIA. Ứng dụng tự tải PyTorch/CUDA (vài GB, cần ít nhất 12 GB trống, chỉ tải một lần). Máy cần cài sẵn driver NVIDIA (kiểm tra bằng lệnh `nvidia-smi`). Lợi rõ nhất là khi tạo một đoạn dài sẽ thấy sự khác biệt. macOS chỉ chạy CPU.
+**Máy có card NVIDIA:** không có bộ cài riêng cho GPU, vẫn dùng bộ cài như trên. Trong ứng dụng, vào **Cài đặt → Mô hình AI**, bấm **Cài hỗ trợ GPU** ở mô hình GPU NVIDIA. Ứng dụng tự tải PyTorch/CUDA (vài GB, cần ít nhất 12 GB trống, chỉ tải một lần). Máy cần cài sẵn driver NVIDIA (kiểm tra bằng lệnh `nvidia-smi`). Lợi rõ nhất là khi tạo một đoạn dài sẽ thấy sự khác biệt. macOS chỉ chạy CPU.
 
 ---
 
@@ -432,7 +446,7 @@ Trong đó:
 | `pronunciation-dict.json` | Từ điển phát âm |
 | `remote-access.json` | Cài đặt truy cập từ máy khác và khoá API |
 | `server-settings.json` | Cổng máy chủ |
-| `ui-prefs.json` | Giao diện sáng/tối, tự phát sau khi tạo, tốc độ phát |
+| `ui-prefs.json` | Ngôn ngữ, giao diện sáng/tối, tự phát sau khi tạo, tốc độ phát, các công tắc khi tạo giọng |
 | `save-settings.json` | Thư mục lưu file, mở file sau khi lưu |
 
 Trên Windows, mô hình và giọng nhân bản nằm trong thư mục `models` cạnh ứng dụng; bộ tách âm của Kokoro và hỗ trợ GPU (nếu bạn cài) nằm trong `addons` và `gpu_venv`, cũng cạnh ứng dụng, và được xoá khi gỡ. Linux và macOS để chúng trong thư mục dữ liệu ở bảng trên. Cập nhật lên bản mới không làm mất dữ liệu.
