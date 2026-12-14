@@ -50,7 +50,7 @@ SUPERTONIC_FILES: Tuple[str, ...] = (
 # chỉ phát hành bản fp32 (zeroweight-ai/ZeroTTS) và công cụ nén; app tải bản int8 nén sẵn
 # bằng đúng công cụ đó. Bộ giải mã MOSS dùng chung với VieNeu (CODEC_REPO).
 ZEROTTS_REPO = "cuongyd196/ZeroTTS-int8"
-ZEROTTS_REVISION: Optional[str] = None
+ZEROTTS_REVISION = "6859efd3f14ad759bb1048b9fb5f9c4fea70b113"
 ZEROTTS_ID = "ZeroTTS (int8)"
 ZEROTTS_VOICES = ("maichi", "baotrang", "kimoanh", "hamy", "giahuy", "huuduc", "quangminh", "tiendat")
 ZEROTTS_FILES: Tuple[str, ...] = (
