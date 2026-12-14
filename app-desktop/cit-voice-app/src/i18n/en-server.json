@@ -225,5 +225,6 @@
   "Không ghép được câu mới vào bài. Hãy kiểm tra dung lượng ổ đĩa.": "Could not put the new sentence into the recording. Check your free disk space.",
   "Khi sửa từng câu không dùng được thẻ nghỉ. Hãy tạo lại cả bài nếu cần thêm chỗ nghỉ.": "Pause tags cannot be used when editing a single sentence. Regenerate the whole recording to add a pause.",
   "Bài này tạo bằng mô hình {0}. Hãy chuyển về mô hình đó (Cài đặt → Mô hình) rồi sửa câu, để giọng câu mới khớp với cả bài.": "This recording was made with the {0} model. Switch back to that model (Settings → Models) before editing a sentence, so the new sentence matches the rest.",
-  "Mô hình đang chạy khác tần số mẫu với bài này.": "The current model uses a different sample rate from this recording."
+  "Mô hình đang chạy khác tần số mẫu với bài này.": "The current model uses a different sample rate from this recording.",
+  "Ổ đĩa {0} chỉ còn trống {1} MB, không đủ để tạo bài này (cần khoảng {2} MB). Hãy xoá bớt file rồi thử lại.": "Drive {0} has only {1} MB free, not enough to create this audio (about {2} MB needed). Delete some files and try again."
 }

@@ -19,6 +19,7 @@ khi vượt ``WARN_BYTES`` hoặc ổ đĩa còn dưới ``LOW_DISK_BYTES``.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -46,6 +47,17 @@ _lock = threading.Lock()
 
 def history_dir() -> Path:
     return Path(os.getenv("LOCALAPPDATA") or Path.home()) / "CitVoiceStudio" / "history"
+
+
+def disk_free(folder: Path) -> Optional[int]:
+    """Số byte còn trống ở ổ chứa ``folder`` (thư mục chưa tạo cũng được); None nếu không đọc được."""
+    for d in (folder, *folder.parents):
+        if d.exists():
+            try:
+                return shutil.disk_usage(d).free
+            except OSError:
+                return None
+    return None
 
 
 def _index_path() -> Path:
@@ -218,16 +230,11 @@ def list_history():
 def history_info():
     """Số bài, dung lượng, thư mục và dung lượng ổ còn trống - cho dòng ghi chú ở
     tab Lịch sử. ``warn``: nên nhắc người dùng dọn bớt."""
-    import shutil
-
     with _lock:
         entries = _load()
     d = history_dir()
     total = sum(int(e.get("size", 0)) for e in entries)
-    try:
-        free = shutil.disk_usage(d if d.exists() else d.parent if d.parent.exists() else Path.home()).free
-    except OSError:
-        free = None
+    free = disk_free(d)
     return {
         "count": len(entries),
         "bytes": total,
@@ -319,21 +326,33 @@ def _store(entry: dict, write_audio, subtitles: Optional[str], segments: Optiona
 
 
 _TEMP_PREFIX = ".tmp-"
+_TEMP_MAX_AGE = 86400  # file tạm đang ghi luôn mới hơn thế này
+
+
+def remove_stale_files(folder: Path, pattern: str) -> int:
+    """Xoá file tạm cũ quá 1 ngày mà app để lại khi bị tắt giữa chừng; trả số file."""
+    cutoff = time.time() - _TEMP_MAX_AGE
+    removed = 0
+    for old in folder.glob(pattern):
+        try:
+            if old.is_file() and old.stat().st_mtime < cutoff:
+                old.unlink()
+                removed += 1
+        except OSError:
+            pass  # đang bị giữ: để lần sau
+    return removed
+
+
+def remove_stale_temp() -> int:
+    return remove_stale_files(history_dir(), f"{_TEMP_PREFIX}*")
 
 
 def new_temp_path(suffix: str = ".wav") -> Path:
     """File tạm NẰM TRONG thư mục lịch sử, để ``add_file`` chỉ cần đổi tên (cùng ổ
-    đĩa) thay vì chép lại cả trăm MB. Dọn luôn file tạm cũ quá 1 ngày (app tắt
-    giữa chừng)."""
+    đĩa) thay vì chép lại cả trăm MB."""
     d = history_dir()
     d.mkdir(parents=True, exist_ok=True)
-    cutoff = time.time() - 86400
-    for old in d.glob(f"{_TEMP_PREFIX}*"):
-        try:
-            if old.stat().st_mtime < cutoff:
-                old.unlink()
-        except OSError:
-            pass
+    remove_stale_temp()
     return d / f"{_TEMP_PREFIX}{uuid.uuid4().hex}{suffix}"
 
 
@@ -528,8 +547,6 @@ def wav_file_to_mp3(src, dst) -> bool:
 def export_audio(entry_id: str, dest, fmt: str = "wav") -> Path:
     """Ghi audio của mục lịch sử ra ``dest`` (nút Tải WAV/MP3 của bản desktop):
     chép thẳng, hoặc chuyển sang MP3 theo từng đoạn - không qua trình duyệt."""
-    import shutil
-
     entry, path = _audio_path(entry_id)
     dest = Path(dest)
     if fmt == "mp3" and entry.get("format") != "mp3":

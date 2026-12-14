@@ -466,20 +466,23 @@ export async function conversationToHistory(
   elapsedSeconds: number;
   turnsCount: number;
 }> {
-  const response = await fetch(`${clean(apiUrl)}/api/tts/conversation-to-history`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      script: params.script,
-      voice_name: params.voiceName,
-      speaker_mapping: params.speakerMapping,
-      language: requestLanguage,
-      silence_duration: params.silenceDuration,
-      speed: params.speed,
-      temperature: params.temperature,
-    }),
-    signal,
-  });
+  const response = await fetch(
+    `${clean(apiUrl)}/api/tts/conversation-to-history`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        script: params.script,
+        voice_name: params.voiceName,
+        speaker_mapping: params.speakerMapping,
+        language: requestLanguage,
+        silence_duration: params.silenceDuration,
+        speed: params.speed,
+        temperature: params.temperature,
+      }),
+      signal,
+    }
+  );
   if (!response.ok) {
     throw new Error(
       t("Lỗi tạo hội thoại: {0}", await detailOf(response, response.statusText))

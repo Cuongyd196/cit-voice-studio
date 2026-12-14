@@ -293,7 +293,9 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
         fmt
       );
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : t("Không lưu được file."));
+      setErrorMessage(
+        err instanceof Error ? err.message : t("Không lưu được file.")
+      );
     }
   };
 

@@ -766,5 +766,7 @@
   "Tạo lại": "Regenerate",
   "Sửa chữ rồi đọc lại, ví dụ viết rõ từ viết tắt": "Edit the text and read it again, e.g. spell out an abbreviation",
   "Sửa chữ": "Edit text",
-  "Không có câu nào khớp.": "No matching sentences."
+  "Không có câu nào khớp.": "No matching sentences.",
+  "Ổ đĩa lưu bản đã tạo chỉ còn trống {0}. Mỗi giờ audio cần khoảng 350 MB, nên dọn bớt trước khi tạo bài dài.": "The drive that stores your creations has only {0} free. An hour of audio needs about 350 MB, so free up some space before making a long one.",
+  "Xem bản đã tạo": "View creations"
 }

@@ -162,3 +162,105 @@ def test_gpu_dub_preserves_cpu_timeline(podcast, monkeypatch):
     ws.current_model_info["device"] = "cuda"
     assert generate() == cpu
     assert [call.args[0] for call in model.infer_batch.call_args_list] == [["1", "2"], ["3"]]
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_switching_model_mid_podcast_does_not_change_the_running_one(podcast, monkeypatch, device):
+    """Đổi mô hình giữa bài: cả bài vẫn đọc bằng mô hình cũ, đúng tần số mẫu cũ."""
+    client, old = podcast
+    ws.current_model_info["device"] = device
+    monkeypatch.setattr(ws, "UNIT_BATCH", 2)
+    new = Mock()
+    new.infer.side_effect = new.infer_batch.side_effect = AssertionError("đọc bằng mô hình mới")
+    read, read_many = old.infer.side_effect, old.infer_batch.side_effect
+
+    def switch():
+        # Mô hình mới chỉ đọc tiếng Anh: các bước kiểm tra chữ cũng phải theo mô hình cũ.
+        monkeypatch.setattr(ws, "vieneu", new)
+        monkeypatch.setattr(ws, "current_model_info", {
+            "device": "cpu", "sample_rate": 4000, "languages": [{"code": "en", "name": "English"}]})
+
+    def infer(text, **kw):
+        switch()
+        return read("1")
+
+    def infer_batch(texts, **kw):
+        switch()
+        return read_many(["1"] * len(texts))
+
+    old.infer.side_effect, old.infer_batch.side_effect = infer, infer_batch
+    response = client.post("/api/tts/conversation-to-history", json={
+        "script": "\n".join(["A: được rồi"] * 4), "silence_duration": 0.1})
+    assert response.status_code == 200, response.text
+    assert response.json()["sample_rate"] == 8000
+    assert response.json()["duration_seconds"] == pytest.approx(0.7)
+    assert ws._model_info()["sample_rate"] == 4000   # bài sau dùng mô hình mới
+
+
+def test_editable_entry_remembers_the_model_that_read_it(podcast, monkeypatch):
+    client, old = podcast
+    ws.current_model_info["name"] = "cũ"
+
+    def infer(text, **kw):
+        monkeypatch.setattr(ws, "current_model_info", {"name": "mới", "device": "cpu", "sample_rate": 4000})
+        return np.ones(800, np.float32)
+
+    old.infer.side_effect = infer
+    response = client.post("/api/tts/generate-to-history", json={"text": "Một câu.", "editable": True})
+    assert response.status_code == 200, response.text
+    assert history_store.read_segments(response.json()["entry"]["id"])[1]["model"] == "cũ"
+
+
+@pytest.mark.parametrize("url, body", [
+    ("/api/tts/generate", {"text": "1"}),
+    ("/api/tts/generate-with-subtitles", {"text": "1"}),
+    ("/api/tts/generate-to-history", {"text": "1"}),
+    ("/api/tts/conversation", {"script": "A: 1"}),
+    ("/api/tts/conversation-to-history", {"script": "A: 1"}),
+    ("/api/tts/dub-srt-to-history", {"srt": "1\n00:00:01,000 --> 00:00:02,000\n1"}),
+])
+def test_full_disk_is_refused_before_reading(podcast, monkeypatch, tmp_path, url, body):
+    client, model = podcast
+    monkeypatch.setattr(ws.tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(history_store, "disk_free", lambda folder: 100 * 1024 ** 2)
+    response = client.post(url, json=body)
+    assert response.status_code == 507
+    assert "còn trống 100 MB" in response.json()["detail"]
+    model.infer.assert_not_called()
+    assert not list(tmp_path.rglob("*.wav"))
+
+
+def test_disk_check_scales_with_length_and_ignores_unknown(monkeypatch, tmp_path):
+    monkeypatch.setattr(ws, "current_model_info", {"sample_rate": 48000})
+    free = 500 * 1024 ** 2
+    monkeypatch.setattr(history_store, "disk_free", lambda folder: free)
+    ws._require_disk_space(tmp_path, 1800)          # 30 phút ~165 MB
+    with pytest.raises(ws.HTTPException):
+        ws._require_disk_space(tmp_path, 7200)      # 2 giờ ~660 MB
+    monkeypatch.setattr(history_store, "disk_free", lambda folder: None)
+    ws._require_disk_space(tmp_path, 7200)
+
+
+def test_disk_free_of_folder_not_created_yet(tmp_path):
+    assert history_store.disk_free(tmp_path / "a" / "b") > 0
+
+
+def test_startup_removes_only_old_temp_files(tmp_path, monkeypatch):
+    import os
+    import time
+
+    history, temp = tmp_path / "history", tmp_path / "temp"
+    history.mkdir()
+    temp.mkdir()
+    monkeypatch.setattr(history_store, "history_dir", lambda: history)
+    monkeypatch.setattr(ws.tempfile, "tempdir", str(temp))
+    old = [history / ".tmp-old.wav", temp / "cit-tts-old.wav"]
+    keep = [history / ".tmp-new.wav", history / "bai.wav", history / "index.json",
+            temp / "cit-tts-new.wav", temp / "khac.wav"]
+    for path in old + keep:
+        path.write_bytes(b"x")
+    for path in [*old, history / "bai.wav", history / "index.json", temp / "khac.wav"]:
+        os.utime(path, (time.time() - 2 * 86400,) * 2)
+    ws._remove_stale_temp()
+    assert not any(path.exists() for path in old)
+    assert all(path.exists() for path in keep)
