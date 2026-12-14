@@ -174,7 +174,10 @@ class V3TurboVieNeuTTS(BaseVieneuTTS):
         if onnx_subfolder is None:
             onnx_subfolder = {"int8": "onnx_int8", "fp32": "onnx_update"}.get(str(precision).lower(), "onnx_update")
 
-        if device in (None, "auto"):
+        if backend == "onnx":
+            # ONNX chạy CPU. Dò CUDA ở đây sẽ nạp cả PyTorch dù không dùng.
+            dev_type = "cpu"
+        elif device in (None, "auto"):
             try:
                 import torch
                 dev_type = "cuda" if torch.cuda.is_available() else "cpu"

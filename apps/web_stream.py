@@ -202,6 +202,9 @@ current_model_info = {
     "sample_rate": SAMPLE_RATE,
 }
 model_lock = threading.Lock()
+# Các lượt infer dùng chung seed, bộ đệm CUDA và vùng nhớ tạm ONNX.
+# Giới hạn một lần infer tại một thời điểm, vẫn cho phép stream qua scheduler.
+_inference_lock = threading.Lock()
 
 DIST_DIR = ROOT_DIR / "app-desktop" / "cit-voice-app" / "dist"
 
@@ -223,6 +226,9 @@ def cuda_is_available() -> bool:
     tải mô hình GPU, vì lúc đó torch có thể chưa cài (xem `_effective_has_cuda`).
     """
     global _torch_import_logged
+    if (sys.platform == "win32" and "torch" not in sys.modules
+            and not model_catalog.check_has_physical_nvidia_gpu()):
+        return False
     try:
         import torch
         return bool(torch.cuda.is_available())
@@ -775,33 +781,49 @@ def _silence(sr: int, seconds: float) -> np.ndarray:
     return np.zeros(int(round(sr * seconds)), dtype=np.float32)
 
 
+def _write_silence(out, samples: int) -> None:
+    # Mốc SRT đầu tiên có thể cách đầu video nhiều giờ.
+    if samples <= 0:
+        return
+    zeros = np.zeros(min(samples, 65536), dtype=np.float32)
+    while samples > 0:
+        block = zeros[:samples]
+        out.write(block)
+        samples -= len(block)
+
+
 def _synthesize_to_file(text: str, sr: int, infer_one, path, speed: float = 1.0,
                         use_dict: bool = True) -> int:
     """Như ``_synthesize`` nhưng ghi dần ra file WAV 16-bit, trả số mẫu đã ghi.
 
     Văn bản ngắn cho ra đúng từng byte như ``_wav_bytes(_synthesize(...))``.
     """
-    written = 0
     with _open_output(str(path), sr) as out:
-        for seg, pause in _text_segments(text, use_dict):
-            if seg:
-                prev_tail, gap_before = None, 0.0
-                for block, gap in _text_blocks(seg):
-                    wav = infer_one(block)
-                    if wav is not None and len(wav) > 0:
-                        wav = _apply_speed(np.asarray(wav, dtype=np.float32), speed)
-                        pad = _natural_pad(prev_tail, wav, sr, gap_before)
-                        if pad:
-                            out.write(np.zeros(pad, dtype=np.float32))
-                            written += pad
-                        out.write(wav)
-                        written += len(wav)
-                        # Chỉ cần phần đuôi để đo im lặng: không giữ cả khối ~4 phút.
-                        prev_tail = wav[-sr * 10:]
-                    gap_before = gap
-            if pause > 0:
-                out.write(_silence(sr, pause))
-                written += int(round(sr * pause))
+        return _write_speech(out, text, sr, infer_one, speed, use_dict)
+
+
+def _write_speech(out, text, sr, infer_one, speed, use_dict=True):
+    written = 0
+    for seg, pause in _text_segments(text, use_dict):
+        if seg:
+            prev_tail, gap_before = None, 0.0
+            for block, gap in _text_blocks(seg):
+                wav = infer_one(block)
+                if wav is not None and len(wav) > 0:
+                    wav = _apply_speed(np.asarray(wav, dtype=np.float32), speed)
+                    pad = _natural_pad(prev_tail, wav, sr, gap_before)
+                    if pad:
+                        out.write(np.zeros(pad, dtype=np.float32))
+                        written += pad
+                    out.write(wav)
+                    written += len(wav)
+                    # Chỉ cần phần đuôi để đo im lặng: không giữ cả khối ~4 phút.
+                    prev_tail = wav[-sr * 10:].copy() if gap else None
+                del wav
+                gap_before = gap
+        if pause > 0:
+            _write_silence(out, int(round(sr * pause)))
+            written += int(round(sr * pause))
     return written
 
 
@@ -1142,9 +1164,10 @@ async def stream(text: str, voice_id: Optional[str] = None, language: Optional[s
                 emitted += len(chunk)
                 yield _pcm16(chunk)
             if pause > 0:  # thẻ [nghỉ Ns]: phát khoảng lặng ngay trong luồng
-                silence = np.zeros(int(round(sample_rate * pause)), dtype=np.float32)
-                emitted += len(silence)
-                yield _pcm16(silence)
+                samples = int(round(sample_rate * pause))
+                emitted += samples
+                for offset in range(0, samples, 65536):
+                    yield bytes(2 * min(samples - offset, 65536))
         if first_at is not None:
             gen_time = time.perf_counter() - t0
             audio_s = emitted / sample_rate
@@ -1226,16 +1249,18 @@ def _tts_infer(seed: Optional[int] = None, **kwargs):
     trí nào: Turbo ONNX lấy mẫu bằng ``np.random``, GPU bằng ``torch``, Nano nhận
     tham số ``seed`` riêng. Kiểm tra tên giọng ngay khi dựng (trước khi đọc)."""
     _require_voice(kwargs.get("voice"))
-    if seed is None:
-        return lambda seg: vieneu.infer(seg, **kwargs)
-    import inspect
-
-    seed = int(seed) % (2 ** 32)
-    extra = {"seed": seed} if "seed" in inspect.signature(vieneu.infer).parameters else {}
+    engine = vieneu
+    if seed is not None:
+        import inspect
+        seed = int(seed) % (2 ** 32)
+        if "seed" in inspect.signature(engine.infer).parameters:
+            kwargs["seed"] = seed
 
     def run(seg):
-        _fix_seed(seed)
-        return vieneu.infer(seg, **kwargs, **extra)
+        with _inference_lock:
+            if seed is not None:
+                _fix_seed(seed)
+            return engine.infer(seg, **kwargs)
 
     return run
 
@@ -1261,11 +1286,12 @@ def _tts_infer_many(seed: Optional[int], cancelled: Optional[threading.Event] = 
         return None
 
     def run(texts):
-        if cancelled is not None and cancelled.is_set():
-            raise _ClientGone()
-        if seed is not None:
-            _fix_seed(int(seed) % (2 ** 32))
-        return batch(texts, **kwargs)
+        with _inference_lock:
+            if cancelled is not None and cancelled.is_set():
+                raise _ClientGone()
+            if seed is not None:
+                _fix_seed(int(seed) % (2 ** 32))
+            return batch(texts, **kwargs)
 
     return run
 
@@ -1314,7 +1340,7 @@ async def _run_while_connected(request: Request, work):
 
 
 @app.post("/api/tts/generate", response_class=FileResponse, responses=AUDIO_RESPONSE)
-async def generate_tts(req: TtsGenerateReq):
+def generate_tts(req: TtsGenerateReq):
     """Tạo file WAV/MP3 từ văn bản bằng giọng có sẵn hoặc giọng nhân bản đã lưu.
 
     Trả audio nhị phân, không phải JSON. Không tạo giọng mới từ file mẫu.
@@ -1405,15 +1431,12 @@ def _generate_to_history(req: TtsToHistoryReq, cancelled: Optional[threading.Eve
     wav_path = history_store.new_temp_path(".wav")
     segments: list = []
     try:
-        if req.editable:
+        if req.editable or req.subtitles:
             infer_many = _tts_infer_many(req.seed, cancelled, voice=req.voice_id or None,
                                          temperature=req.temperature, **_language_kwargs(req.language))
             samples, cues = _synthesize_with_cues_to_file(
                 text, sr, infer_one, wav_path, speed=req.speed, use_dict=req.use_pronunciation_dict,
-                segments=segments, infer_many=infer_many)
-        elif req.subtitles:
-            samples, cues = _synthesize_with_cues_to_file(
-                text, sr, infer_one, wav_path, speed=req.speed, use_dict=req.use_pronunciation_dict)
+                segments=segments if req.editable else None, infer_many=infer_many)
         else:
             samples, cues = _synthesize_to_file(
                 text, sr, infer_one, wav_path, speed=req.speed, use_dict=req.use_pronunciation_dict), None
@@ -1586,7 +1609,7 @@ async def dub_srt_to_history(req: DubSrtReq, request: Request):
 
 
 def _dub_srt_to_file(cues, sr: int, infer_one, path, speed: float = 1.0,
-                     use_dict: bool = True) -> tuple:
+                     use_dict: bool = True, infer_many=None) -> tuple:
     """Lồng tiếng theo mốc phụ đề, ghi dần ra file WAV dài đúng timeline.
 
     Trả ``(số mẫu, DubStats)``. Từng câu đọc riêng, cắt im lặng hai mép để câu
@@ -1594,9 +1617,12 @@ def _dub_srt_to_file(cues, sr: int, infer_one, path, speed: float = 1.0,
     stats = dubbing.DubStats()
     cursor = 0  # số mẫu đã ghi
     with _open_output(str(path), sr) as out:
-        for cue in cues:
-            speak = pronunciation_settings.apply(cue.text) if use_dict and _dict_applies() else cue.text
-            wav = infer_one(speak)
+        def speak_of(cue):
+            return pronunciation_settings.apply(cue.text) if use_dict and _dict_applies() else cue.text
+
+        audios = (_batched_audio(cues, speak_of, infer_many) if infer_many else
+                  (infer_one(speak_of(cue)) for cue in cues))
+        for cue, wav in zip(cues, audios):
             if wav is None or len(wav) == 0:
                 continue
             wav = _trim_edges(np.asarray(wav, dtype=np.float32), sr)
@@ -1609,7 +1635,7 @@ def _dub_srt_to_file(cues, sr: int, infer_one, path, speed: float = 1.0,
             start = dubbing.place(cue.start, cursor / sr, stats.cues > 0)
             start_sample = int(round(start * sr))
             if start_sample > cursor:
-                out.write(np.zeros(start_sample - cursor, dtype=np.float32))
+                _write_silence(out, start_sample - cursor)
                 cursor = start_sample
             stats.record(cue, cursor / sr, len(wav) / sr, rate)
             out.write(wav)
@@ -1617,7 +1643,7 @@ def _dub_srt_to_file(cues, sr: int, infer_one, path, speed: float = 1.0,
         # Audio dài ít nhất tới hết câu phụ đề cuối, cho khớp độ dài video.
         tail = int(round(max(c.end for c in cues) * sr))
         if stats.cues and tail > cursor:
-            out.write(np.zeros(tail - cursor, dtype=np.float32))
+            _write_silence(out, tail - cursor)
             cursor = tail
     return cursor, stats
 
@@ -1634,7 +1660,9 @@ def _dub_srt_to_history(req: DubSrtReq, cancelled: Optional[threading.Event] = N
     wav_path = history_store.new_temp_path(".wav")
     try:
         samples, stats = _dub_srt_to_file(
-            cues, sr, infer_one, wav_path, speed=req.speed, use_dict=req.use_pronunciation_dict)
+            cues, sr, infer_one, wav_path, speed=req.speed, use_dict=req.use_pronunciation_dict,
+            infer_many=_tts_infer_many(None, cancelled, voice=req.voice_id or None,
+                                       temperature=req.temperature, **_language_kwargs(req.language)))
         if stats.cues == 0:
             raise HTTPException(status_code=500, detail="Không tạo được dữ liệu âm thanh")
         duration_sec = samples / sr
@@ -1670,7 +1698,7 @@ def _dub_srt_to_history(req: DubSrtReq, cancelled: Optional[threading.Event] = N
 
 
 @app.post("/api/tts/generate-with-subtitles")
-async def generate_tts_with_subtitles(req: TtsGenerateReq):
+def generate_tts_with_subtitles(req: TtsGenerateReq):
     """Như ``/api/tts/generate`` nhưng trả JSON gồm audio (base64) + phụ đề SRT.
 
     Đọc theo từng câu để đo mốc thời gian thật của mỗi câu; phụ đề hiện văn bản
@@ -1692,6 +1720,8 @@ async def generate_tts_with_subtitles(req: TtsGenerateReq):
             wav_path,
             speed=req.speed,
             use_dict=req.use_pronunciation_dict,
+            infer_many=_tts_infer_many(req.seed, voice=req.voice_id or None,
+                                       temperature=req.temperature, **_language_kwargs(req.language)),
         )
         if samples == 0:
             raise HTTPException(status_code=500, detail="Không tạo được dữ liệu âm thanh")
@@ -1955,7 +1985,7 @@ def _voice_preview_path(voice_id: str, text: str = VOICE_PREVIEW_TEXT) -> Path:
 
 
 @app.get("/api/voices/preview", include_in_schema=False)
-async def voice_preview(voice_id: str, language: Optional[str] = None):
+def voice_preview(voice_id: str, language: Optional[str] = None):
     """Đọc câu mẫu bằng giọng `voice_id`. Lần đầu tổng hợp (vài giây), các lần sau
     phát lại từ cache trên đĩa. Không áp từ điển phát âm để bản cache ổn định."""
     require_model()
@@ -1970,7 +2000,7 @@ async def voice_preview(voice_id: str, language: Optional[str] = None):
     sr = current_model_info.get("sample_rate", SAMPLE_RATE)
     try:
         wav = _synthesize(
-            text, sr, lambda seg: vieneu.infer(seg, voice=voice_id, **lang_kw), use_dict=False
+            text, sr, _tts_infer(voice=voice_id, **lang_kw), use_dict=False
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Lỗi đọc mẫu giọng: {e}")
@@ -2010,9 +2040,8 @@ class ConversationReq(BaseModel):
     language: Optional[str] = Field(default=None, description="Mã từ /health, áp dụng chung mọi lượt thoại trên Supertonic. Kokoro: mỗi giọng đọc theo tiếng của nó. VieNeu bỏ qua.")
 
 
-@app.post("/api/tts/conversation", response_class=Response, responses=AUDIO_RESPONSE)
-async def generate_conversation(req: ConversationReq):
-    """Tạo hội thoại đa người nói / Podcast hoàn chỉnh."""
+def _render_conversation(req: ConversationReq, path: Path, *, mp3=False, cancelled=None):
+    """Ghi từng lượt theo thứ tự. Chỉ trả file sau khi mọi lượt đã thành công."""
     require_model()
     turns_list: List[DialogueTurn] = []
 
@@ -2042,7 +2071,7 @@ async def generate_conversation(req: ConversationReq):
     mapping = req.speaker_mapping or {}
     lang_kw = _language_kwargs(req.language)
     sr = current_model_info.get("sample_rate", SAMPLE_RATE)
-    silence_arr = np.zeros(int(sr * max(0.05, req.silence_duration)), dtype=np.float32)
+    gap = int(sr * max(0.05, req.silence_duration))
 
     def turn_voice(turn):
         spk = turn.speaker.strip()
@@ -2057,55 +2086,126 @@ async def generate_conversation(req: ConversationReq):
         except HTTPException as e:
             raise HTTPException(status_code=400, detail=f"Lượt của '{turn.speaker.strip()}': {e.detail}") from e
 
-    all_wavs = []
+    def batch_turns(window):
+        # Chỉ gộp các lượt ngắn cùng giọng. Giữ seed từng lượt và thẻ nghỉ.
+        if req.seed is not None or current_model_info.get("device") != "cuda":
+            return {}
+        groups = {}
+        for j, turn in enumerate(window):
+            if len(turn.text) <= 256 and "[" not in turn.text:
+                groups.setdefault(turn_voice(turn), []).append(j)
+        ready = {}
+        for voice, indices in groups.items():
+            if len(indices) < 2:
+                continue
+            many = _tts_infer_many(None, cancelled, voice=voice, temperature=req.temperature, **lang_kw)
+            if many:
+                texts = [_text_segments(window[j].text.strip())[0][0] for j in indices]
+                try:
+                    ready.update(zip(indices, many(texts), strict=True))
+                except _ClientGone:
+                    raise
+                except Exception as exc:
+                    raise HTTPException(
+                        status_code=500,
+                        detail=f"Không tạo được các lượt thoại của giọng '{voice or 'mặc định'}'. "
+                               "Chưa xuất audio vì bài đọc chưa đầy đủ.",
+                    ) from exc
+        return ready
+
     t0 = time.time()
-
-    for i, turn in enumerate(turns_list):
-        spk_name = turn.speaker.strip()
-        voice_id = turn_voice(turn)
-
+    if mp3:
         try:
-            # Tốc độ áp theo từng lượt (trong _synthesize) - khoảng lặng giữa lượt
-            # và thẻ [nghỉ Ns] giữ đúng số giây đã đặt.
-            chunk_wav = _synthesize(
-                turn.text.strip(),
-                sr,
-                _tts_infer(req.seed, voice=voice_id, temperature=req.temperature, **lang_kw),
-                speed=req.speed,
-            )
-            if chunk_wav is None or len(chunk_wav) == 0:
-                raise ValueError("Mô hình không trả về âm thanh")
-            all_wavs.append(chunk_wav)
-            if i < len(turns_list) - 1:
-                all_wavs.append(silence_arr)
-        except Exception as e:
-            print(f"⚠️ Lỗi đoạn hội thoại {i+1} ({spk_name}): {e}")
-            raise HTTPException(
-                status_code=500,
-                detail=f"Không tạo được lượt {i+1} của '{spk_name}'. Vui lòng thử lại; chưa xuất audio vì bài đọc chưa đầy đủ.",
-            ) from e
+            output = _open_output(str(path), sr, "MP3")
+        except Exception:
+            mp3 = False
+    if not mp3:
+        output = _open_output(str(path), sr)
 
-    full_wav = np.concatenate(all_wavs)
+    with output as out:
+        for start in range(0, len(turns_list), UNIT_BATCH):
+            window = turns_list[start:start + UNIT_BATCH]
+            ready = batch_turns(window)
+            for j, turn in enumerate(window):
+                i = start + j
+                if cancelled is not None and cancelled.is_set():
+                    raise _ClientGone()
+                try:
+                    if i:
+                        _write_silence(out, gap)
+                    if j in ready:
+                        wav = _apply_speed(ready.pop(j), req.speed)
+                    else:
+                        infer = _tts_infer(req.seed, voice=turn_voice(turn),
+                                           temperature=req.temperature, **lang_kw)
+                        infer = _cancellable(infer, cancelled)
+                        text = turn.text.strip()
+                        if len(text) > LONG_TEXT_BLOCK_CHARS:
+                            if not _write_speech(out, text, sr, infer, req.speed):
+                                raise ValueError("Mô hình không trả về âm thanh")
+                            continue
+                        wav = _synthesize(text, sr, infer, speed=req.speed)
+                    if wav is None or not len(wav):
+                        raise ValueError("Mô hình không trả về âm thanh")
+                    out.write(wav)
+                    del wav
+                except _ClientGone:
+                    raise
+                except Exception as e:
+                    raise HTTPException(
+                        status_code=500,
+                        detail=f"Không tạo được lượt {i+1} của '{turn.speaker.strip()}'. Vui lòng thử lại; chưa xuất audio vì bài đọc chưa đầy đủ.",
+                    ) from e
+        samples = out.frames
+    return samples / sr, time.time() - t0, len(turns_list), sr, mp3
 
-    duration_sec = len(full_wav) / sr
-    elapsed = time.time() - t0
 
-    if req.format.lower() == "mp3":
-        audio_data = _mp3_bytes(full_wav, sr)
-        # _mp3_bytes trả WAV nếu máy thiếu bộ mã MP3; MIME phải khớp dữ liệu.
-        media_type = "audio/wav" if audio_data.startswith(b"RIFF") else "audio/mpeg"
-    else:
-        audio_data = _wav_bytes(full_wav, sr)
-        media_type = "audio/wav"
+@app.post("/api/tts/conversation", response_class=FileResponse, responses=AUDIO_RESPONSE)
+def generate_conversation(req: ConversationReq):
+    """Tạo hội thoại đa người nói / Podcast hoàn chỉnh."""
+    mp3 = req.format.lower() == "mp3"
+    path = _temp_audio_path(".mp3" if mp3 else ".wav")
+    try:
+        duration, elapsed, count, sr, mp3 = _render_conversation(req, path, mp3=mp3)
+        headers = {
+            "X-Duration-Seconds": f"{duration:.2f}",
+            "X-Elapsed-Seconds": f"{elapsed:.2f}",
+            "X-Turns-Count": str(count),
+            "X-Sample-Rate": str(sr),
+        }
+        return FileResponse(path, media_type="audio/mpeg" if mp3 else "audio/wav",
+                            headers=headers, background=BackgroundTask(_remove_quietly, path))
+    except Exception:
+        _remove_quietly(path)
+        raise
 
-    headers = {
-        "X-Duration-Seconds": f"{duration_sec:.2f}",
-        "X-Elapsed-Seconds": f"{elapsed:.2f}",
-        "X-Turns-Count": str(len(turns_list)),
-        "X-Sample-Rate": str(sr),
-    }
 
-    return Response(content=audio_data, media_type=media_type, headers=headers)
+class ConversationHistoryReq(ConversationReq):
+    script: str = Field(min_length=1)
+    voice_name: str = ""
+
+
+@app.post("/api/tts/conversation-to-history", include_in_schema=False)
+async def conversation_to_history(req: ConversationHistoryReq, request: Request):
+    def work(cancelled):
+        path = history_store.new_temp_path(".wav")
+        try:
+            duration, elapsed, count, sr, _ = _render_conversation(req, path, cancelled=cancelled)
+            if cancelled.is_set():
+                raise _ClientGone()
+            entry = history_store.add_file(
+                path, text=req.script, voice_id="multi_speaker", voice_name=req.voice_name,
+                duration_seconds=duration, fmt="wav", mode="conversation")
+            return {"entry": entry, "duration_seconds": duration, "elapsed_seconds": elapsed,
+                    "sample_rate": sr, "turns_count": count}
+        except (HTTPException, _ClientGone):
+            raise
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"Lỗi tạo hội thoại: {exc}") from exc
+        finally:
+            _remove_quietly(path)
+
+    return await _run_while_connected(request, work)
 
 
 # -------------------------------------------------------------
@@ -2188,8 +2288,8 @@ async def convert_to_mp3_endpoint(file: UploadFile = File(...)):
 # -------------------------------------------------------------
 def _torch_installed() -> bool:
     try:
-        import torch  # noqa: F401
-        return True
+        from importlib.util import find_spec
+        return find_spec("torch") is not None
     except Exception:
         return False
 
@@ -2248,7 +2348,7 @@ async def list_available_models():
     has_torch = _torch_installed()
     return {
         "current": current_model_info,
-        "gpu": {"available": cuda_is_available(), "name": gpu_name()},
+        "gpu": {"available": cuda_is_available(), "name": gpu_name() if has_cuda and has_torch else None},
         "models": [
             _mo_ta_model(s, has_torch=has_torch, has_cuda=has_cuda)
             for s in model_catalog.MODELS
@@ -2268,7 +2368,7 @@ _THIS_MACHINE = [Depends(remote_access.require_this_machine)]
 
 
 @app.post("/api/models/load", include_in_schema=False, dependencies=_THIS_MACHINE)
-async def switch_model(req: LoadModelReq):
+def switch_model(req: LoadModelReq):
     """Chuyển đổi sang mô hình được chọn."""
     try:
         load_model_instance(req.model_name, req.device)

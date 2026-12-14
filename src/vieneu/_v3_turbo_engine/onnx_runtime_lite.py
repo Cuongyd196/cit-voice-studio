@@ -51,6 +51,9 @@ _CODEC_FILES = [
 ]
 _MAX_REF_SECONDS = 8.0
 _STREAM_LEADIN_FRAMES = 4
+# 80 ms per frame. Above 7.68 s, decode in blocks of 1.92 s to cap peak RAM.
+_FULL_DECODE_MAX_FRAMES = 96
+_DECODE_BLOCK_FRAMES = 24
 
 
 class _Dev:
@@ -115,17 +118,17 @@ class OnnxV3LiteEngine:
         self.speaker_encoder_filename = c.get("speaker_encoder_filename", "speaker_encoder.onnx")
 
         # ── Tied embeddings/heads + xvec_proj (numpy) ──────────────────────────
-        z = np.load(vd / "vieneu_v3_heads.npz")
-        self.text_emb = z["text_emb"].astype(np.float32)            # (Vt, H)
-        self.audio_emb = z["audio_emb"].astype(np.float32)          # (n_vq, Va, H)
-        if self.use_speaker_embedding and "xvec_w" in z:
-            self.xvec_w = z["xvec_w"].astype(np.float32)            # (H, spk_dim)
-            self.xvec_b = z["xvec_b"].astype(np.float32)            # (H,)
-            self.xvec_ln_w = z["xvec_ln_w"].astype(np.float32)      # (H,)
-            self.xvec_ln_b = z["xvec_ln_b"].astype(np.float32)      # (H,)
-            self.xvec_ln_eps = float(z["xvec_ln_eps"])
-        else:
-            self.xvec_w = None
+        with np.load(vd / "vieneu_v3_heads.npz") as z:
+            self.text_emb = z["text_emb"].astype(np.float32, copy=False)   # (Vt, H)
+            self.audio_emb = z["audio_emb"].astype(np.float32, copy=False)  # (n_vq, Va, H)
+            if self.use_speaker_embedding and "xvec_w" in z:
+                self.xvec_w = z["xvec_w"].astype(np.float32)            # (H, spk_dim)
+                self.xvec_b = z["xvec_b"].astype(np.float32)            # (H,)
+                self.xvec_ln_w = z["xvec_ln_w"].astype(np.float32)      # (H,)
+                self.xvec_ln_b = z["xvec_ln_b"].astype(np.float32)      # (H,)
+                self.xvec_ln_eps = float(z["xvec_ln_eps"])
+            else:
+                self.xvec_w = None
 
         # ── Tokenizer (tokenizers lib, torch-free) ─────────────────────────────
         from tokenizers import Tokenizer
@@ -139,7 +142,7 @@ class OnnxV3LiteEngine:
         if threads and threads > 0:
             intra = int(threads)
         else:
-            intra = min(max((os.cpu_count() or 8) // 2, 1), 8)
+            intra = min(max((os.cpu_count() or 2) // 2, 1), 8)
         so.intra_op_num_threads = intra
         self.ort_intra_op_threads = intra
         # Every auxiliary session (denoiser, speaker encoder, codec encoder) reuses
@@ -151,27 +154,41 @@ class OnnxV3LiteEngine:
         self.sess_pre = ort.InferenceSession(str(vd / "vieneu_prefill.onnx"), so, providers=prov)
         self.sess_dec = ort.InferenceSession(str(vd / "vieneu_decode_step.onnx"), so, providers=prov)
         self.sess_ac = ort.InferenceSession(str(vd / "vieneu_acoustic_cached.onnx"), so, providers=prov)
+        # The codec's variable-length waveform buffers can be hundreds of MB.
+        # Keep the arena for the small per-frame transformer ops above, but
+        # release codec and cloning scratch space between calls.
+        so.enable_cpu_mem_arena = False
         self.sess_codec_dec = ort.InferenceSession(
             str(cd / "moss_audio_tokenizer_decode_full.onnx"), so, providers=prov)
         self._codec_enc_path = str(cd / "moss_audio_tokenizer_encode.onnx")
         self._sess_codec_enc = None  # lazy (only for cloning)
-        # Streaming codec decoder (decode_step) for infer_stream. Bit-exact to the full
-        # decoder when driven with the documented state (cached_positions init = -1).
+        # Short requests need neither the second decoder nor the denoiser.
+        self._codec_dir = cd
         self.sess_codec_step = None
         self._codec_stream_spec = None
-        try:
-            meta = json.loads((cd / "codec_browser_onnx_meta.json").read_text(encoding="utf-8"))
-            self._codec_stream_spec = meta.get("streaming_decode")
-            self.sess_codec_step = ort.InferenceSession(
-                str(cd / "moss_audio_tokenizer_decode_step.onnx"), so, providers=prov)
-            self._codec_step_out_names = [o.name for o in self.sess_codec_step.get_outputs()]
-        except Exception:
-            self.sess_codec_step = None  # streaming decode unavailable → infer_stream falls back
-
-        # ── Speaker encoder + denoiser (voice cloning), from repo root ──────────
-        # Both torch-free; the speaker encoder is loaded lazily on first clone.
+        self._stream_checked = False
         self.speaker_encoder = None
-        self.denoiser = self._load_denoiser()
+        self._denoiser = None
+        self._denoiser_checked = False
+
+    def _ensure_stream_decoder(self) -> bool:
+        with self._lock:
+            if not self._stream_checked:
+                import onnxruntime as ort
+                self._stream_checked = True
+                try:
+                    meta = self._codec_dir / "codec_browser_onnx_meta.json"
+                    spec = json.loads(meta.read_text(encoding="utf-8"))["streaming_decode"]
+                    if spec:
+                        session = ort.InferenceSession(
+                            str(self._codec_dir / "moss_audio_tokenizer_decode_step.onnx"),
+                            self._so, providers=["CPUExecutionProvider"])
+                        self._codec_step_out_names = [o.name for o in session.get_outputs()]
+                        self._codec_stream_spec = spec
+                        self.sess_codec_step = session
+                except Exception:
+                    logging.getLogger(__name__).debug("Streaming codec unavailable", exc_info=True)
+            return self.sess_codec_step is not None
 
     # ── artifact helpers ──────────────────────────────────────────────────────
     @staticmethod
@@ -201,6 +218,15 @@ class OnnxV3LiteEngine:
                     continue  # optional meta may live elsewhere
                 raise
         return Path(last).parent
+
+    @property
+    def denoiser(self):
+        # Also used directly by V3TurboVieNeuTTS.denoise().
+        with self._lock:
+            if not self._denoiser_checked:
+                self._denoiser = self._load_denoiser()
+                self._denoiser_checked = True
+            return self._denoiser
 
     def _load_denoiser(self):
         try:
@@ -377,8 +403,9 @@ class OnnxV3LiteEngine:
         wav, sr = self._load_mono(ref_audio, sr)                    # (n,) float32
         if wav.shape[-1] > int(max_seconds * sr):
             wav = wav[: int(max_seconds * sr)]
-        if denoise and self.denoiser is not None:
-            wav = self.denoiser.denoise(wav, sr)                    # -> float32 @ 44100
+        denoiser = self.denoiser if denoise else None
+        if denoiser is not None:
+            wav = denoiser.denoise(wav, sr)                       # -> float32 @ 44100
             sr = 44100
         speaker_emb = self._ensure_speaker_encoder().embed(wav, sr) if self.use_speaker_embedding else None
         ref_codes = self._encode_ref_wav(wav, sr) if use_ref_codes else None
@@ -505,7 +532,7 @@ class OnnxV3LiteEngine:
         decoder, so streamed audio matches non-streaming quality with no boundary
         clicks. Falls back to a single ``infer`` if the streaming codec is missing.
         """
-        if self.sess_codec_step is None or self._codec_stream_spec is None:
+        if not self._ensure_stream_decoder():
             yield self.infer(phonemes=phonemes, text=text, ref_codes=ref_codes,
                              speaker_emb=speaker_emb, use_ref_codes=use_ref_codes,
                              temperature=temperature, top_k=top_k, top_p=top_p,
@@ -593,6 +620,14 @@ class OnnxV3LiteEngine:
 
     # ── codec (MOSS ONNX) ──────────────────────────────────────────────────────
     def _decode_codes(self, codes: np.ndarray) -> np.ndarray:
+        # Long clips require large attention matrices in decode_full. Carry
+        # codec state across blocks, exactly as in infer_stream. Short clips
+        # keep the fast full decoder. Older bundles may lack the step graph.
+        if len(codes) > _FULL_DECODE_MAX_FRAMES and self._ensure_stream_decoder():
+            state = self._stream_new_state()
+            step = _DECODE_BLOCK_FRAMES
+            return np.concatenate([self._stream_decode(codes[i:i + step], state)
+                                   for i in range(0, len(codes), step)])
         c = np.asarray(codes, dtype=np.int32)[None]                # (1, T, n_vq) — codec wants int32
         lens = np.array([c.shape[1]], dtype=np.int32)
         out = self.sess_codec_dec.run(None, {"audio_codes": c, "audio_code_lengths": lens})
