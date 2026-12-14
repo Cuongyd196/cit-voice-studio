@@ -37,18 +37,22 @@ Không cần tài khoản · Không cần Internet sau khi cài · Văn bản v�
 | 🎧 **Podcast, hội thoại** | 🎬 **Lồng tiếng theo phụ đề** | 🔌 **API cho phần mềm khác** |
 | Mỗi nhân vật một giọng, ghép thành một file audio. | Thả file `.srt`, giọng đọc khớp đúng mốc thời gian của video. | Gọi từ script, phần mềm khác hay AI Agent qua `http://127.0.0.1:8001`. |
 
+### Có gì mới ở 1.1.0
+
+- **Thêm 8 giọng tiếng Việt**: mô hình **ZeroTTS** của ZeroWeight AI, tải một lần (~300 MB) trong **Cài đặt → Mô hình AI**, chạy bằng CPU. Không nhân bản giọng và không có thẻ cảm xúc, xem [Chọn mô hình theo máy](#chọn-mô-hình-theo-máy).
+- **Tốn ít RAM hơn nhiều**: lúc tạo giọng bằng Turbo INT8, phần xử lý dùng cao nhất khoảng 0,9 GB thay vì 2,3 GB (đo trên Windows, chưa tính cửa sổ giao diện).
+- **Windows: thu nhỏ cửa sổ không còn bị chậm**. Trước đây Windows giảm tốc ứng dụng chạy nền, có máy lâu gấp đôi.
+- **Card NVIDIA**: podcast, phụ đề và lồng tiếng đọc nhiều câu ngắn cùng lúc.
+- **Dọn file tạm** còn sót khi mở ứng dụng, **cảnh báo khi ổ đĩa gần đầy**, và không chạy những bài chắc chắn không đủ chỗ lưu.
+- Đổi mô hình giữa chừng không còn làm một bài bị lẫn hai mô hình: bài đang chạy giữ mô hình cũ, bài sau mới dùng mô hình mới.
+- Windows: mở ứng dụng lần nữa thì hiện lại cửa sổ đang chạy, không mở thêm bản thứ hai.
+
 ### Có gì mới ở 1.0.9
 
 - **Sửa từng câu**: bài dài có một câu đọc sai thì chỉ đọc lại câu đó, không phải tạo lại cả bài. Bật **Cho phép sửa từng câu** trước khi tạo, xem [hướng dẫn](#sửa-từng-câu).
 - **Giao diện tiếng Anh**: đổi trong **Cài đặt → Ngôn ngữ**. Bộ cài Windows và tài liệu API cũng có tiếng Anh. Nâng cấp từ bản cũ vẫn giữ tiếng Việt.
 - **Nhớ các công tắc** Kèm phụ đề, Cho phép sửa từng câu và Ổn định: tắt ứng dụng mở lại vẫn giữ nguyên.
 - Sửa lỗi trên Windows: xoá một bản đang phát thì file âm thanh vẫn nằm lại trên ổ đĩa.
-
-### Có gì mới ở 1.0.8
-
-- **Vá lỗi bảo mật** ở bản GPU NVIDIA, theo bản vá của VieNeu-TTS 3.8.6 ([GHSA-v89x-433c-4w5r](https://github.com/pnnbao97/VieNeu-TTS/security/advisories/GHSA-v89x-433c-4w5r)): mô hình tải về không còn chạy được mã kèm theo trên máy bạn. Ứng dụng chỉ tải mô hình từ các nguồn cố định nên trước đó chưa bị khai thác, bản này chặn hẳn.
-- **Giọng Ngọc Huyền** hết đọc lặp ở câu rất ngắn (theo VieNeu-TTS 3.8.6).
-- Bản Windows 1.0.7 trở lên: cập nhật bằng nút **Tải về & cài đặt** ngay trong ứng dụng.
 
 Chi tiết từng phiên bản: [trang Releases](../../releases).
 
@@ -60,10 +64,10 @@ Chi tiết từng phiên bản: [trang Releases](../../releases).
 
 | Máy của bạn | File tải | Dung lượng |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.9-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.9-amd64.deb` | ~456 MB |
-| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.0.9-macos-arm64.dmg` | ~425 MB |
-| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.0.9-macos-x86_64.dmg` | ~442 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.1.0-win-x86_64.exe` | ~361 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.1.0-amd64.deb` | ~456 MB |
+| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.1.0-macos-arm64.dmg` | ~425 MB |
+| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.1.0-macos-x86_64.dmg` | ~442 MB |
 
 Mọi bản đều kèm sẵn mô hình giọng nói: cài xong dùng được ngay, không cần Internet, dữ liệu lưu trực tiếp trên máy bạn.
 
@@ -94,7 +98,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 
 ### Windows
 
-1. Tải file `CIT-Voice-Studio-v1.0.9-win-x86_64.exe`.
+1. Tải file `CIT-Voice-Studio-v1.1.0-win-x86_64.exe`.
 2. Bấm đúp và làm theo hướng dẫn. Bộ cài không đòi quyền quản trị (Administrator).
 3. Mở ứng dụng từ biểu tượng ngoài Desktop hoặc trong Start Menu.
 
@@ -107,7 +111,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 Cài file `.deb` (Ubuntu, Debian, Linux Mint và các bản dựa trên Debian):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.0.9-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.1.0-amd64.deb
 ```
 
 Mở bằng mục **CIT Voice Studio** trong menu ứng dụng, hoặc gõ `cit-voice-studio` trong Terminal. Gỡ: `sudo apt remove cit-voice-studio`.

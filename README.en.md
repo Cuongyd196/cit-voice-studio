@@ -39,18 +39,22 @@ No account · No Internet needed after install · Your text and voices never lea
 | 🎧 **Podcasts, dialogues** | 🎬 **Dubbing from subtitles** | 🔌 **API for other apps** |
 | One voice per character, merged into a single audio file. | Drop in an `.srt` file and the speech lands exactly on the video's timestamps. | Call it from scripts, other software or AI agents at `http://127.0.0.1:8001`. |
 
+### What's new in 1.1.0
+
+- **8 more Vietnamese voices**: the **ZeroTTS** model by ZeroWeight AI, a one-time download (~300 MB) in **Settings → AI models** that runs on the CPU. No voice cloning or emotion tags, see [Choosing a model](#choosing-a-model).
+- **Much less RAM**: generating with Turbo INT8 now peaks at about 0.9 GB instead of 2.3 GB (speech engine on Windows, not counting the app window).
+- **Windows: no more slowdown when minimised**. Windows used to throttle the app in the background, which doubled generation time on some machines.
+- **NVIDIA cards**: podcasts, subtitles and dubbing now process several short sentences at once.
+- **Leftover temporary files are removed** at startup, the app **warns when the drive is almost full**, and it won't start a job that cannot fit.
+- Switching models midway no longer mixes two models in one recording: the running job keeps its model, the next one uses the new model.
+- Windows: opening the app again brings back the running window instead of starting a second copy.
+
 ### What's new in 1.0.9
 
 - **English interface**: follows your system language on a new install, or change it in **Settings → Language** (**Cài đặt → Ngôn ngữ**). The Windows installer and the API documentation are in English too. If you update from an older version, the app stays in Vietnamese until you change it.
 - **Edit sentences**: when one sentence in a long recording comes out wrong, regenerate just that sentence instead of the whole text. Turn on **Allow sentence editing** before generating, see [how it works](#edit-sentences).
 - **Switches are remembered**: subtitles, sentence editing and stable voice keep their setting after you close the app.
 - Fixed on Windows: deleting a recording while it was playing left its audio file on disk.
-
-### What's new in 1.0.8
-
-- **Security fix** for the NVIDIA GPU builds, following the VieNeu-TTS 3.8.6 fix ([GHSA-v89x-433c-4w5r](https://github.com/pnnbao97/VieNeu-TTS/security/advisories/GHSA-v89x-433c-4w5r)): downloaded models can no longer run bundled code on your machine. The app only downloads models from fixed sources, so it was not exploitable before; this closes it for good.
-- **Ngọc Huyền voice** no longer repeats very short sentences (from VieNeu-TTS 3.8.6).
-- Windows 1.0.7 and later: update with the **Download & install** button inside the app.
 
 Full history: [Releases](../../releases).
 
@@ -62,10 +66,10 @@ Full history: [Releases](../../releases).
 
 | Your machine | File | Size |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.9-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.9-amd64.deb` | ~456 MB |
-| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.0.9-macos-arm64.dmg` | ~425 MB |
-| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.0.9-macos-x86_64.dmg` | ~442 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.1.0-win-x86_64.exe` | ~361 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.1.0-amd64.deb` | ~456 MB |
+| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.1.0-macos-arm64.dmg` | ~425 MB |
+| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.1.0-macos-x86_64.dmg` | ~442 MB |
 
 Every package ships with the voice model: it works right after install, with no Internet, and all data stays on your machine.
 
@@ -85,7 +89,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 
 ### Windows
 
-1. Download `CIT-Voice-Studio-v1.0.9-win-x86_64.exe`.
+1. Download `CIT-Voice-Studio-v1.1.0-win-x86_64.exe`.
 2. Double-click it and follow the steps. The installer does not need administrator rights.
 3. Open the app from the Desktop shortcut or the Start Menu.
 
@@ -98,7 +102,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 Install the `.deb` package (Ubuntu, Debian, Linux Mint and other Debian-based distributions):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.0.9-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.1.0-amd64.deb
 ```
 
 Open **CIT Voice Studio** from the application menu, or run `cit-voice-studio` in a terminal. Uninstall: `sudo apt remove cit-voice-studio`.

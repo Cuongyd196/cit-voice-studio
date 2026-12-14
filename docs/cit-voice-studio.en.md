@@ -1,6 +1,6 @@
 # CIT Voice Studio - API & AI Agent Integration Guide
 
-> **App version**: `1.0.9` (OpenAPI uses the same version as the app)
+> **App version**: `1.1.0` (OpenAPI uses the same version as the app)
 > **Default address**: `http://127.0.0.1:8001` (or `http://localhost:8001`)  
 > **Vietnamese version**: `/cit-voice-studio.md`  
 > **Purpose**: A complete API reference with sample code, so an **AI agent** (Cursor, Claude, ChatGPT, LangChain, AutoGen, CrewAI, Open WebUI, Dify...) or a developer can integrate without any other documentation.
@@ -70,7 +70,7 @@ Old names still work and map to the new voices: `Minh Quân`, `Minh Quân Pro` �
 
 ### ZeroTTS (48 kHz, Vietnamese) - 8 voices
 
-`Mai Chi` *(default)*, `Bảo Trang`, `Kim Oanh`, `Hà My` (female) · `Gia Huy`, `Hữu Đức`, `Quang Minh`, `Tiến Đạt` (male). Downloaded in the app. No voice cloning and no emotion tags (tags are ignored, not read aloud).
+`Quang Minh` *(default)*, `Gia Huy`, `Hữu Đức`, `Tiến Đạt` (male) · `Mai Chi`, `Bảo Trang`, `Kim Oanh`, `Hà My` (female). Downloaded in the app. No voice cloning and no emotion tags (tags are ignored, not read aloud).
 
 ### Supertonic 3 (44.1 kHz, other languages) - 10 voices
 
@@ -534,4 +534,4 @@ A JSON Schema tool definition for large language models (the wrapper differs by 
 
 ---
 
-*Written for CIT Voice Studio 1.0.9. Check `/openapi.en.json` of the running app for its version and parameters.*
+*Written for CIT Voice Studio 1.1.0. Check `/openapi.en.json` of the running app for its version and parameters.*

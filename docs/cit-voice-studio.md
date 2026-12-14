@@ -1,6 +1,6 @@
 # CIT Voice Studio - Hướng Dẫn Kết Nối API & Tích Hợp AI Agent
 
-> **Phiên bản ứng dụng**: `1.0.9` (OpenAPI dùng cùng phiên bản ứng dụng)
+> **Phiên bản ứng dụng**: `1.1.0` (OpenAPI dùng cùng phiên bản ứng dụng)
 > **Địa chỉ mặc định**: `http://127.0.0.1:8001` (hoặc `http://localhost:8001`)  
 > **English version**: `/cit-voice-studio.en.md`  
 > **Mục đích tài liệu**: Cung cấp đặc tả API đầy đủ, chính xác, kèm mã nguồn mẫu để **AI Agent** (Cursor, Claude, ChatGPT, LangChain, AutoGen, CrewAI, Open WebUI, Dify...) hoặc lập trình viên có thể đọc hiểu và tích hợp ngay lập tức mà không cần tài liệu bổ sung.
@@ -66,7 +66,7 @@ Tên cũ vẫn gọi được và tự chuyển sang giọng mới: `Minh Quân`
 
 ### Model ZeroTTS (48 kHz, tiếng Việt) - 8 giọng
 
-`Mai Chi` *(mặc định)*, `Bảo Trang`, `Kim Oanh`, `Hà My` (nữ) · `Gia Huy`, `Hữu Đức`, `Quang Minh`, `Tiến Đạt` (nam). Model tải thêm trong ứng dụng. Không nhân bản giọng, không có thẻ cảm xúc (thẻ bị bỏ qua, không đọc thành tiếng).
+`Quang Minh` *(mặc định)*, `Gia Huy`, `Hữu Đức`, `Tiến Đạt` (nam) · `Mai Chi`, `Bảo Trang`, `Kim Oanh`, `Hà My` (nữ). Model tải thêm trong ứng dụng. Không nhân bản giọng, không có thẻ cảm xúc (thẻ bị bỏ qua, không đọc thành tiếng).
 
 ### Model Supertonic 3 (44,1 kHz, giọng nước ngoài) - 10 giọng
 
@@ -528,4 +528,4 @@ export class CitVoiceStudioClient {
 
 ---
 
-*Tài liệu dành cho CIT Voice Studio 1.0.9. Kiểm tra `/openapi.json` của ứng dụng đang chạy để đối chiếu phiên bản và các tham số.*
+*Tài liệu dành cho CIT Voice Studio 1.1.0. Kiểm tra `/openapi.json` của ứng dụng đang chạy để đối chiếu phiên bản và các tham số.*
