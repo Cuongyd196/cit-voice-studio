@@ -35,7 +35,7 @@ def engine(tmp_path, monkeypatch):
         "num_codebooks": BOOKS, "codebook_size": 16, "d_model": DIM, "n_heads": HEADS, "n_layers": 1}))
     (tmp_path / "codec_browser_onnx_meta.json").write_text(json.dumps(
         {"streaming_decode": {"transformer_offsets": [], "attention_caches": []}}))
-    voices = [("a", "Mai Chi", "nữ"), ("b", "Gia Huy", "nam")]
+    voices = [("a", "Mai Chi", "nữ"), ("b", "Gia Huy", "nam"), ("c", "Quang Minh", "nam")]
     (tmp_path / "voices").mkdir()
     for i, (slug, _, _) in enumerate(voices):
         (tmp_path / "voices" / slug).mkdir()
@@ -149,13 +149,18 @@ def test_doan_lech_cao_do_thi_doc_lai(engine, monkeypatch, offs, chosen, tries):
     takes = [_tone(ref * 2 ** (o / 12)) for o in offs]
     speak = Mock(side_effect=[[t] for t in takes])
     monkeypatch.setattr(engine, "_speak", speak)
-    assert np.array_equal(engine.infer("Xin chào."), takes[chosen])
+    assert np.array_equal(engine.infer("Xin chào.", voice="Mai Chi"), takes[chosen])
     assert speak.call_count == tries
 
 
 def test_nghi_giua_hai_doan(engine):
     one, two = len(engine.infer("Xin chào.")), len(engine.infer("Xin chào.\nTạm biệt."))
     assert two - 2 * one == pytest.approx(0.5 * 48_000, abs=0.3 * 48_000)
+
+
+def test_quang_minh_dung_dau_va_la_mac_dinh(engine):
+    assert [v for v, _ in engine.list_preset_voices()] == ["Quang Minh", "Mai Chi", "Gia Huy"]
+    assert engine._default_voice == "Quang Minh"
 
 
 def test_giong(engine):
@@ -203,7 +208,7 @@ def test_api(api):
     assert health["supports_cloning"] is False and health["supports_emotions"] is False
     voices = api.get("/voices").json()
     assert [(v["id"], v["gender"], v["region"]) for v in voices] == [
-        ("Mai Chi", "female", None), ("Gia Huy", "male", None)]
+        ("Quang Minh", "male", None), ("Mai Chi", "female", None), ("Gia Huy", "male", None)]
     assert api.post("/api/tts/generate", json={"text": "Xin chào.", "voice_id": "Gia Huy"}).status_code == 200
     assert api.post("/api/tts/generate", json={"text": "Xin chào.", "voice_id": "Hải Đăng"}).status_code == 400
     assert len(api.get("/stream", params={"text": "Xin chào."}).content) > 1000

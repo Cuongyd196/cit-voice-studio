@@ -55,6 +55,7 @@ VOICE_PITCH = {
     "Mai Chi": 261, "Bảo Trang": 209, "Kim Oanh": 207, "Hà My": 276,
     "Gia Huy": 101, "Hữu Đức": 100, "Quang Minh": 141, "Tiến Đạt": 153,
 }
+FIRST_VOICE = "Quang Minh"  # đứng đầu danh sách, cũng là giọng mặc định
 
 
 def clean_chunk(text: str) -> str:
@@ -146,7 +147,7 @@ class ZeroTTS:
 
         self._preset_voices: Dict[str, dict] = {}
         index = json.loads((model_dir / "voices" / "index.json").read_text(encoding="utf-8"))
-        for v in index["voices"]:
+        for v in sorted(index["voices"], key=lambda v: v["display_name"] != FIRST_VOICE):
             with np.load(model_dir / "voices" / v["name"] / "voice.npz") as z:
                 emb = z["voice_emb"].astype(np.float32)
             self._preset_voices[v["display_name"]] = {
