@@ -49,6 +49,7 @@ body:
         - VieNeu-TTS v3 Turbo (CPU)
         - VieNeu-TTS v3 Turbo (GPU)
         - VieNeu-TTS v3 Nano
+        - ZeroTTS
         - Supertonic 3
         - Kokoro
         - Không rõ

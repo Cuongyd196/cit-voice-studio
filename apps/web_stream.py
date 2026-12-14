@@ -95,9 +95,9 @@ DOCS_DESCRIPTION = """
 
 CIT Voice Studio tạo giọng nói trên máy người dùng. API công khai gồm:
 - **Tạo audio WAV/MP3**, luồng WAV PCM16 và audio kèm phụ đề SRT.
-- **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
-- **Dùng giọng nhân bản đã lưu** qua `voice_id`. Tạo giọng ở tab **Nhân bản giọng** bằng micro hoặc file âm thanh kèm cam kết quyền sử dụng; giọng và cam kết chỉ lưu trên máy. Không có API nhân bản công khai từ file (`/api/tts/clone` đã bỏ). Supertonic 3 và Kokoro chỉ có giọng sẵn.
-- **Cảm xúc**: VieNeu v3 Turbo dùng `[cười]`, `[hắng giọng]`, `[thở dài]`; Supertonic dùng `<laugh>`, `<breath>`, `<sigh>`; Kokoro không có thẻ cảm xúc. Thẻ nghỉ `[nghỉ 2s]` dùng với mọi mô hình.
+- **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), ZeroTTS (48 kHz), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
+- **Dùng giọng nhân bản đã lưu** qua `voice_id`. Tạo giọng ở tab **Nhân bản giọng** bằng micro hoặc file âm thanh kèm cam kết quyền sử dụng; giọng và cam kết chỉ lưu trên máy. Không có API nhân bản công khai từ file (`/api/tts/clone` đã bỏ). Supertonic 3, Kokoro và ZeroTTS chỉ có giọng sẵn.
+- **Cảm xúc**: VieNeu v3 Turbo dùng `[cười]`, `[hắng giọng]`, `[thở dài]`; Supertonic dùng `<laugh>`, `<breath>`, `<sigh>`; Kokoro và ZeroTTS không có thẻ cảm xúc. Thẻ nghỉ `[nghỉ 2s]` dùng với mọi mô hình.
 - **Hội thoại & Podcast**: Ghép nối tự động các lượt thoại giữa nhiều nhân vật.
 
 Chỉ gửi yêu cầu tạo giọng khi `/health` trả `status: "ok"`. `/stream` trả dữ liệu dần; độ trễ phụ thuộc mô hình và máy, Supertonic và Kokoro trả theo đoạn. Khi đang chạy Kokoro, văn bản tiếng Việt bị từ chối (400). Các API quản lý mô hình, tạo/xoá giọng và lịch sử là API nội bộ, không cung cấp cho phần mềm bên ngoài.
@@ -325,6 +325,21 @@ def _supertonic_dir() -> Path:
             "Chưa tải mô hình Supertonic 3. Mở mục Mô hình và bấm Tải về (~400 MB).") from e
 
 
+def _zerotts_dirs() -> tuple:
+    """``(thư mục mô hình, thư mục bộ giải mã)`` trong cache HF. Không tự tải."""
+    from huggingface_hub import snapshot_download
+
+    try:
+        return tuple(Path(snapshot_download(
+            repo, revision=revision, allow_patterns=list(files), local_files_only=True))
+            for repo, revision, files in (
+                (model_catalog.ZEROTTS_REPO, model_catalog.ZEROTTS_REVISION, model_catalog.ZEROTTS_FILES),
+                (model_catalog.CODEC_REPO, None, model_catalog.ZEROTTS_CODEC_FILES)))
+    except Exception as e:
+        raise RuntimeError(
+            "Chưa tải mô hình ZeroTTS. Mở mục Mô hình và bấm Tải về (~300 MB).") from e
+
+
 def _load_kokoro(gpu: bool = False):
     """Mô hình đa ngôn ngữ Kokoro. Bộ tách âm (có phần GPL) không nằm trong bản
     cài - phải được `kokoro_installer` cài vào máy người dùng từ trước (lúc bấm Tải về).
@@ -379,6 +394,14 @@ def load_model_instance(model_name: str = "VieNeu-TTS-v3-Turbo (int8)", device: 
                 "name": model_name, "backend": "onnx", "precision": "fp32",
                 "device": "cpu", "sample_rate": vieneu.sample_rate,
                 "languages": [{"code": k, "name": v} for k, v in LANGUAGES.items()],
+            }
+        elif model_name == model_catalog.ZEROTTS_ID:
+            from apps.zerotts_engine import ZeroTTS
+            vieneu = ZeroTTS(*_zerotts_dirs())
+            current_model_info = {
+                "name": model_name, "backend": "onnx", "precision": "int8",
+                "device": "cpu", "sample_rate": vieneu.sample_rate,
+                "supports_emotions": False,
             }
         elif model_catalog.is_kokoro(model_name):
             # Trước nhánh "gpu" bên dưới: id Kokoro GPU cũng chứa chữ "GPU".
@@ -1137,7 +1160,9 @@ async def voices():
                 is_male = any(x in name_lower for x in ["đức", "nam", "tuấn", "hùng", "bảo", "quân", "male", "vĩnh", "minh"])
                 gioi_tinh = "female" if is_female else ("male" if is_male else "neutral")
 
-            if preset.get("language"):
+            if "region" in preset:
+                region = preset["region"]  # ZeroTTS: tác giả không công bố vùng miền
+            elif preset.get("language"):
                 region = None  # giọng Kokoro: mỗi giọng một thứ tiếng, không có vùng miền
             elif vung in ("nam", "miền nam"):
                 region = "South"

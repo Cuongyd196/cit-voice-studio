@@ -11,7 +11,7 @@
 
 **CIT Voice Studio** là nền tảng AI tổng hợp giọng nói tiếng Việt chất lượng phòng thu (Offline & On-Device), hỗ trợ:
 - **Text-to-Speech (TTS)** qua luồng WAV. Độ trễ phụ thuộc mô hình và máy; Supertonic và Kokoro trả audio theo từng đoạn, không phải từng frame như Turbo ONNX.
-- **Tần số lấy mẫu (Sample Rate)**: 48 kHz (VieNeu-TTS v3 Turbo), 24 kHz (VieNeu-TTS v3 Nano, Kokoro) hoặc 44,1 kHz (Supertonic 3). Với `/stream`, đọc header WAV hoặc `GET /health`; endpoint này không trả `X-Sample-Rate`. Các endpoint tạo file trả header `X-Sample-Rate`, còn endpoint phụ đề trả `sample_rate` trong JSON. Không gắn cứng tần số.
+- **Tần số lấy mẫu (Sample Rate)**: 48 kHz (VieNeu-TTS v3 Turbo, ZeroTTS), 24 kHz (VieNeu-TTS v3 Nano, Kokoro) hoặc 44,1 kHz (Supertonic 3). Với `/stream`, đọc header WAV hoặc `GET /health`; endpoint này không trả `X-Sample-Rate`. Các endpoint tạo file trả header `X-Sample-Rate`, còn endpoint phụ đề trả `sample_rate` trong JSON. Không gắn cứng tần số.
 - **Giọng nước ngoài (từ 1.0.3)**: mô hình tải thêm **Supertonic 3** đọc 31 ngôn ngữ (Anh, Nhật, Hàn, Pháp, Đức…) bằng 10 giọng `F1`-`F5`, `M1`-`M5`. Mô hình tải thêm **Kokoro** đọc 8 ngôn ngữ (Anh, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi; Nhật, Trung khi đã thêm gói) bằng giọng bản xứ, **không đọc tiếng Việt**. Chọn ngôn ngữ qua tham số `language` (mục 3).
 - **Thẻ cảm xúc (Emotion Tags)**: `[cười]`, `[hắng giọng]`, `[thở dài]`.
 - **Dùng giọng nhân bản đã lưu**: trong ứng dụng, thu micro hoặc nhập MP3 của bạn/giọng được cho phép và xác nhận cam kết quyền sử dụng. Sau đó gọi API qua `voice_id`. Không có API nhân bản công khai từ file; giọng và cam kết chỉ lưu trên máy.
@@ -63,6 +63,10 @@ Tên cũ vẫn gọi được và tự chuyển sang giọng mới: `Minh Quân`
 ### Model VieNeu-TTS v3 Nano (24 kHz) - 11 giọng
 
 `Minh Quân` *(mặc định)*, `Anh Khôi`, `Mạnh Dũng`, `Hữu Quân`, `Đức Trí`, `Adam` (nam) · `Trúc Ly`, `Mai Anh`, `Xuân Tiên`, `Ái Hân`, `Mỹ Duyên` (nữ).
+
+### Model ZeroTTS (48 kHz, tiếng Việt) - 8 giọng
+
+`Mai Chi` *(mặc định)*, `Bảo Trang`, `Kim Oanh`, `Hà My` (nữ) · `Gia Huy`, `Hữu Đức`, `Quang Minh`, `Tiến Đạt` (nam). Model tải thêm trong ứng dụng. Không nhân bản giọng, không có thẻ cảm xúc (thẻ bị bỏ qua, không đọc thành tiếng).
 
 ### Model Supertonic 3 (44,1 kHz, giọng nước ngoài) - 10 giọng
 
@@ -291,7 +295,7 @@ giọng xoá cả cam kết. Đây không phải xác minh danh tính. Sau đó 
 bản dùng giọng đã lưu qua `voice_id` (tên giọng, xem `GET /voices`).
 
 Giọng đã lưu thuộc mô hình hỗ trợ giọng đó; sau khi đổi mô hình phải gọi lại `/voices`.
-Supertonic 3 và Kokoro không tạo hoặc dùng giọng nhân bản VieNeu. Các route tạo giọng trong ứng dụng là API nội bộ, không dành cho tích hợp bên ngoài; `/api/tts/clone` và `/api/tts/clone-to-history` không còn hoạt động.
+Supertonic 3, Kokoro và ZeroTTS không tạo hoặc dùng giọng nhân bản VieNeu. Các route tạo giọng trong ứng dụng là API nội bộ, không dành cho tích hợp bên ngoài; `/api/tts/clone` và `/api/tts/clone-to-history` không còn hoạt động.
 
 ---
 

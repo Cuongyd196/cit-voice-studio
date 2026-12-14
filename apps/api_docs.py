@@ -20,9 +20,9 @@ ENGLISH = {
 
 CIT Voice Studio generates speech on the user's own computer. The public API covers:
 - **WAV/MP3 audio**, a WAV PCM16 stream, and audio with SRT subtitles.
-- **The running model**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), Supertonic 3 (44.1 kHz, 31 languages) or Kokoro (24 kHz, 8 languages, no Vietnamese). Check `/health` and get voices from `/voices`; do not hard-code voices or sample rates.
-- **Saved cloned voices** through `voice_id`. Create a voice in the **Voice cloning** tab with a microphone or an audio file and a confirmation of your right to use it; voices and confirmations stay on the computer. There is no public API that clones from a file (`/api/tts/clone` was removed). Supertonic 3 and Kokoro have built-in voices only.
-- **Emotions**: VieNeu v3 Turbo uses `[chuckle]`, `[clear throat]`, `[sigh]`; Supertonic uses `<laugh>`, `<breath>`, `<sigh>`; Kokoro has no emotion tags. The pause tag `[pause 2s]` works with every model.
+- **The running model**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), ZeroTTS (48 kHz), Supertonic 3 (44.1 kHz, 31 languages) or Kokoro (24 kHz, 8 languages, no Vietnamese). Check `/health` and get voices from `/voices`; do not hard-code voices or sample rates.
+- **Saved cloned voices** through `voice_id`. Create a voice in the **Voice cloning** tab with a microphone or an audio file and a confirmation of your right to use it; voices and confirmations stay on the computer. There is no public API that clones from a file (`/api/tts/clone` was removed). Supertonic 3, Kokoro and ZeroTTS have built-in voices only.
+- **Emotions**: VieNeu v3 Turbo uses `[chuckle]`, `[clear throat]`, `[sigh]`; Supertonic uses `<laugh>`, `<breath>`, `<sigh>`; Kokoro and ZeroTTS have no emotion tags. The pause tag `[pause 2s]` works with every model.
 - **Conversations & podcasts**: turns by several speakers are joined automatically.
 
 Request speech only when `/health` returns `status: "ok"`. `/stream` returns data progressively; latency depends on the model and the computer, and Supertonic and Kokoro return it in chunks. While Kokoro is running, Vietnamese text is rejected (400). The APIs for managing models, creating/deleting voices and history are internal and not offered to other software. Error messages are in Vietnamese: rely on the HTTP status code.

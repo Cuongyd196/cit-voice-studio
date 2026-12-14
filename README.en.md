@@ -237,6 +237,7 @@ Change the model in **Settings → AI models**. Models your machine cannot run a
 | Regular PC, office laptop, **low-end machine** | **v3 Turbo INT8** (default) | Included in the installer. Fastest on CPU, 48 kHz audio |
 | Machine with an **NVIDIA card** (Windows, Linux) | **v3 Turbo GPU NVIDIA** | Click **Install GPU support** on that model |
 | Want to try Blaze AI's fine-tune | **v3 Turbo d3 - by Blaze AI** | Model blaze-voice-ai/vienue-v3-turbo-enhanced. ~520 MB download (CPU) or ~625 MB (NVIDIA GPU), as fast as FP32. Details: [Blaze AI's page](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) |
+| Want more Vietnamese voices | **ZeroTTS** | ~300 MB download, runs on CPU, 8 voices, 48 kHz audio. Slightly slower than Turbo INT8; no voice cloning or emotion tags |
 | Want to try a small model | v3 Nano (experimental) | ~400 MB download, 24 kHz audio, weaker English |
 | **Foreign-language** text with native voices | **Kokoro** | ~350 MB download; English, Spanish, French, Italian, Portuguese, Hindi, plus Japanese/Chinese. No Vietnamese; not on macOS yet |
 | A language Kokoro doesn't have (Korean, German, Russian…) | **Supertonic 3** | ~400 MB download, 31 languages, 10 shared voices |
@@ -515,18 +516,20 @@ CIT Voice Studio is developed by **Cường IT**. It uses these third-party spee
 
 - **VieNeu-TTS** by **Phạm Nguyễn Ngọc Bảo** - Vietnamese voices and voice cloning; included in the installer. This is the foundation of CIT Voice Studio.
 - **blaze-voice-ai/vienue-v3-turbo-enhanced** by **Blaze AI** (Apache-2.0), named VieNeu-TTS v3 Turbo d3 in the app - a fine-tune of VieNeu-TTS v3 Turbo; downloaded only if you choose it. The app downloads it from a Hugging Face mirror, redistributed with Blaze AI's permission.
+- **ZeroTTS** by **ZeroWeight AI** (MIT) - 8 Vietnamese voices; downloaded only if you choose it. The app downloads an int8 copy made from the original weights.
 - **Supertonic 3** by **Supertone Inc.** - foreign voices in 31 languages; downloaded only if you choose it.
 - **Kokoro-82M** by **hexgrad** - native voices in 8 languages; downloaded only if you choose it.
 
 The speech models belong to their authors. Cường IT's part is the application: the interface, additional features and the installers for Windows, Linux and macOS.
 
-Many thanks to Phạm Nguyễn Ngọc Bảo for building and sharing VieNeu-TTS, to Blaze AI for sharing the d3 fine-tune, to Supertone for releasing Supertonic, and to hexgrad for releasing Kokoro.
+Many thanks to Phạm Nguyễn Ngọc Bảo for building and sharing VieNeu-TTS, to Blaze AI for sharing the d3 fine-tune, to ZeroWeight AI for releasing ZeroTTS, to Supertone for releasing Supertonic, and to hexgrad for releasing Kokoro.
 
 | | |
 |---|---|
 | VieNeu-TTS (source) | [pnnbao97/VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) |
 | VieNeu-TTS on Hugging Face | [pnnbao-ump/VieNeu-TTS](https://huggingface.co/pnnbao-ump/VieNeu-TTS) |
 | VieNeu-TTS d3 (Blaze AI) on Hugging Face | [blaze-voice-ai/vienue-v3-turbo-enhanced](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) (mirror the app downloads from: [cuongyd196/VieNeu-TTS-v3-Turbo-d3](https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3)) |
+| ZeroTTS (ZeroWeight AI) | [zeroweight-ai/ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS) · [Hugging Face](https://huggingface.co/zeroweight-ai/ZeroTTS) (int8 copy the app downloads: [cuongyd196/ZeroTTS-int8](https://huggingface.co/cuongyd196/ZeroTTS-int8)) |
 | Supertonic (source) | [supertone-oss-archive/supertonic](https://github.com/supertone-oss-archive/supertonic) |
 | Supertonic 3 on Hugging Face | [supertone-oss-archive/supertonic-3](https://huggingface.co/supertone-oss-archive/supertonic-3) |
 | Kokoro (source) | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) |
@@ -542,9 +545,9 @@ Many thanks to Phạm Nguyễn Ngọc Bảo for building and sharing VieNeu-TTS,
 - **Respect copyright:** the text you read (books, stories, articles) must be yours or used with permission.
 - When publishing content that imitates a real person's voice, **clearly label it as AI-generated**.
 
-On first launch you must accept the [Terms of use](TERMS.en.md). Users are legally responsible for the content they create. The authors of CIT Voice Studio, VieNeu-TTS, Supertone and Kokoro are not responsible for misuse.
+On first launch you must accept the [Terms of use](TERMS.en.md). Users are legally responsible for the content they create. The authors of CIT Voice Studio, VieNeu-TTS, ZeroTTS, Supertone and Kokoro are not responsible for misuse.
 
-CIT Voice Studio is an independent application, **not an official product of VieNeu-TTS, Supertone or Kokoro**.
+CIT Voice Studio is an independent application, **not an official product of VieNeu-TTS, ZeroTTS, Supertone or Kokoro**.
 
 ---
 
@@ -573,6 +576,8 @@ The Supertonic 3 model © Supertone Inc. is licensed under **OpenRAIL-M**: comme
 - Sample code (partly reused to run the model): [MIT](https://github.com/supertone-oss-archive/supertonic/blob/main/LICENSE)
 
 The VieNeu-TTS d3 model © Blaze AI is licensed under [Apache-2.0](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) and is based on VieNeu-TTS v3 Turbo © Phạm Nguyễn Ngọc Bảo. It is not in the installer; it is downloaded only if you choose it.
+
+The ZeroTTS model © ZeroWeight AI is licensed under [MIT](https://github.com/zeroweight-ai/ZeroTTS/blob/main/LICENSE). It is not in the installer; it is downloaded only if you choose it.
 
 The Kokoro-82M model © hexgrad is licensed under [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M); the GPU runner code is copied from hexgrad/kokoro (Apache-2.0). Kokoro's phonemizer is partly **GPL-3.0** (phonemizer, espeak-ng): it is not in the installer; your machine downloads it from PyPI when you click Download.
 
