@@ -134,6 +134,7 @@ from vieneu_utils.time_stretch import time_stretch
 from vieneu_utils.core_utils import V3_GAP_SILENCE, pause_pad_samples, split_into_sentences
 from vieneu_utils.subtitles import CLOSING_MARKS, _NON_LATIN_STOP
 from starlette.background import BackgroundTask
+from apps.power import full_speed
 from apps import history_store
 app.include_router(history_store.router, include_in_schema=False)
 from apps import gpu_memory
@@ -231,7 +232,8 @@ def _one_model(work):
         with model_lock:
             token = _pinned_model.set((vieneu, current_model_info))
         try:
-            return work(*args, **kwargs)
+            with full_speed():
+                return work(*args, **kwargs)
         finally:
             _pinned_model.reset(token)
 
@@ -1245,7 +1247,11 @@ async def stream(text: str, voice_id: Optional[str] = None, language: Optional[s
             rtf = gen_time / audio_s if audio_s else 0
             print(f"✅ {n_chunks} chunks | audio {audio_s:.2f}s | gen {gen_time:.2f}s | RTF {rtf:.3f}")
 
-    return StreamingResponse(gen(), media_type="audio/wav")
+    def at_full_speed():
+        with full_speed():
+            yield from gen()
+
+    return StreamingResponse(at_full_speed(), media_type="audio/wav")
 
 
 class StreamReq(BaseModel):
@@ -1592,6 +1598,7 @@ async def history_segment_preview(entry_id: str, index: int, req: SegmentPreview
     return await run_in_threadpool(_segment_preview, entry_id, index, req.text)
 
 
+@full_speed()
 def _segment_preview(entry_id: str, index: int, text: Optional[str]) -> dict:
     """Đọc lại một câu với đúng giọng/tốc độ/thiết lập của bài, lưu thành file nghe
     thử. Chưa đụng vào bài: người dùng nghe rồi mới chọn giữ (``.../apply``)."""
@@ -1942,7 +1949,7 @@ async def add_custom_voice(
             "input_source": input_source,
             "verification": "user_declaration",
         }
-        with model_lock:
+        with full_speed(), model_lock:
             if ten in getattr(vieneu, "_preset_voices", {}):
                 raise HTTPException(status_code=409, detail="Tên giọng đã tồn tại. Vui lòng chọn tên khác.")
             voice_id = vieneu.add_voice(
@@ -2060,6 +2067,7 @@ def _voice_preview_path(voice_id: str, text: str = VOICE_PREVIEW_TEXT) -> Path:
 
 
 @app.get("/api/voices/preview", include_in_schema=False)
+@full_speed()
 def voice_preview(voice_id: str, language: Optional[str] = None):
     """Đọc câu mẫu bằng giọng `voice_id`. Lần đầu tổng hợp (vài giây), các lần sau
     phát lại từ cache trên đĩa. Không áp từ điển phát âm để bản cache ổn định."""
