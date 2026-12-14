@@ -42,13 +42,29 @@ _BLOCK = 24             # giải mã từng khúc ~2 giây: cả đoạn một l
 _TAG_RE = re.compile(r"\[[^\]\n]*\]|<(?:laugh|breath|sigh)>", re.IGNORECASE)
 _MID_PUNCT_RE = re.compile(r"[^\w\s\-/.,:?!@\"'%]")
 _COMMAS_RE = re.compile(r"\s*(?:,\s*)+")
+_SHOUT_RE = re.compile(r"[.!?]*[!?][.!?]*")
+
+# Mỗi đoạn là một lần đọc độc lập, và mô hình hay đọc câu ngắn ("Xin chào các bạn!") cao hơn
+# hẳn: câu kế nghe như người khác, trầm đi. Đọc nối tiếp hay hạ temperature không đỡ. Nên đo
+# cao độ từng đoạn, lệch quá mức này (nửa cung) thì đọc lại, giữ lần gần giọng chuẩn nhất.
+# Đo 8 giọng: câu sau lệch trên 3 nửa cung từ 29% còn 4% số lần, chậm thêm ~15%.
+_MAX_PITCH_OFF = 2.0
+_TRIES = 3
+# Cao độ (Hz, trung vị) của từng giọng khi đọc văn bản thường, đo bằng Praat.
+VOICE_PITCH = {
+    "Mai Chi": 261, "Bảo Trang": 209, "Kim Oanh": 207, "Hà My": 276,
+    "Gia Huy": 101, "Hữu Đức": 100, "Quang Minh": 141, "Tiến Đạt": 153,
+}
 
 
 def clean_chunk(text: str) -> str:
-    """Dấu câu như lúc huấn luyện: dấu lạ ở giữa thành phẩy, cuối đoạn luôn có . ! hoặc ?"""
+    """Dấu câu như lúc huấn luyện: dấu lạ ở giữa thành phẩy, cuối đoạn luôn có . hoặc ?
+
+    "!" đổi thành ".": gặp "!" mô hình lên giọng 1-2 nửa cung, xem ``_MAX_PITCH_OFF``."""
     text = re.sub(r"\s+", " ", normalize("NFC", text)).strip()
+    text = _SHOUT_RE.sub(lambda m: "?" if "?" in m[0] else ".", text)
     core = re.sub(r"[^\w%]+$", "", text)
-    end = next((c for c in reversed(text[len(core):]) if c in ".!?"), ".")
+    end = next((c for c in reversed(text[len(core):]) if c in ".?"), ".")
     core = _COMMAS_RE.sub(", ", _MID_PUNCT_RE.sub(",", core)).strip(" ,")
     return core + end if core else ""
 
@@ -68,6 +84,38 @@ def max_frames(text: str) -> int:
     """Trần số khung, phòng khi mô hình không chịu dừng. Chữ số đọc dài hơn chữ cái."""
     digits = sum(c.isdigit() for c in text)
     return min(_MAX_FRAMES, 50 + 2 * len(text) + 12 * digits)
+
+
+def pitch_off(wav: np.ndarray, ref: float) -> Optional[float]:
+    """Cao độ trung vị của ``wav`` (48 kHz) lệch ``ref`` Hz bao nhiêu nửa cung, None nếu không
+    đo được. Tự tương quan ở 8 kHz, dò 65-450 Hz."""
+    size, hop, rate = 400, 160, 8000
+    x = wav[:len(wav) // 6 * 6].reshape(-1, 6).mean(axis=1)
+    if len(x) < size:
+        return None
+    frames = np.lib.stride_tricks.sliding_window_view(x, size)[::hop]
+    frames = frames - frames.mean(axis=1, keepdims=True)
+    loud = np.sqrt((frames ** 2).mean(axis=1))
+    window = np.hanning(size)
+    frames = frames[loud > 0.2 * loud.max()] * window
+    if not len(frames):
+        return None
+
+    def autocorr(a):
+        return np.fft.irfft(np.abs(np.fft.rfft(a, 1024)) ** 2)[..., :size]
+
+    ac, win = autocorr(frames), autocorr(window)
+    ac = ac / (ac[:, :1] + 1e-9) / (win / win[0] + 1e-3)
+    low, high = rate // 450, rate // 65
+    mid = ac[:, low:high]
+    # Bội của chu kỳ cũng cho đỉnh cao gần bằng: lấy đỉnh đầu tiên, không thì nhầm quãng tám.
+    peak = (mid >= ac[:, low - 1:high - 1]) & (mid >= ac[:, low + 1:high + 1])
+    peak &= mid > np.maximum(0.5, 0.85 * mid.max(axis=1, keepdims=True))
+    voiced = peak.any(axis=1)
+    if voiced.sum() <= 5:
+        return None
+    pitch = rate / np.median(low + peak.argmax(axis=1)[voiced])
+    return float(12 * np.log2(pitch / ref))
 
 
 class ZeroTTS:
@@ -209,15 +257,29 @@ class ZeroTTS:
         if buffer:
             yield self._stream_decode(np.stack(buffer), state)
 
+    def _speak_steady(self, text: str, name: str, temperature: float) -> np.ndarray:
+        """Đọc một đoạn, đọc lại nếu cao độ lệch xa giọng chuẩn."""
+        emb, ref = self._preset_voices[name]["speaker_emb"], VOICE_PITCH.get(name)
+        best, best_off = None, float("inf")
+        for _ in range(_TRIES):
+            wav = np.concatenate(list(self._speak(text, emb, temperature)))
+            off = abs((pitch_off(wav, ref) if ref else None) or 0.0)
+            if off < best_off:
+                best, best_off = wav, off
+            if off <= _MAX_PITCH_OFF:
+                break
+        return best
+
     def _parts(self, text: str, voice: Optional[str], temperature: float,
-               first_block: int) -> Iterator[np.ndarray]:
+               first_block: int, steady: bool) -> Iterator[np.ndarray]:
         name = self.resolve_voice_name(voice or self._default_voice)
         if name is None:
             raise ValueError(f"Voice '{voice}' not found")
         emb = self._preset_voices[name]["speaker_emb"]
         previous, gap = None, 0.0
         for chunk, boundary in split_text(text):
-            for wav in self._speak(chunk, emb, temperature, first_block):
+            for wav in ([self._speak_steady(chunk, name, temperature)] if steady
+                        else self._speak(chunk, emb, temperature, first_block)):
                 if previous is not None and gap:
                     pad = pause_pad_samples(previous, wav, self.sample_rate, gap)
                     if pad:
@@ -229,12 +291,13 @@ class ZeroTTS:
 
     def infer_stream(self, text: str, voice: Optional[str] = None, temperature: float = 0.8,
                      **_) -> Iterator[np.ndarray]:
-        """Trả âm thanh ngay khi có, khúc đầu chỉ ~0,3 giây."""
-        return self._parts(text, voice, temperature, _FIRST_BLOCK)
+        """Trả âm thanh ngay khi có, khúc đầu chỉ ~0,3 giây. Đã phát thì không đọc lại được,
+        nên không giữ cao độ đều như ``infer``."""
+        return self._parts(text, voice, temperature, _FIRST_BLOCK, steady=False)
 
     def infer(self, text: str, voice: Optional[str] = None, temperature: float = 0.8,
               **_) -> np.ndarray:
-        parts = list(self._parts(text, voice, temperature, _BLOCK))
+        parts = list(self._parts(text, voice, temperature, _BLOCK, steady=True))
         return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
 
     def close(self) -> None:

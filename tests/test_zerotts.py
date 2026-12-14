@@ -81,6 +81,14 @@ def test_giu_nguyen_so_va_phan_tram():
     assert zt.clean_chunk("Giá 1.250.000 đồng, giảm 50%") == "Giá 1.250.000 đồng, giảm 50%."
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("Xin chào các bạn! Mời vào.", "Xin chào các bạn. Mời vào."),
+    ("Tuyệt vời!!!", "Tuyệt vời."), ("Thật à!? Ừ.", "Thật à? Ừ."), ("Dài 3.5 mét!", "Dài 3.5 mét."),
+])
+def test_bo_dau_cham_than_de_khong_len_giong(text, expected):
+    assert zt.clean_chunk(text) == expected
+
+
 def test_van_ban_dai_chia_doan_vua_mot_lan_doc():
     chunks = [c for c, _ in zt.split_text("Một câu dài vừa phải để thử việc chia đoạn văn bản. " * 20)]
     assert len(chunks) > 1 and all(len(c) <= zt.MAX_CHUNK_CHARS + 1 for c in chunks)
@@ -116,6 +124,33 @@ def test_stream_ra_som_va_giong_het_infer(engine):
     parts = list(engine.infer_stream("Xin chào."))
     assert len(parts[0]) == zt._FIRST_BLOCK * FRAME
     assert np.array_equal(np.concatenate(parts), whole)
+
+
+def _tone(hz, seconds=1.0):
+    t = np.arange(int(48_000 * seconds)) / 48_000
+    return sum(np.sin(2 * np.pi * hz * k * t) / k for k in range(1, 6)).astype(np.float32)
+
+
+@pytest.mark.parametrize("ref", sorted(zt.VOICE_PITCH.values()))
+@pytest.mark.parametrize("off", [-5, 0, 4])
+def test_do_cao_do(ref, off):
+    assert zt.pitch_off(_tone(ref * 2 ** (off / 12)), ref) == pytest.approx(off, abs=0.6)
+
+
+def test_do_cao_do_khong_co_tieng():
+    assert zt.pitch_off(np.zeros(48_000, np.float32), 200) is None
+    assert zt.pitch_off(np.zeros(10, np.float32), 200) is None
+
+
+@pytest.mark.parametrize("offs, chosen, tries", [
+    ([1], 0, 1), ([5, -1], 1, 2), ([5, 3, -4], 1, 3)])
+def test_doan_lech_cao_do_thi_doc_lai(engine, monkeypatch, offs, chosen, tries):
+    ref = zt.VOICE_PITCH["Mai Chi"]
+    takes = [_tone(ref * 2 ** (o / 12)) for o in offs]
+    speak = Mock(side_effect=[[t] for t in takes])
+    monkeypatch.setattr(engine, "_speak", speak)
+    assert np.array_equal(engine.infer("Xin chào."), takes[chosen])
+    assert speak.call_count == tries
 
 
 def test_nghi_giua_hai_doan(engine):
