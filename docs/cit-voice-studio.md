@@ -9,7 +9,7 @@
 
 ## 1. Tổng Quan Hệ Thống
 
-**CIT Voice Studio** là nền tảng AI tổng hợp giọng nói tiếng Việt chất lượng phòng thu (Offline & On-Device), hỗ trợ:
+**CIT Voice Studio** chuyển văn bản thành giọng nói ngay trên máy người dùng, không cần Internet: tiếng Việt và hơn 30 ngôn ngữ khác. Hỗ trợ:
 - **Text-to-Speech (TTS)** qua luồng WAV. Độ trễ phụ thuộc mô hình và máy; Supertonic và Kokoro trả audio theo từng đoạn, không phải từng frame như Turbo ONNX.
 - **Tần số lấy mẫu (Sample Rate)**: 48 kHz (VieNeu-TTS v3 Turbo, ZeroTTS), 24 kHz (VieNeu-TTS v3 Nano, Kokoro) hoặc 44,1 kHz (Supertonic 3). Với `/stream`, đọc header WAV hoặc `GET /health`; endpoint này không trả `X-Sample-Rate`. Các endpoint tạo file trả header `X-Sample-Rate`, còn endpoint phụ đề trả `sample_rate` trong JSON. Không gắn cứng tần số.
 - **Giọng nước ngoài (từ 1.0.3)**: mô hình tải thêm **Supertonic 3** đọc 31 ngôn ngữ (Anh, Nhật, Hàn, Pháp, Đức…) bằng 10 giọng `F1`-`F5`, `M1`-`M5`. Mô hình tải thêm **Kokoro** đọc 8 ngôn ngữ (Anh, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi; Nhật, Trung khi đã thêm gói) bằng giọng bản xứ, **không đọc tiếng Việt**. Chọn ngôn ngữ qua tham số `language` (mục 3).
