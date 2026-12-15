@@ -181,7 +181,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({
         </ul>
         <p className="mt-3 border-amber-500/30 border-t pt-2 text-muted-foreground text-xs leading-relaxed">
           {t(
-            "Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, Blaze AI, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích."
+            "Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, Blaze AI, ZeroWeight AI, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích."
           )}
         </p>
       </div>
