@@ -54,7 +54,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
           <span>CIT Voice Studio</span>
         </h2>
         <p className="mb-6 text-muted-foreground text-xs">
-          {t("Chuyển văn bản thành giọng nói ngay trên máy tính: tiếng Việt và hơn 30 ngôn ngữ khác")}
+          {t(
+            "Chuyển văn bản thành giọng nói ngay trên máy tính: tiếng Việt và hơn 30 ngôn ngữ khác"
+          )}
         </p>
 
         {/* Step Checklist */}
