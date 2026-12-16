@@ -18,6 +18,8 @@ It uses third-party voice models:
   in the installer;
 - **VieNeu-TTS d3** (Blaze AI, Apache-2.0 license), an enhanced VieNeu-TTS for
   Vietnamese, downloaded only when you choose it;
+- **ZeroTTS** (ZeroWeight AI, MIT license) for more Vietnamese voices, downloaded only
+  when you choose it;
 - **Supertonic 3** (Supertone Inc., OpenRAIL-M license) for other languages, downloaded
   only when you choose it;
 - **Kokoro-82M** (hexgrad, Apache-2.0 license) for native voices in other languages,
@@ -26,7 +28,7 @@ It uses third-party voice models:
   these components are not included in the installer.
 
 The models belong to their authors. CIT Voice Studio is an independent app, not an official
-product of VieNeu-TTS, Blaze AI, Supertone or Kokoro. The app runs **entirely on your computer**:
+product of VieNeu-TTS, Blaze AI, ZeroWeight AI, Supertone or Kokoro. The app runs **entirely on your computer**:
 it does not collect or send any text, audio or personal information. The author does not
 receive, see or control the content you create.
 
@@ -86,7 +88,7 @@ remove** it. When publishing, you must clearly state that the voice is
   on your computer.
 - The app is provided **free of charge and "as is"**, without any warranty.
   To the extent permitted by law, the author of CIT Voice Studio and the authors of the models
-  (VieNeu-TTS, Blaze AI, Supertone, Kokoro) are not liable for the content you create, or for any
+  (VieNeu-TTS, Blaze AI, ZeroWeight AI, Supertone, Kokoro) are not liable for the content you create, or for any
   legal issues or damage arising from the use of the app.
 - These limitations do not exclude any obligations or liability that the law imposes
   on the app's author or any other party involved.

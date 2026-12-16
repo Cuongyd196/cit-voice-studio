@@ -67,10 +67,15 @@ def _log_path() -> "Path":
 
 
 LOG_FILE = _log_path()
-try:  # mỗi lần chạy bắt đầu một file mới, khỏi phình vô hạn
-    LOG_FILE.write_text("", encoding="utf-8")
-except Exception:
-    pass
+
+
+def _start_new_log() -> None:
+    """Mỗi lần chạy một file mới, khỏi phình vô hạn. Chỉ gọi khi chắc đây là bản app
+    duy nhất: mở app lần hai không được xoá nhật ký của bản đang chạy."""
+    try:
+        LOG_FILE.write_text("", encoding="utf-8")
+    except Exception:
+        pass
 
 
 def log(msg: str):
@@ -110,6 +115,10 @@ setup_hf_home()
 
 from apps.server_settings import setup_port
 from apps import remote_access
+from apps.single_instance import SingleInstance, bring_window_to_front
+
+WINDOW_TITLE = "CIT Voice Studio - AI Text to Speech"
+_instance = SingleInstance()
 
 PORT = setup_port()
 BACKEND_URL = f"http://127.0.0.1:{PORT}"
@@ -610,6 +619,7 @@ def _run_in_browser(reason=None) -> None:
         log(f"[Desktop App] Không mở được cửa sổ Desktop: {reason}")
     log(f"[Desktop App] Chuyển sang trình duyệt mặc định: {BACKEND_URL}")
 
+    _instance.on_activate = lambda: webbrowser.open(BACKEND_URL)
     opened = False
     try:
         opened = bool(webbrowser.open(BACKEND_URL))
@@ -701,10 +711,32 @@ def _wait_for_previous_instance(timeout: float = 20.0) -> None:
         time.sleep(0.2)
 
 
+def _is_only_instance() -> bool:
+    """False: app đang mở sẵn, đã đưa cửa sổ đó lên trước và bản này cần thoát."""
+    if _instance.acquire():
+        return True
+    if _instance.activate_running():
+        splash_close()
+        return False
+    if _instance.acquire():  # bản kia vừa tắt xong
+        return True
+    splash_close()
+    _show_error("CIT Voice Studio", _msg(
+        "CIT Voice Studio đang mở nhưng không phản hồi.\n\n"
+        "Hãy tìm cửa sổ ở thanh tác vụ, hoặc tắt ứng dụng trong Task Manager rồi mở lại.",
+        "CIT Voice Studio is already running but is not responding.\n\n"
+        "Look for its window on the taskbar, or end it in Task Manager and open it again.",
+    ))
+    return False
+
+
 def main():
     global PORT, BACKEND_URL, _BACKEND_ERROR
 
     _wait_for_previous_instance()
+    if not _is_only_instance():
+        return
+    _start_new_log()
     from apps import server_settings
     server_settings.restart_handler = _restart_app
     # Tự cập nhật (Windows): bộ cài chạy rồi app thoát để bộ cài ghi đè; bộ cài mở
@@ -814,7 +846,7 @@ def main():
                     "min_size": WINDOW_MIN}
             log("[Chan doan] Khong doc duoc vung lam viec - dung kich thuoc mac dinh.")
         window = webview.create_window(
-            title="CIT Voice Studio - AI Text to Speech",
+            title=WINDOW_TITLE,
             url=BACKEND_URL,
             background_color="#f3f8f8",
             hidden=True,
@@ -832,6 +864,8 @@ def main():
             revealed.set()
             splash_close()
             window.show()
+            if sys.platform == "win32":
+                _instance.on_activate = lambda: bring_window_to_front(WINDOW_TITLE)
 
         def reveal_fallback():
             # Do not leave a hidden app behind if WebView2 never signals loaded.
@@ -847,6 +881,7 @@ def main():
         log(f"[Chẩn đoán] Mở cửa sổ (devtools={debug})...")
         # Windows ép WebView2 (xem 4b). macOS: None = backend Cocoa/WebKit mặc định.
         webview.start(gui="edgechromium" if sys.platform == "win32" else None, debug=debug)
+        _instance.release()
         splash_close()
         log("[Chẩn đoán] Cửa sổ đã đóng.")
     except Exception as e:

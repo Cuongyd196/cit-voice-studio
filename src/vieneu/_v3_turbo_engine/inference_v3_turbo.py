@@ -20,6 +20,7 @@ Credits
 """
 from __future__ import annotations
 import math
+from functools import cached_property
 import threading
 from pathlib import Path
 import time
@@ -97,26 +98,34 @@ class VieNeuTTSv3Turbo:
 
         self.default_style = "tu_nhien"
 
-        # Speaker encoder + denoiser (voice cloning). Both are ONNX and read from the
-        # repo root; loaded only when the checkpoint uses a speaker embedding.
-        self.speaker_encoder = None
-        self.denoiser = None
+        # Preset voices already contain their speaker embeddings. Only load
+        # these CPU sessions for reference audio or an explicit denoise call.
         self.use_speaker_embedding = bool(getattr(self.config, "use_speaker_embedding", False))
-        if self.use_speaker_embedding:
-            from .speaker import OnnxSpeakerEncoder
-            self.speaker_encoder = OnnxSpeakerEncoder.from_pretrained(
-                checkpoint_path, filename=getattr(self.config, "speaker_encoder_filename", "speaker_encoder.onnx"),
-                device="cpu",
-            )
-            if denoiser_filename:
-                try:
-                    from huggingface_hub import hf_hub_download
-                    from .onnx_denoiser import OnnxDenoiser
-                    _local = Path(checkpoint_path) / denoiser_filename
-                    dn_path = str(_local) if _local.is_file() else hf_hub_download(checkpoint_path, denoiser_filename)
-                    self.denoiser = OnnxDenoiser(dn_path)
-                except Exception:
-                    self.denoiser = None
+        self._ref_checkpoint = checkpoint_path
+        self._denoiser_filename = denoiser_filename
+
+    @cached_property
+    def speaker_encoder(self):
+        if not self.use_speaker_embedding:
+            return None
+        from .speaker import OnnxSpeakerEncoder
+        return OnnxSpeakerEncoder.from_pretrained(
+            self._ref_checkpoint, filename=getattr(self.config, "speaker_encoder_filename", "speaker_encoder.onnx"),
+            device="cpu",
+        )
+
+    @cached_property
+    def denoiser(self):
+        if not self.use_speaker_embedding or not self._denoiser_filename:
+            return None
+        try:
+            from huggingface_hub import hf_hub_download
+            from .onnx_denoiser import OnnxDenoiser
+            local = Path(self._ref_checkpoint) / self._denoiser_filename
+            path = str(local) if local.is_file() else hf_hub_download(self._ref_checkpoint, self._denoiser_filename)
+            return OnnxDenoiser(path)
+        except Exception:
+            return None
 
     # ── Style / speaker resolution ─────────────────────────────────────────────
 

@@ -39,18 +39,22 @@ No account · No Internet needed after install · Your text and voices never lea
 | 🎧 **Podcasts, dialogues** | 🎬 **Dubbing from subtitles** | 🔌 **API for other apps** |
 | One voice per character, merged into a single audio file. | Drop in an `.srt` file and the speech lands exactly on the video's timestamps. | Call it from scripts, other software or AI agents at `http://127.0.0.1:8001`. |
 
+### What's new in 1.1.0
+
+- **8 more Vietnamese voices**: the **ZeroTTS** model by ZeroWeight AI, a one-time download (~300 MB) in **Settings → AI models** that runs on the CPU. No voice cloning or emotion tags, see [Choosing a model](#choosing-a-model).
+- **Much less RAM**: generating with Turbo INT8 now peaks at about 0.9 GB instead of 2.3 GB (speech engine on Windows, not counting the app window).
+- **Windows: no more slowdown when minimised**. Windows used to throttle the app in the background, which doubled generation time on some machines.
+- **NVIDIA cards**: podcasts, subtitles and dubbing now process several short sentences at once.
+- **Leftover temporary files are removed** at startup, the app **warns when the drive is almost full**, and it won't start a job that cannot fit.
+- Switching models midway no longer mixes two models in one recording: the running job keeps its model, the next one uses the new model.
+- Windows: opening the app again brings back the running window instead of starting a second copy.
+
 ### What's new in 1.0.9
 
 - **English interface**: follows your system language on a new install, or change it in **Settings → Language** (**Cài đặt → Ngôn ngữ**). The Windows installer and the API documentation are in English too. If you update from an older version, the app stays in Vietnamese until you change it.
 - **Edit sentences**: when one sentence in a long recording comes out wrong, regenerate just that sentence instead of the whole text. Turn on **Allow sentence editing** before generating, see [how it works](#edit-sentences).
 - **Switches are remembered**: subtitles, sentence editing and stable voice keep their setting after you close the app.
 - Fixed on Windows: deleting a recording while it was playing left its audio file on disk.
-
-### What's new in 1.0.8
-
-- **Security fix** for the NVIDIA GPU builds, following the VieNeu-TTS 3.8.6 fix ([GHSA-v89x-433c-4w5r](https://github.com/pnnbao97/VieNeu-TTS/security/advisories/GHSA-v89x-433c-4w5r)): downloaded models can no longer run bundled code on your machine. The app only downloads models from fixed sources, so it was not exploitable before; this closes it for good.
-- **Ngọc Huyền voice** no longer repeats very short sentences (from VieNeu-TTS 3.8.6).
-- Windows 1.0.7 and later: update with the **Download & install** button inside the app.
 
 Full history: [Releases](../../releases).
 
@@ -62,10 +66,10 @@ Full history: [Releases](../../releases).
 
 | Your machine | File | Size |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.0.9-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.0.9-amd64.deb` | ~456 MB |
-| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.0.9-macos-arm64.dmg` | ~425 MB |
-| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.0.9-macos-x86_64.dmg` | ~442 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.1.0-win-x86_64.exe` | ~361 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.1.0-amd64.deb` | ~456 MB |
+| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.1.0-macos-arm64.dmg` | ~425 MB |
+| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.1.0-macos-x86_64.dmg` | ~442 MB |
 
 Every package ships with the voice model: it works right after install, with no Internet, and all data stays on your machine.
 
@@ -85,7 +89,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 
 ### Windows
 
-1. Download `CIT-Voice-Studio-v1.0.9-win-x86_64.exe`.
+1. Download `CIT-Voice-Studio-v1.1.0-win-x86_64.exe`.
 2. Double-click it and follow the steps. The installer does not need administrator rights.
 3. Open the app from the Desktop shortcut or the Start Menu.
 
@@ -98,7 +102,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 Install the `.deb` package (Ubuntu, Debian, Linux Mint and other Debian-based distributions):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.0.9-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.1.0-amd64.deb
 ```
 
 Open **CIT Voice Studio** from the application menu, or run `cit-voice-studio` in a terminal. Uninstall: `sudo apt remove cit-voice-studio`.
@@ -131,6 +135,7 @@ The Linux and macOS packages include a detailed `HUONG-DAN.txt` guide (in Vietna
 - **Pause tags** for an exact silence: `[pause 2s]`, `[pause 500ms]` (up to 10 seconds each; the Vietnamese form `[nghỉ 2s]` works too).
 - **Pronunciation dictionary**: set how abbreviations or names the model gets wrong should be read, e.g. `KTX` → "ký túc xá", `SGK` → "sách giáo khoa". Open it with the **Dictionary** button above the editor; it is saved and used for every run.
 - **Import/export the dictionary as CSV** (opens in Excel, sample file included), with paging for long dictionaries.
+- **Ready-made dictionary** (optional): [tu-dien-viet-tat-va-cong-nghe.csv](docs/tu-dien/tu-dien-viet-tat-va-cong-nghe.csv) has 18 Vietnamese abbreviations and tech words the Vietnamese models often misread (UBND, TP.HCM, CSGT, VNĐ, Zalo, ChatGPT, GB, CPU, PDF…). Download it, then **Dictionary** → **Import CSV**; existing words are updated.
 
 ### Foreign-language voices with Supertonic 3
 - Download **Supertonic 3** (~400 MB) in **Settings → AI models** to read **31 languages**: English, Japanese, Korean, French, German, Spanish, Russian, Arabic… (no Chinese) with 10 male and female voices.
@@ -237,6 +242,7 @@ Change the model in **Settings → AI models**. Models your machine cannot run a
 | Regular PC, office laptop, **low-end machine** | **v3 Turbo INT8** (default) | Included in the installer. Fastest on CPU, 48 kHz audio |
 | Machine with an **NVIDIA card** (Windows, Linux) | **v3 Turbo GPU NVIDIA** | Click **Install GPU support** on that model |
 | Want to try Blaze AI's fine-tune | **v3 Turbo d3 - by Blaze AI** | Model blaze-voice-ai/vienue-v3-turbo-enhanced. ~520 MB download (CPU) or ~625 MB (NVIDIA GPU), as fast as FP32. Details: [Blaze AI's page](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) |
+| Want more Vietnamese voices | **ZeroTTS** | ~300 MB download, runs on CPU, 8 voices, 48 kHz audio. Slightly slower than Turbo INT8; no voice cloning or emotion tags |
 | Want to try a small model | v3 Nano (experimental) | ~400 MB download, 24 kHz audio, weaker English |
 | **Foreign-language** text with native voices | **Kokoro** | ~350 MB download; English, Spanish, French, Italian, Portuguese, Hindi, plus Japanese/Chinese. No Vietnamese; not on macOS yet |
 | A language Kokoro doesn't have (Korean, German, Russian…) | **Supertonic 3** | ~400 MB download, 31 languages, 10 shared voices |
@@ -515,18 +521,20 @@ CIT Voice Studio is developed by **Cường IT**. It uses these third-party spee
 
 - **VieNeu-TTS** by **Phạm Nguyễn Ngọc Bảo** - Vietnamese voices and voice cloning; included in the installer. This is the foundation of CIT Voice Studio.
 - **blaze-voice-ai/vienue-v3-turbo-enhanced** by **Blaze AI** (Apache-2.0), named VieNeu-TTS v3 Turbo d3 in the app - a fine-tune of VieNeu-TTS v3 Turbo; downloaded only if you choose it. The app downloads it from a Hugging Face mirror, redistributed with Blaze AI's permission.
+- **ZeroTTS** by **ZeroWeight AI** (MIT) - 8 Vietnamese voices; downloaded only if you choose it. The app downloads an int8 copy made from the original weights.
 - **Supertonic 3** by **Supertone Inc.** - foreign voices in 31 languages; downloaded only if you choose it.
 - **Kokoro-82M** by **hexgrad** - native voices in 8 languages; downloaded only if you choose it.
 
 The speech models belong to their authors. Cường IT's part is the application: the interface, additional features and the installers for Windows, Linux and macOS.
 
-Many thanks to Phạm Nguyễn Ngọc Bảo for building and sharing VieNeu-TTS, to Blaze AI for sharing the d3 fine-tune, to Supertone for releasing Supertonic, and to hexgrad for releasing Kokoro.
+Many thanks to Phạm Nguyễn Ngọc Bảo for building and sharing VieNeu-TTS, to Blaze AI for sharing the d3 fine-tune, to ZeroWeight AI for releasing ZeroTTS, to Supertone for releasing Supertonic, and to hexgrad for releasing Kokoro.
 
 | | |
 |---|---|
 | VieNeu-TTS (source) | [pnnbao97/VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) |
 | VieNeu-TTS on Hugging Face | [pnnbao-ump/VieNeu-TTS](https://huggingface.co/pnnbao-ump/VieNeu-TTS) |
 | VieNeu-TTS d3 (Blaze AI) on Hugging Face | [blaze-voice-ai/vienue-v3-turbo-enhanced](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) (mirror the app downloads from: [cuongyd196/VieNeu-TTS-v3-Turbo-d3](https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3)) |
+| ZeroTTS (ZeroWeight AI) | [zeroweight-ai/ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS) · [Hugging Face](https://huggingface.co/zeroweight-ai/ZeroTTS) (int8 copy the app downloads: [cuongyd196/ZeroTTS-int8](https://huggingface.co/cuongyd196/ZeroTTS-int8)) |
 | Supertonic (source) | [supertone-oss-archive/supertonic](https://github.com/supertone-oss-archive/supertonic) |
 | Supertonic 3 on Hugging Face | [supertone-oss-archive/supertonic-3](https://huggingface.co/supertone-oss-archive/supertonic-3) |
 | Kokoro (source) | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) |
@@ -542,9 +550,9 @@ Many thanks to Phạm Nguyễn Ngọc Bảo for building and sharing VieNeu-TTS,
 - **Respect copyright:** the text you read (books, stories, articles) must be yours or used with permission.
 - When publishing content that imitates a real person's voice, **clearly label it as AI-generated**.
 
-On first launch you must accept the [Terms of use](TERMS.en.md). Users are legally responsible for the content they create. The authors of CIT Voice Studio, VieNeu-TTS, Supertone and Kokoro are not responsible for misuse.
+On first launch you must accept the [Terms of use](TERMS.en.md). Users are legally responsible for the content they create. The authors of CIT Voice Studio, VieNeu-TTS, ZeroTTS, Supertone and Kokoro are not responsible for misuse.
 
-CIT Voice Studio is an independent application, **not an official product of VieNeu-TTS, Supertone or Kokoro**.
+CIT Voice Studio is an independent application, **not an official product of VieNeu-TTS, ZeroTTS, Supertone or Kokoro**.
 
 ---
 
@@ -573,6 +581,8 @@ The Supertonic 3 model © Supertone Inc. is licensed under **OpenRAIL-M**: comme
 - Sample code (partly reused to run the model): [MIT](https://github.com/supertone-oss-archive/supertonic/blob/main/LICENSE)
 
 The VieNeu-TTS d3 model © Blaze AI is licensed under [Apache-2.0](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) and is based on VieNeu-TTS v3 Turbo © Phạm Nguyễn Ngọc Bảo. It is not in the installer; it is downloaded only if you choose it.
+
+The ZeroTTS model © ZeroWeight AI is licensed under [MIT](https://github.com/zeroweight-ai/ZeroTTS/blob/main/LICENSE). It is not in the installer; it is downloaded only if you choose it.
 
 The Kokoro-82M model © hexgrad is licensed under [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M); the GPU runner code is copied from hexgrad/kokoro (Apache-2.0). Kokoro's phonemizer is partly **GPL-3.0** (phonemizer, espeak-ng): it is not in the installer; your machine downloads it from PyPI when you click Download.
 

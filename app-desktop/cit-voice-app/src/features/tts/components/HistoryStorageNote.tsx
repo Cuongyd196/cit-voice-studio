@@ -8,12 +8,15 @@ import { fetchHistoryInfo, type HistoryInfo, openHistoryFolder } from "../api";
 // Dong nay cho nguoi dung biet lich su chiem bao nhieu, nam o dau, va nhac don khi
 // qua lon hoac o dia sap day.
 
-const formatBytes = (bytes: number) => {
+export const formatBytes = (bytes: number) => {
   if (bytes >= 1024 ** 3) {
     return `${(bytes / 1024 ** 3).toLocaleString(uiLocale, { maximumFractionDigits: 1 })} GB`;
   }
   return `${Math.max(0, Math.round(bytes / 1024 ** 2)).toLocaleString(uiLocale)} MB`;
 };
+
+export const isLowDisk = (free: number | null) =>
+  free !== null && free < 2 * 1024 ** 3;
 
 export const HistoryStorageNote: React.FC<{
   apiUrl: string;
@@ -44,7 +47,7 @@ export const HistoryStorageNote: React.FC<{
   };
 
   let reason = "";
-  if (info.disk_free !== null && info.disk_free < 2 * 1024 ** 3) {
+  if (isLowDisk(info.disk_free)) {
     reason = t("Ổ đĩa sắp đầy. ");
   } else if (info.warn) {
     reason = t("Các bản đã tạo đang chiếm nhiều dung lượng. ");

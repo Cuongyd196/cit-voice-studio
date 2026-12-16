@@ -54,6 +54,7 @@ import { HistoryList } from "./components/HistoryList";
 import { HistoryStorageNote } from "./components/HistoryStorageNote";
 import { InfoTip } from "./components/InfoTip";
 import { LoadingScreen } from "./components/LoadingScreen";
+import { LowDiskNotice } from "./components/LowDiskNotice";
 import { PdfReaderTab } from "./components/PdfReaderTab";
 import { PronunciationDictionaryModal } from "./components/PronunciationDictionary";
 import { SavedFileToast } from "./components/SavedFileToast";
@@ -852,6 +853,14 @@ export const TtsStudio: React.FC = () => {
             onOpen={() => setUpdateDialogOpen(true)}
           />
         )}
+
+        <LowDiskNotice
+          apiUrl={settings.apiUrl}
+          connected={connectionStatus === "connected"}
+          onOpenHistory={() => setActiveTab("history")}
+          refreshKey={history.length}
+          visible={activeTab !== "history" && activeTab !== "about"}
+        />
 
         <ForeignVoicesHint
           apiUrl={settings.apiUrl}

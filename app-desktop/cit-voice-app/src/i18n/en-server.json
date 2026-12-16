@@ -105,6 +105,8 @@
   "Cần tải thêm ở lần đầu. Trọng số: Blaze AI (Apache-2.0).": "Needs an extra download the first time. Weights: Blaze AI (Apache-2.0).",
   "Mô hình blaze-voice-ai/vienue-v3-turbo-enhanced của Blaze AI chạy PyTorch/CUDA ở fp32 (theo khuyến nghị của tác giả), nên tốn VRAM và chậm hơn bản GPU thường một chút.": "Blaze AI's blaze-voice-ai/vienue-v3-turbo-enhanced on PyTorch/CUDA in fp32 (as its author recommends), so it uses more VRAM and is slightly slower than the standard GPU version.",
   "Trọng số: Blaze AI (Apache-2.0).": "Weights: Blaze AI (Apache-2.0).",
+  "Thêm 8 giọng tiếng Việt nam nữ của ZeroWeight AI, đọc được tiếng Anh xen trong câu.": "8 more male and female Vietnamese voices by ZeroWeight AI; can read English words within a sentence.",
+  "Chậm hơn VieNeu một chút. Không nhân bản giọng, không hỗ trợ thẻ cảm xúc.": "Slightly slower than VieNeu. No voice cloning or emotion tags.",
   "Supertonic 3 (31 ngôn ngữ · CPU · 44 kHz)": "Supertonic 3 (31 languages · CPU · 44 kHz)",
   "Giọng đọc tiếng Anh, Nhật, Hàn, Pháp, Đức, Tây Ban Nha… (31 ngôn ngữ), 10 giọng nam nữ. Dùng cho văn bản tiếng nước ngoài.": "English, Japanese, Korean, French, German, Spanish… (31 languages) with 10 male and female voices.",
   "Không nhân bản giọng. Tiếng Việt nên dùng VieNeu.": "No voice cloning. For Vietnamese, use VieNeu.",
@@ -147,6 +149,7 @@
   "Không lưu được cổng server. Hãy kiểm tra quyền ghi cấu hình.": "Could not save the server port. Check that the app can write its settings.",
   "Chế độ chạy này không tự khởi động lại được. Hãy tắt rồi mở lại ứng dụng.": "The app cannot restart itself in this mode. Please close and reopen it.",
   "Tôi chỉ dùng giọng của mình hoặc giọng đã được chủ giọng cho phép nhân bản bằng AI và sử dụng đúng mục đích đã đồng ý. Tôi có quyền sử dụng bản ghi âm và không dùng giọng tạo ra để mạo danh, lừa đảo, gây hiểu lầm hoặc xâm phạm quyền, lợi ích hợp pháp của người khác.": "I will only use my own voice, or a voice whose owner has allowed it to be cloned with AI, and only for the agreed purpose. I have the right to use the recording, and I will not use the generated voice to impersonate, defraud, mislead or infringe the rights and lawful interests of others.",
+  "Chưa tải mô hình ZeroTTS. Mở mục Mô hình và bấm Tải về (~300 MB).": "ZeroTTS is not downloaded. Open AI models and click Download (~300 MB).",
   "Chưa tải mô hình Supertonic 3. Mở mục Mô hình và bấm Tải về (~400 MB).": "Supertonic 3 is not downloaded. Open AI models and click Download (~400 MB).",
   "Chưa cài bộ tách âm cho Kokoro. Mở Cài đặt và bấm Tải về ở mô hình Kokoro để ứng dụng tự cài.": "The Kokoro phonemizer is not installed. Open Settings and click Download on the Kokoro model to install it.",
   "Không tìm thấy GPU NVIDIA dùng được, hoặc PyTorch/CUDA chưa nạp xong. Hãy bấm lại nút Tải về ở mô hình Kokoro GPU để ứng dụng tự cài.": "No usable NVIDIA GPU was found, or PyTorch/CUDA is not loaded. Click Download on the Kokoro GPU model again to install it.",
@@ -225,5 +228,6 @@
   "Không ghép được câu mới vào bài. Hãy kiểm tra dung lượng ổ đĩa.": "Could not put the new sentence into the recording. Check your free disk space.",
   "Khi sửa từng câu không dùng được thẻ nghỉ. Hãy tạo lại cả bài nếu cần thêm chỗ nghỉ.": "Pause tags cannot be used when editing a single sentence. Regenerate the whole recording to add a pause.",
   "Bài này tạo bằng mô hình {0}. Hãy chuyển về mô hình đó (Cài đặt → Mô hình) rồi sửa câu, để giọng câu mới khớp với cả bài.": "This recording was made with the {0} model. Switch back to that model (Settings → Models) before editing a sentence, so the new sentence matches the rest.",
-  "Mô hình đang chạy khác tần số mẫu với bài này.": "The current model uses a different sample rate from this recording."
+  "Mô hình đang chạy khác tần số mẫu với bài này.": "The current model uses a different sample rate from this recording.",
+  "Ổ đĩa {0} chỉ còn trống {1} MB, không đủ để tạo bài này (cần khoảng {2} MB). Hãy xoá bớt file rồi thử lại.": "Drive {0} has only {1} MB free, not enough to create this audio (about {2} MB needed). Delete some files and try again."
 }

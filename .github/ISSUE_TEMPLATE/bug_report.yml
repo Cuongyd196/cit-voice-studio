@@ -28,7 +28,7 @@ body:
     attributes:
       label: Phiên bản app
       description: Xem ở Cài đặt → Cập nhật & thông tin.
-      placeholder: "1.0.9"
+      placeholder: "1.1.0"
     validations:
       required: true
   - type: dropdown
@@ -49,6 +49,7 @@ body:
         - VieNeu-TTS v3 Turbo (CPU)
         - VieNeu-TTS v3 Turbo (GPU)
         - VieNeu-TTS v3 Nano
+        - ZeroTTS
         - Supertonic 3
         - Kokoro
         - Không rõ

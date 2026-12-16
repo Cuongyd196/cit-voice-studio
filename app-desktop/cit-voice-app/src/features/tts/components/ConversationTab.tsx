@@ -10,8 +10,8 @@ import {
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "@/i18n";
-import { convertToMp3, synthesizeConversation } from "../api";
-import { downloadBlobAsFile } from "../audio-engine";
+import { conversationToHistory } from "../api";
+import { downloadHistoryAudio, fromServer } from "../history";
 import { LanguageSelect, useModelCaps } from "../model-caps";
 import type { HistoryEntry, VoiceOption } from "../types";
 import { groupVoices, voiceOptionLabel } from "../voice-label";
@@ -149,14 +149,11 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
 
   // Generation state
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
-  const [outputBlob, setOutputBlob] = useState<Blob | null>(null);
-  const [outputUrl, setOutputUrl] = useState<string | null>(null);
+  const [output, setOutput] = useState<HistoryEntry | null>(null);
   const [elapsedSec, setElapsedSec] = useState<number | null>(null);
   const [genDuration, setGenDuration] = useState<number | null>(null);
   const [turnsCount, setTurnsCount] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // URL kết quả còn được dùng bởi lịch sử và thanh phát chung khi đổi tab.
 
   // Extract unique speakers from script
   const detectedSpeakers = useMemo(() => {
@@ -263,34 +260,20 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
           voices.some((v) => v.id === id)
         )
       );
-      const res = await synthesizeConversation(apiUrl, {
+      const res = await conversationToHistory(apiUrl, {
         script,
         speakerMapping: validMapping,
         silenceDuration,
         speed,
         temperature,
-        format: "wav",
-      });
-
-      setOutputBlob(res.blob);
-      const url = URL.createObjectURL(res.blob);
-      setOutputUrl(url);
-      setElapsedSec(res.elapsedSeconds);
-      setGenDuration(res.durationSeconds);
-      setTurnsCount(res.turnsCount || detectedSpeakers.length);
-
-      onAddHistory({
-        id: `conv_${Date.now()}`,
-        text: script,
-        voiceId: "multi_speaker",
         voiceName: t("Hội thoại ({0})", detectedSpeakers.join(", ")),
-        timestamp: Date.now(),
-        durationSeconds: res.durationSeconds,
-        audioBlobUrl: url,
-        audioBlob: res.blob,
-        mode: "conversation",
-        format: "wav",
       });
+      const entry = fromServer(apiUrl, res.entry);
+      setOutput(entry);
+      setElapsedSec(res.elapsedSeconds);
+      setGenDuration(entry.durationSeconds);
+      setTurnsCount(res.turnsCount);
+      onAddHistory(entry);
     } catch (err: any) {
       setErrorMessage(err.message || t("Lỗi khi tổng hợp hội thoại."));
     } finally {
@@ -298,24 +281,21 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
     }
   };
 
-  // Download WAV
-  const handleDownloadWav = async () => {
-    if (!outputBlob) {
-      return;
-    }
-    await downloadBlobAsFile(outputBlob, `cit_podcast_${Date.now()}.wav`);
-  };
-
-  // Download MP3
-  const handleDownloadMp3 = async () => {
-    if (!outputBlob) {
+  const handleDownload = async (fmt: "wav" | "mp3") => {
+    if (!output) {
       return;
     }
     try {
-      const mp3Blob = await convertToMp3(apiUrl, outputBlob);
-      await downloadBlobAsFile(mp3Blob, `cit_podcast_${Date.now()}.mp3`);
-    } catch {
-      handleDownloadWav();
+      await downloadHistoryAudio(
+        apiUrl,
+        output.id,
+        `cit_podcast_${Date.now()}.${fmt}`,
+        fmt
+      );
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : t("Không lưu được file.")
+      );
     }
   };
 
@@ -580,7 +560,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
         </div>
 
         {/* Output Result Box */}
-        {outputUrl && (
+        {output && (
           <div className="slide-in-from-bottom-3 animate-in space-y-3 rounded-2xl border border-brand-500/40 bg-card p-5 shadow-sm">
             <div className="studio-section-heading flex items-center justify-between border-border/60 border-b pb-2">
               <div className="flex items-center gap-2">
@@ -600,14 +580,14 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
               className="h-10 w-full"
               controls
               ref={audioRef}
-              src={outputUrl}
+              src={output.audioBlobUrl}
             />
 
             {/* Export Buttons */}
             <div className="flex items-center gap-2 pt-1">
               <button
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary px-3 py-2 font-medium text-foreground text-xs shadow-sm transition-colors hover:bg-secondary/80"
-                onClick={handleDownloadWav}
+                onClick={() => handleDownload("wav")}
                 type="button"
               >
                 <Download className="h-3.5 w-3.5 text-brand-500" />
@@ -615,7 +595,7 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
               </button>
               <button
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary px-3 py-2 font-medium text-foreground text-xs shadow-sm transition-colors hover:bg-secondary/80"
-                onClick={handleDownloadMp3}
+                onClick={() => handleDownload("mp3")}
                 type="button"
               >
                 <Download className="h-3.5 w-3.5 text-cyan-500" />

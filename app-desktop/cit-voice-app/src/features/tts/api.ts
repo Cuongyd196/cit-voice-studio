@@ -1,6 +1,5 @@
 import { localize, t, type UiLanguage, uiLanguage } from "@/i18n";
 import type {
-  DialogueTurn,
   DownloadState,
   ModelOption,
   PdfExtractionResult,
@@ -451,69 +450,49 @@ export async function fetchVoicePreview(
   return await response.blob();
 }
 
-export async function synthesizeConversation(
+export async function conversationToHistory(
   apiUrl: string,
   params: {
-    script?: string;
-    turns?: DialogueTurn[];
-    speakerMapping?: Record<string, string>;
-    silenceDuration?: number;
-    speed?: number;
-    temperature?: number;
-    format?: "wav" | "mp3";
+    script: string;
+    voiceName: string;
+    speakerMapping: Record<string, string>;
+    silenceDuration: number;
+    speed: number;
+    temperature: number;
   },
   signal?: AbortSignal
-): Promise<SynthesisResult & { turnsCount?: number }> {
-  const cleanUrl = clean(apiUrl);
-  const response = await fetch(`${cleanUrl}/api/tts/conversation`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      script: params.script,
-      turns: params.turns?.map((t) => ({
-        speaker: t.speaker,
-        text: t.text,
-        voice_id: t.voiceId,
-      })),
-      speaker_mapping: params.speakerMapping,
-      language: requestLanguage,
-      silence_duration: params.silenceDuration ?? 0.4,
-      speed: params.speed || 1.0,
-      temperature: params.temperature ?? 0.8,
-      format: params.format || "wav",
-    }),
-    signal,
-  });
-
+): Promise<{
+  entry: HistoryApiEntry;
+  elapsedSeconds: number;
+  turnsCount: number;
+}> {
+  const response = await fetch(
+    `${clean(apiUrl)}/api/tts/conversation-to-history`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        script: params.script,
+        voice_name: params.voiceName,
+        speaker_mapping: params.speakerMapping,
+        language: requestLanguage,
+        silence_duration: params.silenceDuration,
+        speed: params.speed,
+        temperature: params.temperature,
+      }),
+      signal,
+    }
+  );
   if (!response.ok) {
-    const errorText = await response.text();
     throw new Error(
-      t("Lỗi tạo hội thoại: {0}", errorText || response.statusText)
+      t("Lỗi tạo hội thoại: {0}", await detailOf(response, response.statusText))
     );
   }
-
-  const durationSec = Number.parseFloat(
-    response.headers.get("X-Duration-Seconds") || "0"
-  );
-  const elapsedSec = Number.parseFloat(
-    response.headers.get("X-Elapsed-Seconds") || "0"
-  );
-  const sampleRate = Number.parseInt(
-    response.headers.get("X-Sample-Rate") || "48000",
-    10
-  );
-  const turnsCount = Number.parseInt(
-    response.headers.get("X-Turns-Count") || "0",
-    10
-  );
-  const blob = await response.blob();
-
+  const body = localize(await response.json());
   return {
-    blob,
-    durationSeconds: durationSec,
-    elapsedSeconds: elapsedSec,
-    sampleRate,
-    turnsCount,
+    entry: body.entry,
+    elapsedSeconds: body.elapsed_seconds,
+    turnsCount: body.turns_count,
   };
 }
 

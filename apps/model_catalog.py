@@ -46,6 +46,24 @@ SUPERTONIC_FILES: Tuple[str, ...] = (
     "LICENSE", "README.md", "config.json",
 )
 
+# ZeroTTS (ZeroWeight AI, MIT): giọng tiếng Việt 48 kHz, apps/zerotts_engine.py. Tác giả
+# chỉ phát hành bản fp32 (zeroweight-ai/ZeroTTS) và công cụ nén; app tải bản int8 nén sẵn
+# bằng đúng công cụ đó. Bộ giải mã MOSS dùng chung với VieNeu (CODEC_REPO).
+ZEROTTS_REPO = "cuongyd196/ZeroTTS-int8"
+ZEROTTS_REVISION = "6859efd3f14ad759bb1048b9fb5f9c4fea70b113"
+ZEROTTS_ID = "ZeroTTS (int8)"
+ZEROTTS_VOICES = ("maichi", "baotrang", "kimoanh", "hamy", "giahuy", "huuduc", "quangminh", "tiendat")
+ZEROTTS_FILES: Tuple[str, ...] = (
+    "onnx/text_encoder.onnx", "onnx/prefix_step.onnx", "onnx/local_frame_decode.onnx",
+    "config.json", "tokenizer.json", "voices/index.json",
+    *(f"voices/{v}/voice.npz" for v in ZEROTTS_VOICES),
+    "LICENSE", "README.md",
+)
+ZEROTTS_CODEC_FILES: Tuple[str, ...] = (
+    "moss_audio_tokenizer_decode_step.onnx", "moss_audio_tokenizer_decode_shared.data",
+    "codec_browser_onnx_meta.json",
+)
+
 # Kokoro-82M (hexgrad, Apache-2.0) bản ONNX: một mô hình đọc giọng bản xứ 8 ngôn
 # ngữ (không có tiếng Việt). Chỉ lấy bản fp32 - bản 8-bit (model_quantized/q8) đo
 # trên i7-8650U chậm gấp ~10 lần (RTF 5.7 so với 0.5) vì ONNX Runtime chạy phép nhân
@@ -275,6 +293,22 @@ MODELS: Tuple[ModelSpec, ...] = (
         precision="fp32",
         device="cuda",
         note="Trọng số: Blaze AI (Apache-2.0).",
+    ),
+    ModelSpec(
+        id=ZEROTTS_ID,
+        name="ZeroTTS (INT8 CPU · 48 kHz - by ZeroWeight AI)",
+        description=(
+            "Thêm 8 giọng tiếng Việt nam nữ của ZeroWeight AI, đọc được tiếng Anh xen trong câu."
+        ),
+        sources=(
+            RepoFiles(repo=ZEROTTS_REPO, files=ZEROTTS_FILES, revision=ZEROTTS_REVISION),
+            RepoFiles(repo=CODEC_REPO, files=ZEROTTS_CODEC_FILES),
+        ),
+        approx_bytes=296 * 1024 * 1024,   # bộ giải mã dùng chung với VieNeu, không tính
+        precision="int8",
+        device="cpu",
+        supports_cloning=False,
+        note="Chậm hơn VieNeu một chút. Không nhân bản giọng, không hỗ trợ thẻ cảm xúc.",
     ),
     ModelSpec(
         id=SUPERTONIC_ID,

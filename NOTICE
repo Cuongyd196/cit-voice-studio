@@ -27,6 +27,13 @@ Supertonic 3 integration:
     Supertone Inc.). The Supertonic 3 model weights are not shipped; they are
     downloaded on request and licensed under OpenRAIL-M (see THIRD-PARTY-NOTICES.md).
 
+ZeroTTS integration:
+    apps/zerotts_engine.py
+    The inference loop and punctuation cleanup are adapted from
+    zeroweight-ai/ZeroTTS (MIT License, Copyright (c) 2026 ZeroWeight AI).
+    The model weights (MIT) are not shipped; an int8 copy made with the authors'
+    quantization tool is downloaded on request (see THIRD-PARTY-NOTICES.md).
+
 Kokoro multilingual model (optional, downloaded on demand - not included in the installer):
     Model weights and voices: hexgrad/Kokoro-82M (Apache-2.0), ONNX export
     onnx-community/Kokoro-82M-v1.0-ONNX (Apache-2.0).

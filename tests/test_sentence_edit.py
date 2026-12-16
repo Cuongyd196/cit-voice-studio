@@ -59,15 +59,20 @@ def test_tao_giong_ghi_vi_tri_tung_cau(api):
 
 
 @pytest.mark.parametrize("subtitles", [False, True])
-def test_mac_dinh_tat_thi_doc_nhu_truoc(api, monkeypatch, subtitles):
-    """Không bật "Cho phép sửa từng câu": đọc theo khối, không theo lô, không ghi vị trí."""
+def test_khong_sua_cau_gpu_chi_gop_lo_khi_co_phu_de(api, monkeypatch, subtitles):
+    """Không lưu vị trí khi tắt sửa câu. GPU chỉ tách câu nếu cần mốc phụ đề."""
     client, fake = api
     monkeypatch.setattr(ws, "current_model_info", {**ws.current_model_info, "device": "cuda"})
+    fake.infer_batch.side_effect = lambda texts, **kw: [np.full(800, 0.2, np.float32) for _ in texts]
     r = client.post("/api/tts/generate-to-history", json={"text": TEXT, "subtitles": subtitles})
     entry = r.json()["entry"]
     assert "editable" not in entry and entry.get("has_subtitles", False) is subtitles
-    assert fake.infer_batch.call_count == 0
-    assert [c.args[0] for c in fake.infer.call_args_list] == (TEXT.replace(". ", ".\n").split("\n") if subtitles else [TEXT])
+    if subtitles:
+        assert [c.args[0] for c in fake.infer_batch.call_args_list] == [TEXT.replace(". ", ".\n").split("\n")]
+        fake.infer.assert_not_called()
+    else:
+        fake.infer_batch.assert_not_called()
+        assert [c.args[0] for c in fake.infer.call_args_list] == [TEXT]
     assert client.get(f"/api/history/{entry['id']}/segments").status_code == 409
     assert not list(hs.history_dir().glob("*.segments.json"))
 

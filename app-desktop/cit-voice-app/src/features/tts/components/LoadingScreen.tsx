@@ -52,12 +52,11 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
         {/* Title & Description */}
         <h2 className="mb-1.5 flex items-center gap-2 font-bold text-foreground text-xl tracking-tight">
           <span>CIT Voice Studio</span>
-          <span className="rounded-full border border-brand-500/20 bg-brand-500/10 px-2 py-0.5 font-bold text-[12px] text-brand-600 uppercase dark:text-brand-400">
-            v3 Turbo
-          </span>
         </h2>
         <p className="mb-6 text-muted-foreground text-xs">
-          {t("Hệ thống tổng hợp giọng nói tiếng Việt trên máy tính")}
+          {t(
+            "Chuyển văn bản thành giọng nói ngay trên máy tính: tiếng Việt và hơn 30 ngôn ngữ khác"
+          )}
         </p>
 
         {/* Step Checklist */}

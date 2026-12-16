@@ -1,6 +1,6 @@
 # CIT Voice Studio - API & AI Agent Integration Guide
 
-> **App version**: `1.0.9` (OpenAPI uses the same version as the app)
+> **App version**: `1.1.0` (OpenAPI uses the same version as the app)
 > **Default address**: `http://127.0.0.1:8001` (or `http://localhost:8001`)  
 > **Vietnamese version**: `/cit-voice-studio.md`  
 > **Purpose**: A complete API reference with sample code, so an **AI agent** (Cursor, Claude, ChatGPT, LangChain, AutoGen, CrewAI, Open WebUI, Dify...) or a developer can integrate without any other documentation.
@@ -11,7 +11,7 @@
 
 **CIT Voice Studio** turns text into speech offline, on the user's own computer. It supports:
 - **Text-to-speech (TTS)** as a WAV stream. Latency depends on the model and the computer; Supertonic and Kokoro return audio chunk by chunk, not frame by frame like Turbo ONNX.
-- **Sample rate**: 48 kHz (VieNeu-TTS v3 Turbo), 24 kHz (VieNeu-TTS v3 Nano, Kokoro) or 44.1 kHz (Supertonic 3). For `/stream`, read the WAV header or `GET /health`; that endpoint does not return `X-Sample-Rate`. Endpoints that create a file return the `X-Sample-Rate` header, and the subtitle endpoint returns `sample_rate` in its JSON. Do not hard-code the sample rate.
+- **Sample rate**: 48 kHz (VieNeu-TTS v3 Turbo, ZeroTTS), 24 kHz (VieNeu-TTS v3 Nano, Kokoro) or 44.1 kHz (Supertonic 3). For `/stream`, read the WAV header or `GET /health`; that endpoint does not return `X-Sample-Rate`. Endpoints that create a file return the `X-Sample-Rate` header, and the subtitle endpoint returns `sample_rate` in its JSON. Do not hard-code the sample rate.
 - **Voices for other languages (since 1.0.3)**: the downloadable **Supertonic 3** model reads 31 languages (English, Japanese, Korean, French, German…) with 10 voices, `F1`-`F5` and `M1`-`M5`. The downloadable **Kokoro** model reads 8 languages (English, Spanish, French, Italian, Portuguese, Hindi; plus Japanese and Chinese once their packs are added) with native voices, and **does not read Vietnamese**. Section 3 explains the `language` parameter.
 - **Emotion tags**: `[chuckle]`, `[clear throat]`, `[sigh]`.
 - **Saved cloned voices**: in the app, the user records or imports a sample of their own voice, or one they have permission to use, and confirms their right to use it. The API can then use that voice through `voice_id`. There is no public API that clones from a file; voices and confirmations stay on the computer.
@@ -67,6 +67,10 @@ Old names still work and map to the new voices: `Minh Quân`, `Minh Quân Pro` �
 ### VieNeu-TTS v3 Nano (24 kHz) - 11 voices
 
 `Minh Quân` *(default)*, `Anh Khôi`, `Mạnh Dũng`, `Hữu Quân`, `Đức Trí`, `Adam` (male) · `Trúc Ly`, `Mai Anh`, `Xuân Tiên`, `Ái Hân`, `Mỹ Duyên` (female).
+
+### ZeroTTS (48 kHz, Vietnamese) - 8 voices
+
+`Quang Minh` *(default)*, `Gia Huy`, `Hữu Đức`, `Tiến Đạt` (male) · `Mai Chi`, `Bảo Trang`, `Kim Oanh`, `Hà My` (female). Downloaded in the app. No voice cloning and no emotion tags (tags are ignored, not read aloud).
 
 ### Supertonic 3 (44.1 kHz, other languages) - 10 voices
 
@@ -293,7 +297,7 @@ voice deletes the confirmation. This is not identity verification. The speech en
 use the saved voice through `voice_id` (the voice name, see `GET /voices`).
 
 A saved voice belongs to the model that supports it; call `/voices` again after the model changes.
-Supertonic 3 and Kokoro cannot create or use VieNeu cloned voices. The app's voice-creation routes are internal and not meant for integrations; `/api/tts/clone` and `/api/tts/clone-to-history` no longer work.
+Supertonic 3, Kokoro and ZeroTTS cannot create or use VieNeu cloned voices. The app's voice-creation routes are internal and not meant for integrations; `/api/tts/clone` and `/api/tts/clone-to-history` no longer work.
 
 ---
 
@@ -530,4 +534,4 @@ A JSON Schema tool definition for large language models (the wrapper differs by 
 
 ---
 
-*Written for CIT Voice Studio 1.0.9. Check `/openapi.en.json` of the running app for its version and parameters.*
+*Written for CIT Voice Studio 1.1.0. Check `/openapi.en.json` of the running app for its version and parameters.*
