@@ -55,6 +55,9 @@ function titleFor(status: DownloadState, cancelling: boolean): string {
     if (status.phase === "gpu_setup") {
       return t("Đang cài bộ hỗ trợ GPU…");
     }
+    if (status.phase === "gpu_download") {
+      return t("Đang tải bộ hỗ trợ GPU…");
+    }
     if (status.phase === "addon_setup") {
       return t("Đang cài bộ tách âm…");
     }
@@ -71,6 +74,11 @@ function titleFor(status: DownloadState, cancelling: boolean): string {
 function helpFor(status: DownloadState, measured: boolean): string {
   if (status.state === "applying") {
     return t("Đang nạp dữ liệu vào bộ nhớ.");
+  }
+  if (status.phase === "gpu_download") {
+    return t(
+      "Mạng chậm hay bị đứt cũng không sao, ứng dụng tự tải tiếp. Tắt ứng dụng thì lần sau vẫn tải tiếp từ chỗ dở."
+    );
   }
   if (status.phase === "pack_check") {
     return t("Đối chiếu từng file để chắc gói tải đủ và không bị sửa.");

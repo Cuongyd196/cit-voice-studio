@@ -478,7 +478,7 @@ def install_gpu_deps(on_progress: Optional[Callable[[str], None]] = None,
     """Chỉ tải thư viện GPU khi người dùng chọn; chạy trong worker tải mô hình.
 
     `pack`: gói đã tải sẵn (`offline_pack.Found`, loại `gpu`) - cài hoàn toàn không
-    cần mạng. `on_bytes(xong, tổng, tên file)` báo tiến trình lúc kiểm tra gói."""
+    cần mạng. `on_bytes(xong, tổng, tên file)` báo tiến trình lúc tải và kiểm tra gói."""
     report = on_progress or (lambda message: None)
     check = check_cancel or (lambda: None)
     check()
@@ -495,16 +495,28 @@ def install_gpu_deps(on_progress: Optional[Callable[[str], None]] = None,
 
     venv = gpu_venv_dir()
     venv.parent.mkdir(parents=True, exist_ok=True)
-    if shutil.disk_usage(venv.parent).free < 12 * 1024 ** 3:
+    from apps import offline_pack, resumable_download
+
+    # Có khoá thì tự tải theo khoá (đứt nối lại được) rồi cài như gói có sẵn. Thư mục tải
+    # chỉ xoá khi cài xong: huỷ, mất mạng hay tắt app thì lần sau tải tiếp.
+    downloads = venv.parent / "download"
+    lock = None if pack else offline_pack.gpu_lock()
+    have = resumable_download.downloaded_bytes(lock["files"], downloads) if lock else 0
+    if shutil.disk_usage(venv.parent).free < 12 * 1024 ** 3 - have:
         raise RuntimeError("Cần ít nhất 12 GB trống để tải và cài bộ hỗ trợ GPU. Dọn ổ đĩa rồi thử lại.")
     staging = venv.parent / "offline-pack"
     shutil.rmtree(staging, ignore_errors=True)  # còn sót nếu app bị tắt giữa chừng lần trước
+    if lock:
+        report("Đang tải bộ hỗ trợ GPU...")
+        resumable_download.fetch_all(lock["files"], downloads, check, on_bytes or (lambda *_: None))
+        pack = offline_pack.Found(lock, downloads)
     try:
         # Kiểm gói xong mới đụng tới venv: gói hỏng thì máy vẫn nguyên như cũ.
         offline = _prepare_pack(pack, staging, check, report, on_bytes) if pack else None
         _build_venv(uv, venv, offline, check, report)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
+    shutil.rmtree(downloads, ignore_errors=True)
     try:
         report("Đang nạp bộ hỗ trợ GPU vào ứng dụng...")
         if not activate_gpu_venv():
@@ -549,7 +561,7 @@ def _build_venv(uv: str, venv: Path, offline: Optional[tuple[dict, Path]], check
         report("Đang tải và cài PyTorch/CUDA (vài GB, có thể mất nhiều phút)...")
         _run([uv, "pip", "install", "--python", py,
               f"torch=={_TORCH_VERSION}", f"torchaudio=={_TORCHAUDIO_VERSION}",
-              "--index-url", _PYTORCH_INDEX], check)
+              "--index-url", _PYTORCH_INDEX], check, timeout=12 * 3600)
         report("Đang tải các thư viện hỗ trợ giọng nói...")
         _run([uv, "pip", "install", "--python", py,
               "transformers==4.57.6", "safetensors", "--index-url", "https://pypi.org/simple"], check)

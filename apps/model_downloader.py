@@ -173,6 +173,8 @@ apply_error_formatter = str
 def _chuoi_loi_mang(e: BaseException) -> str:
     """Đổi lỗi kỹ thuật của huggingface_hub sang câu người dùng làm theo được."""
     ten = type(e).__name__
+    if ten == "DownloadError":  # apps/resumable_download.py: câu đã viết cho người dùng
+        return str(e)
     nhan_dang_mang = (
         "ConnectionError", "LocalEntryNotFoundError", "HfHubHTTPError",
         "ReadTimeout", "ConnectTimeout", "Timeout", "SSLError", "ProxyError",
@@ -290,6 +292,19 @@ def _can_tu_cai_gpu_deps(spec) -> bool:
     return "torch" in spec.requires and model_catalog.frozen_gpu_autoinstall_possible()
 
 
+# Các bước cài GPU đo được bằng byte; những bước còn lại chỉ biết là đang chạy.
+_GPU_PHASES = (("Đang tải bộ hỗ trợ GPU", "gpu_download"), ("Đang kiểm tra gói", "pack_check"))
+
+
+def _bao_buoc_gpu(message: str) -> None:
+    phase = next((p for dau, p in _GPU_PHASES if message.startswith(dau)), "gpu_setup")
+    _set_state(current_file=message, message=message, phase=phase)
+
+
+def _bao_byte(done: int, total: int, name: str) -> None:
+    _set_state(done_bytes=done, total_bytes=total, current_file=name)
+
+
 def _chay(spec, auto_apply: bool, apply_fn) -> None:
     """Thân worker. Chạy đồng bộ - `start()` mới là cái ném nó sang thread nền.
 
@@ -303,9 +318,12 @@ def _chay(spec, auto_apply: bool, apply_fn) -> None:
 
     try:
         # 1. Ghim sha + đo tổng byte thật. Mạng hỏng ở đây thì cache chưa bị đụng.
+        #    Đã đủ mô hình (vd. cài từ file) thì chỉ còn thiếu thư viện: không hỏi
+        #    HuggingFace nữa, kẻo HuggingFace bị chặn là không cài nổi bộ GPU.
         ke_hoach = []
         tong = 0
-        for src in spec.sources:
+        da_du = model_catalog.is_downloaded(spec)
+        for src in () if da_du else spec.sources:
             info = _model_info(src.repo, src.revision)
             byte_repo = sum(
                 getattr(s, "size", 0) or 0
@@ -315,7 +333,7 @@ def _chay(spec, auto_apply: bool, apply_fn) -> None:
             tong += byte_repo
             ke_hoach.append((src, src.revision or info.sha, byte_repo))
 
-        if tong <= 0:
+        if tong <= 0 and not da_du:
             tong = spec.approx_bytes  # metadata không có size thì dùng con số ước lượng
             # Không đo được từng nguồn thì chia đều, để thanh tiến trình vẫn nhúc nhích.
             deu = tong // max(len(ke_hoach), 1)
@@ -359,8 +377,7 @@ def _chay(spec, auto_apply: bool, apply_fn) -> None:
                 if _cancel.is_set():
                     raise Cancelled()
             gpu_installer.install_gpu_deps(
-                on_progress=lambda m: _set_state(current_file=m, message=m),
-                check_cancel=check_cancel,
+                on_progress=_bao_buoc_gpu, check_cancel=check_cancel, on_bytes=_bao_byte,
             )
             check_cancel()
 
@@ -493,15 +510,6 @@ def _chay_goi(source: Path) -> None:
         if _cancel.is_set():
             raise Cancelled()
 
-    def on_bytes(done: int, total: int, name: str) -> None:
-        _set_state(done_bytes=done, total_bytes=total, current_file=name)
-
-    def on_gpu_step(message: str) -> None:
-        # Hết phần đo được bằng byte thì chuyển sang "đang cài", không phần trăm.
-        kiem_tra = message.startswith("Đang kiểm tra gói")
-        _set_state(current_file=message, message=message,
-                   phase="pack_check" if kiem_tra else "gpu_setup")
-
     try:
         da_cai = []
         for goi in offline_pack.find(source):
@@ -512,8 +520,8 @@ def _chay_goi(source: Path) -> None:
                 if not model_catalog.check_has_physical_nvidia_gpu():
                     raise offline_pack.PackError(
                         "Gói này dành cho card NVIDIA, nhưng máy không có card NVIDIA hoặc chưa cài driver.")
-                gpu_installer.install_gpu_deps(on_progress=on_gpu_step, check_cancel=check_cancel,
-                                               pack=goi, on_bytes=on_bytes)
+                gpu_installer.install_gpu_deps(on_progress=_bao_buoc_gpu, check_cancel=check_cancel,
+                                               pack=goi, on_bytes=_bao_byte)
                 da_cai.append("Bộ hỗ trợ GPU")
             else:
                 from huggingface_hub import constants
@@ -522,7 +530,7 @@ def _chay_goi(source: Path) -> None:
                 du, ly_do = _du_cho_trong_o(sum(f["size"] for f in goi.lock["files"]))
                 if not du:
                     raise offline_pack.PackError(ly_do)
-                offline_pack.install_model(goi, Path(constants.HF_HUB_CACHE), check_cancel, on_bytes)
+                offline_pack.install_model(goi, Path(constants.HF_HUB_CACHE), check_cancel, _bao_byte)
                 da_cai.append(spec.name)
         _set_state(state="ready", current_file="",
                    message=f"Đã cài: {', '.join(da_cai)}. Chọn mô hình bên dưới để dùng.")

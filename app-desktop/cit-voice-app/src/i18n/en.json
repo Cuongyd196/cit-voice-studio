@@ -316,7 +316,6 @@
   "Tải về & Áp dụng": "Download & apply",
   "Cài bộ tách âm": "Install phonemizer",
   "Áp dụng": "Apply",
-  "Cài thêm thư viện GPU; cần mạng và ít nhất 12 GB trống.": "Also installs the GPU libraries; needs internet and at least 12 GB of free space.",
   "Cài thêm bộ tách âm (khoảng 22 MB, tải từ PyPI).": "Also installs the phonemizer (about 22 MB, from PyPI).",
   "Nhân bản giọng": "Voice cloning",
   "Đang dùng": "In use",
@@ -774,9 +773,14 @@
   "Đối chiếu từng file để chắc gói tải đủ và không bị sửa.": "Checking every file to make sure the package is complete and unmodified.",
   "Cài từ file đã tải": "Install from a downloaded file",
   "Chọn file zip": "Choose zip file",
+  "Tải gói": "Get packages",
+  "Máy có card NVIDIA cần hai gói: gói hỗ trợ GPU (tên có chữ gpu-cu128) và gói mô hình GPU.": "With an NVIDIA card you need two packages: GPU support (gpu-cu128 in the name) and a GPU model.",
   "Chọn thư mục": "Choose folder",
   "Đang kiểm tra gói…": "Checking the package…",
   "Đã cài xong": "Installed",
   "Mạng chậm? Cài từ file đã tải sẵn": "Slow connection? Install from a downloaded file",
-  "Dùng cho gói mô hình và gói hỗ trợ GPU của CIT Voice Studio. Chọn file zip, không cần giải nén, hoặc thư mục chứa nhiều gói để cài một lần. Bước này không cần mạng.": "For CIT Voice Studio model packages and the GPU support package. Choose a zip file (no need to extract it), or a folder with several packages to install them all at once. No internet is needed for this step."
+  "Dùng cho gói mô hình và gói hỗ trợ GPU của CIT Voice Studio. Chọn file zip, không cần giải nén, hoặc thư mục chứa nhiều gói để cài một lần. Bước này không cần mạng.": "For CIT Voice Studio model packages and the GPU support package. Choose a zip file (no need to extract it), or a folder with several packages to install them all at once. No internet is needed for this step.",
+  "Cài thêm thư viện GPU: tải khoảng 3,5 GB, cần ít nhất 12 GB trống.": "Also installs the GPU libraries: about a 3.5 GB download, at least 12 GB of free space needed.",
+  "Đang tải bộ hỗ trợ GPU…": "Downloading GPU support…",
+  "Mạng chậm hay bị đứt cũng không sao, ứng dụng tự tải tiếp. Tắt ứng dụng thì lần sau vẫn tải tiếp từ chỗ dở.": "Slow or dropped connections are fine, the app resumes by itself. If you close the app, the next download continues where it stopped."
 }

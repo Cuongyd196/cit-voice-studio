@@ -221,7 +221,7 @@ MODELS: Tuple[ModelSpec, ...] = (
             RepoFiles(
                 repo=V3_REPO,
                 patterns=("update/*", "*.onnx", "config.json"),
-                markers=("update/config.json", "speaker_encoder.onnx"),
+                markers=("update/model.safetensors", "speaker_encoder.onnx"),
             ),
             RepoFiles(
                 repo=CODEC_REPO_TORCH,

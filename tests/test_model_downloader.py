@@ -324,6 +324,19 @@ def test_chay_goi_gpu_installer_khi_frozen_va_can_torch():
     assert md.get_state()["state"] == "ready"
 
 
+def test_mo_hinh_da_du_thi_cai_gpu_khong_hoi_huggingface():
+    from apps import gpu_installer
+
+    with patch.object(mc, "is_downloaded", return_value=True), \
+         patch.object(md, "_can_tu_cai_gpu_deps", return_value=True), \
+         patch.object(gpu_installer, "install_gpu_deps") as cai, \
+         patch.object(md, "_model_info", side_effect=ConnectionError("bị chặn")), \
+         patch.object(md, "_snapshot_download", side_effect=ConnectionError("bị chặn")):
+        md._chay(_spec_gia(), auto_apply=False, apply_fn=None)
+    cai.assert_called_once()
+    assert md.get_state()["state"] == "ready"
+
+
 def test_cancel_during_gpu_setup_never_applies_model():
     from apps import gpu_installer
     from unittest.mock import Mock

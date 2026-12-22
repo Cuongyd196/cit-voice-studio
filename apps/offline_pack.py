@@ -54,6 +54,11 @@ def locks() -> list[dict]:
             if p["kind"] == "model" or (p["platform"] == here and p["runtime"] == tag)]
 
 
+def gpu_lock() -> Optional[dict]:
+    """Khoá bộ GPU cho đúng máy này; None = hệ điều hành chưa có (cài thẳng bằng uv)."""
+    return next((p for p in locks() if p["kind"] == "gpu"), None)
+
+
 def requirements(lock: dict) -> str:
     """Danh sách cho `uv pip install --require-hashes`: uv tự kiểm lại lần nữa lúc cài."""
     lines = []

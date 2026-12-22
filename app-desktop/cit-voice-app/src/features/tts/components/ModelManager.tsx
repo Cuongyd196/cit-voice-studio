@@ -188,7 +188,7 @@ function ModelRow({
   // Ghi chú ngắn, hiển thị đầy đủ cạnh trạng thái và tự xuống dòng khi cần.
   const ghiChu = [
     model.needs_gpu_setup && !khongChayDuoc
-      ? t("Cài thêm thư viện GPU; cần mạng và ít nhất 12 GB trống.")
+      ? t("Cài thêm thư viện GPU: tải khoảng 3,5 GB, cần ít nhất 12 GB trống.")
       : "",
     model.needs_addon_setup && !khongChayDuoc
       ? t("Cài thêm bộ tách âm (khoảng 22 MB, tải từ PyPI).")

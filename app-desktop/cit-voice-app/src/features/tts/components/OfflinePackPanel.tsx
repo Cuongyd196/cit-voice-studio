@@ -1,7 +1,11 @@
-import { FileArchive, FolderOpen } from "lucide-react";
+import { ExternalLink, FileArchive, FolderOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { t, tServer } from "@/i18n";
 import { desktopApi } from "../desktop-files";
+
+/** Thư mục Google Drive chứa các gói do scripts/make_offline_packs.py tạo. */
+const PACKS_URL =
+  "https://drive.google.com/drive/folders/1GG0JPfWy8E3gc84YRuC_f-wFn4FlIO_6";
 
 interface OfflinePackPanelProps {
   disabled: boolean;
@@ -48,7 +52,20 @@ export function OfflinePackPanel({ disabled, onPick }: OfflinePackPanelProps) {
           "Dùng cho gói mô hình và gói hỗ trợ GPU của CIT Voice Studio. Chọn file zip, không cần giải nén, hoặc thư mục chứa nhiều gói để cài một lần. Bước này không cần mạng."
         )}
       </p>
+      <p>
+        {t(
+          "Máy có card NVIDIA cần hai gói: gói hỗ trợ GPU (tên có chữ gpu-cu128) và gói mô hình GPU."
+        )}
+      </p>
       <div>
+        <a
+          className="model-operation-button"
+          href={PACKS_URL}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <ExternalLink aria-hidden="true" size={14} /> {t("Tải gói")}
+        </a>
         <button
           className="model-operation-button"
           disabled={disabled}
