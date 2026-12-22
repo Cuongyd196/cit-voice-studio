@@ -197,12 +197,14 @@ New in 1.0.9, meant for long texts: fix one sentence without generating everythi
 
 1. In the **Text to speech** tab, open **Advanced options**, turn on **Allow sentence editing**, then generate as usual.
 2. Open **Creations** and click **Edit sentences** on that recording.
-3. Find the sentence. Click **Edit text** to change the words, then **Regenerate**; or click **Regenerate** right away to get a different reading of the same words.
-4. Listen to the new take, then click **Use this take** or **Keep original**. The audio file and the .srt subtitles (if any) are updated to match.
+3. Click **Play from start** to listen in order; the current sentence is highlighted. To hear one sentence at a time, turn off **Play next sentence automatically**.
+4. When you hear a wrong sentence, click **Edit text** to change the words, then **Regenerate**; or click **Regenerate** right away to get a different reading of the same words.
+5. Listen to the new take, then click **Use this take** or **Keep original**. The audio file and the .srt subtitles (if any) are updated to match.
 
 - Turn the switch on **before generating**: recordings made with it off cannot be edited by sentence.
 - With it on, the app reads sentence by sentence and joins the parts, so the rhythm may differ slightly. With it off (the default), speech is generated as in earlier versions.
-- You need the same model that made the recording. After **Use this take**, the old version cannot be restored.
+- You need the same model that made the recording. If you click **Use this take** by mistake, click **Undo** on that sentence to get the old take back (kept for about a day).
+- Shortcuts: **Space** play/stop, **↑ ↓** change sentence, **R** regenerate, **E** edit text, **Enter** use the new take.
 - Kokoro voices read the same way every time, so they only offer **Edit text**.
 
 ### Dubbing from subtitles

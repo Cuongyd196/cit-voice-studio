@@ -165,6 +165,8 @@ export interface UiPrefs {
   /** Ngôn ngữ giao diện; thiếu = chưa chọn, giao diện tự nhận theo máy. */
   language?: UiLanguage;
   playbackSpeed?: number;
+  /** Hộp "Sửa từng câu": tự phát câu tiếp theo; thiếu = bật. */
+  sentenceAutoNext?: boolean;
   silenceDuration?: number;
   /** Công tắc "Ổn định". */
   stableVoice?: boolean;
@@ -1236,6 +1238,8 @@ export async function acceptTerms(apiUrl: string): Promise<void> {
 // Sửa từng câu trong "Bản đã tạo" (apps/web_stream.py, apps/history_store.py)
 // ---------------------------------------------------------------------------
 export interface HistorySegment {
+  /** Còn giữ bản trước lần thay gần nhất. */
+  can_undo?: boolean;
   end: number;
   index: number;
   start: number;
@@ -1292,6 +1296,23 @@ export async function previewHistorySegment(
     throw new Error(await detailOf(response, t("Không đọc lại được câu này.")));
   }
   return localize(await response.json());
+}
+
+export async function undoHistorySegment(
+  apiUrl: string,
+  entryId: string,
+  index: number
+): Promise<HistoryApiEntry> {
+  const response = await fetch(
+    `${clean(apiUrl)}/api/history/${encodeURIComponent(entryId)}/segments/${index}/undo`,
+    { method: "POST" }
+  );
+  if (!response.ok) {
+    throw new Error(
+      await detailOf(response, t("Không hoàn tác được câu này."))
+    );
+  }
+  return localize(await response.json()).entry;
 }
 
 export async function applyHistorySegment(

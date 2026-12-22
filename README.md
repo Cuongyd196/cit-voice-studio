@@ -207,12 +207,14 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 
 1. Trong tab **Đọc văn bản**, mở **Tuỳ chọn nâng cao**, bật **Cho phép sửa từng câu** rồi tạo giọng như bình thường.
 2. Mở **Bản đã tạo**, bấm nút **Sửa từng câu** ở bài đó.
-3. Tìm câu bị sai, bấm **Sửa chữ** để đổi chữ rồi **Đọc lại**, hoặc bấm **Tạo lại** để lấy một cách đọc khác.
-4. Nghe bản mới. Ưng thì bấm **Dùng bản này**, không thì **Giữ bản cũ**. File audio và phụ đề .srt (nếu có) được cập nhật theo.
+3. Bấm **Nghe từ đầu** để nghe lần lượt, câu đang đọc được tô sáng. Muốn nghe riêng từng câu thì tắt **Tự phát câu tiếp theo**.
+4. Gặp câu bị sai, bấm **Sửa chữ** để đổi chữ rồi **Đọc lại**, hoặc bấm **Tạo lại** để lấy một cách đọc khác.
+5. Nghe bản mới. Ưng thì bấm **Dùng bản này**, không thì **Giữ bản cũ**. File audio và phụ đề .srt (nếu có) được cập nhật theo.
 
 - Phải bật **trước khi tạo**; bài tạo lúc tắt công tắc thì không sửa từng câu được.
 - Khi bật, ứng dụng đọc từng câu rồi ghép lại nên nhịp đọc có thể hơi khác. Khi tắt (mặc định), cách đọc như các bản trước.
-- Cần dùng đúng mô hình đã tạo bài đó. Bấm **Dùng bản này** rồi thì không quay lại bản cũ được.
+- Cần dùng đúng mô hình đã tạo bài đó. Lỡ bấm **Dùng bản này** thì bấm **Hoàn tác** ở câu đó để lấy lại bản cũ (giữ được khoảng 1 ngày).
+- Phím tắt: **Space** phát/dừng, **↑ ↓** chuyển câu, **R** tạo lại, **E** sửa chữ, **Enter** dùng bản mới.
 - Giọng Kokoro đọc lần nào cũng như nhau nên không có nút **Tạo lại**, chỉ sửa chữ.
 
 ### Lồng tiếng theo phụ đề (mới ở 1.0.2)

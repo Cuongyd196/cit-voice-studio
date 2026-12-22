@@ -35,3 +35,11 @@ export function pauseOtherAudio(
     }
   }
 }
+
+/** Câu phát kế tiếp trong danh sách đang hiện (đã lọc); hết thì trả null. */
+export function nextSentence<T extends { index: number }>(
+  sentences: readonly T[],
+  index: number
+): T | null {
+  return sentences.find((sentence) => sentence.index > index) ?? null;
+}

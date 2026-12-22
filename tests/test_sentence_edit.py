@@ -114,9 +114,56 @@ def test_doc_lai_mot_cau_roi_giu_chi_doi_dung_cau_do(api, tmp_path):
     assert abs(listed["duration_seconds"] - len(sau) / SR) < 1e-6
     srt = client.get(entry["subtitles_url"]).text
     assert "đã được sửa lại" in srt and "cũng đủ dài" not in srt
-    # Dùng xong thì bỏ file nghe thử, không để rác.
+    # Dùng xong thì bỏ file nghe thử; chỉ còn câu cũ cất lại để hoàn tác.
     assert client.get(prev["audio_url"]).status_code == 404
+    assert len(list((tmp_path / "history").glob(".tmp-*"))) == 1
+
+
+def _thay(client, entry, i, chu):
+    p = client.post(f"/api/history/{entry['id']}/segments/{i}/preview", json={"text": chu}).json()
+    r = client.post(f"/api/history/{entry['id']}/segments/{i}/apply", json={"preview_id": p["preview_id"], "text": chu})
+    assert r.status_code == 200, r.text
+
+
+def test_hoan_tac_tra_lai_y_nguyen_tung_buoc(api, tmp_path):
+    client, _ = api
+    entry = _tao(client, subtitles=True)
+    url = f"/api/history/{entry['id']}/segments"
+
+    def chup():
+        body = client.get(url).json()["segments"]
+        return (_audio(client, entry).tolist(), [(s["text"], s["start"], s["end"]) for s in body],
+                client.get("/api/history").json()["entries"][0]["text"], client.get(entry["subtitles_url"]).text)
+
+    goc = chup()
+    assert not any(s["can_undo"] for s in client.get(url).json()["segments"])
+    _thay(client, entry, 1, "Câu thứ hai sửa lần một, dài hơn hẳn trước đây.")
+    lan1 = chup()
+    _thay(client, entry, 0, "Câu đầu cũng sửa lại.")   # câu khác dời chỗ câu 1
+    _thay(client, entry, 1, "Câu hai lần hai.")
+    assert [s["can_undo"] for s in client.get(url).json()["segments"]] == [True, True, False]
+    assert client.post(f"{url}/1/undo").status_code == 200
+    assert client.post(f"{url}/0/undo").status_code == 200
+    assert chup() == lan1
+    assert client.post(f"{url}/1/undo").status_code == 200
+    assert chup() == goc
+    assert client.post(f"{url}/1/undo").status_code == 409
+    assert client.post(f"{url}/9/undo").status_code == 404
     assert not list((tmp_path / "history").glob(".tmp-*"))
+
+
+def test_het_ban_cu_thi_khong_hoan_tac_va_xoa_muc_xoa_ca_ban_cu(api, tmp_path):
+    client, _ = api
+    entry = _tao(client)
+    _thay(client, entry, 0, "Câu đầu sửa lại.")
+    _thay(client, entry, 2, "Câu cuối sửa lại.")
+    url = f"/api/history/{entry['id']}/segments"
+    cu = hs.read_segments(entry["id"])[1]["segments"][0]["undo"][-1]["id"]
+    hs.preview_path(cu).unlink()
+    assert client.get(url).json()["segments"][0]["can_undo"] is False
+    assert client.post(f"{url}/0/undo").status_code == 409
+    client.delete(f"/api/history/{entry['id']}")
+    assert not list((tmp_path / "history").glob("*.wav")) and not list((tmp_path / "history").glob(".tmp-*"))
 
 
 def test_doc_lai_giu_chu_cu_khi_khong_sua(api):
@@ -273,7 +320,7 @@ def test_giu_cau_khi_trinh_duyet_dang_phat_bai_dai(api, may_chu_that):
                         json={"preview_id": prev["preview_id"], "text": prev["text"]})
         assert r.status_code == 200, r.text
     assert sf.info(str(path)).frames == truoc   # cùng chữ: cùng độ dài
-    assert not list(path.parent.glob(hs._TEMP_PREFIX + "*"))
+    assert len(list(path.parent.glob(hs._TEMP_PREFIX + "*"))) == 1   # câu cũ, để hoàn tác
 
 
 def test_xoa_muc_dang_phat_khong_de_lai_file(api, may_chu_that):

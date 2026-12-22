@@ -1628,7 +1628,8 @@ def history_segments(entry_id: str):
         # Kokoro đọc lần nào cũng y hệt: đọc lại mà không sửa chữ là vô ích.
         "can_vary": current_model_info.get("supports_seed") is not False,
         "segments": [
-            {"index": i, "text": s["text"], "start": round(s["start"] / sr, 3), "end": round(s["end"] / sr, 3)}
+            {"index": i, "text": s["text"], "start": round(s["start"] / sr, 3), "end": round(s["end"] / sr, 3),
+             "can_undo": history_store.can_undo(s)}
             for i, s in enumerate(meta["segments"])
         ],
     }
@@ -1692,6 +1693,12 @@ def history_segment_apply(entry_id: str, index: int, req: SegmentApplyReq):
     _, meta = history_store.read_segments(entry_id)
     text = _segment_text(meta, index, req.text)
     return {"entry": history_store.replace_segment(entry_id, index, req.preview_id, text)}
+
+
+@app.post("/api/history/{entry_id}/segments/{index}/undo", include_in_schema=False)
+def history_segment_undo(entry_id: str, index: int):
+    """Trả câu về bản trước lần "Dùng bản này" gần nhất (không cần mô hình)."""
+    return {"entry": history_store.undo_segment(entry_id, index)}
 
 
 class SrtParseReq(BaseModel):

@@ -211,6 +211,7 @@ export const TtsStudio: React.FC = () => {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   // Mục đang mở hộp thoại "Sửa từng câu".
   const [sentenceItem, setSentenceItem] = useState<HistoryEntry | null>(null);
+  const [sentenceAutoNext, setSentenceAutoNext] = useState(true);
   const closeSentenceEditor = useCallback(() => setSentenceItem(null), []);
   // Tao kem phu de .srt (doc theo tung cau de do moc thoi gian that).
   const [withSubtitles, setWithSubtitles] = useState(false);
@@ -279,11 +280,13 @@ export const TtsStudio: React.FC = () => {
           withSubtitles: savedSubtitles,
           allowSentenceEdit: savedSentenceEdit,
           stableVoice: savedStable,
+          sentenceAutoNext: savedAutoNext,
           ...rest
         } = prefs;
         setWithSubtitles(savedSubtitles ?? false);
         setAllowSentenceEdit(savedSentenceEdit ?? false);
         setStableVoice(savedStable ?? false);
+        setSentenceAutoNext(savedAutoNext ?? true);
         if (Object.keys(rest).length > 0) {
           setSettings((prev) => {
             const next = { ...prev, ...rest };
@@ -1342,7 +1345,12 @@ export const TtsStudio: React.FC = () => {
         {sentenceItem && (
           <SentenceEditor
             apiUrl={settings.apiUrl}
+            autoNext={sentenceAutoNext}
             item={sentenceItem}
+            onAutoNextChange={(on) => {
+              setSentenceAutoNext(on);
+              persistUiPrefs({ sentenceAutoNext: on });
+            }}
             onClose={closeSentenceEditor}
             onUpdated={handleSentenceUpdated}
           />

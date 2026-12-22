@@ -19,7 +19,7 @@ const outputText = compiled.replace(
   'import { t } from "@/i18n";',
   "const t = (text) => text;"
 );
-const { toggleAudioPlayback, pauseOtherAudio } = await import(
+const { toggleAudioPlayback, pauseOtherAudio, nextSentence } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
@@ -132,4 +132,12 @@ test("Lỗi trình duyệt từ chối phát không tạo unhandled rejection", 
   } finally {
     console.warn = originalWarn;
   }
+});
+
+test("Câu tiếp theo lấy trong danh sách đang lọc, hết thì dừng", () => {
+  const filtered = [{ index: 1 }, { index: 4 }];
+  assert.equal(nextSentence(filtered, 1).index, 4);
+  assert.equal(nextSentence(filtered, 2).index, 4);
+  assert.equal(nextSentence(filtered, 4), null);
+  assert.equal(nextSentence([], 0), null);
 });
