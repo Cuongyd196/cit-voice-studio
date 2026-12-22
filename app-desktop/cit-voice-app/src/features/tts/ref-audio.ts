@@ -85,9 +85,9 @@ function mapSpeech(samples: Float32Array, frame: number): SpeechMap {
   }
   const noise = quantile(levels, 0.1);
   const peak = quantile(levels, 0.95);
-  // Trên ồn nền 10 dB, không thấp hơn đỉnh quá 35 dB; nhưng luôn dưới đỉnh
+  // Trên ồn nền 10 dB, không thấp hơn đỉnh quá 25 dB; nhưng luôn dưới đỉnh
   // 6 dB để bản thu toàn tiếng nói (ồn nền = đỉnh) vẫn nhận ra.
-  const threshold = Math.min(Math.max(noise + 10, peak - 35, -60), peak - 6);
+  const threshold = Math.min(Math.max(noise + 10, peak - 25, -60), peak - 6);
 
   const phrases: FrameSpan[] = [];
   const addRun = (from: number, to: number) => {
@@ -217,6 +217,31 @@ export function bestSelection(
   const start = Math.max(0, best[0] * frameSeconds - LEAD_SECONDS);
   const end = Math.min(duration, best[1] * frameSeconds + TAIL_SECONDS);
   return clampSelection({ start, length: end - start }, duration);
+}
+
+/** Các cụm nói ``[đầu, cuối]`` (giây) trong bản thu. */
+export function speechSpans(
+  samples: Float32Array,
+  sampleRate: number
+): [number, number][] {
+  const frame = Math.max(1, Math.round(FRAME_SECONDS * sampleRate));
+  const seconds = frame / sampleRate;
+  return mapSpeech(samples, frame).phrases.map(([from, to]) => [
+    from * seconds,
+    to * seconds,
+  ]);
+}
+
+/** Số giây có tiếng nói nằm trong đoạn chọn. */
+export function speechSecondsIn(
+  spans: [number, number][],
+  { start, length }: RefSelection
+): number {
+  return spans.reduce(
+    (sum, [from, to]) =>
+      sum + Math.max(0, Math.min(to, start + length) - Math.max(from, start)),
+    0
+  );
 }
 
 /**

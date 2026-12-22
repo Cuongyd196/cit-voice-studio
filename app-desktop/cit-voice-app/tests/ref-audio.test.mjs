@@ -204,3 +204,18 @@ test("tiếng bấm chuột lúc bắt đầu thu không bị tính là lời n�
   const sel = ref.bestSelection(s, SR);
   assert.ok(Math.abs(sel.start - 1.4) < 0.1, `start=${sel.start}`);
 });
+
+test("tiếng nền to lúc mới thu rồi nhỏ dần không bị tính là lời nói", () => {
+  const s = new Float32Array(5 * SR);
+  let seed = 7;
+  for (let i = 0; i < s.length; i++) {
+    seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+    const db = -47 - 18 * Math.min(1, i / (3.5 * SR));
+    s[i] = 3.4 * (seed / 2_147_483_648 - 0.5) * 10 ** (db / 20);
+  }
+  speak(s, 1.4, 2.9, 0.15);
+  const sel = ref.bestSelection(s, SR);
+  assert.ok(Math.abs(sel.start - 1.3) < 0.1, `start=${sel.start}`);
+  const speech = ref.speechSecondsIn(ref.speechSpans(s, SR), sel);
+  assert.ok(Math.abs(speech - 1.5) < 0.1, `speech=${speech}`);
+});

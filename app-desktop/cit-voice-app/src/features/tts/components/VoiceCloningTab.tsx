@@ -37,6 +37,7 @@ import {
 import type { HistoryEntry } from "../types";
 import { useCaretInsert } from "../use-caret-insert";
 import { EmotionBar } from "./EmotionBar";
+import { type MicIssue, MicIssueNotice, micIssueFrom } from "./MicIssueNotice";
 import { ReferenceTrimmer } from "./ReferenceTrimmer";
 
 const errorText = (err: unknown, fallback: string) =>
@@ -80,7 +81,7 @@ function refWarningText(code: string): string {
   switch (code) {
     case "too_short":
       return t(
-        "Đoạn mẫu có ít hơn 3 giây tiếng nói nên giọng có thể không giống. Nên đọc liền 6–10 giây."
+        "Đoạn mẫu có ít hơn 3 giây tiếng nói nên giọng có thể không giống. Nên đọc liền 3–8 giây."
       );
     case "noisy":
       return t(
@@ -196,6 +197,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
     }
   }, []);
 
+  const [micIssue, setMicIssue] = useState<MicIssue | null>(null);
   const refreshMicrophones = useCallback(async () => {
     try {
       setMicDevices(await listMicrophones());
@@ -210,19 +212,27 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
     }
     refreshMicrophones();
     const media = navigator.mediaDevices;
-    media?.addEventListener?.("devicechange", refreshMicrophones);
-    return () =>
-      media?.removeEventListener?.("devicechange", refreshMicrophones);
+    // Vừa cắm hay rút micro: lỗi cũ không còn đúng nữa.
+    const onDeviceChange = () => {
+      setMicIssue(null);
+      refreshMicrophones();
+    };
+    media?.addEventListener?.("devicechange", onDeviceChange);
+    return () => media?.removeEventListener?.("devicechange", onDeviceChange);
   }, [isActive, refreshMicrophones]);
 
   // Chưa cấp quyền micro thì chưa có danh sách: bấm vào ô chọn sẽ xin quyền
   // (mở micro một thoáng rồi tắt ngay) để đọc tên các micro.
   const [isListingMics, setIsListingMics] = useState(false);
+  // Bấm chuột vào ô chọn gây cả pointerdown lẫn focus: ref chặn việc hỏi quyền hai lần.
+  const listingRef = useRef(false);
   const unlockMicrophones = async () => {
-    if (micDevices.length > 0 || isListingMics) {
+    if (micDevices.length > 0 || listingRef.current) {
       return;
     }
+    listingRef.current = true;
     setIsListingMics(true);
+    setMicIssue(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       for (const track of stream.getTracks()) {
@@ -230,13 +240,9 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       }
       await refreshMicrophones();
     } catch (err) {
-      setErrorMessage(
-        t(
-          "Không mở được micro: {0}. Hãy cho phép ứng dụng dùng micro trong cài đặt quyền riêng tư của hệ điều hành.",
-          errorText(err, String(err))
-        )
-      );
+      setMicIssue(micIssueFrom(err));
     } finally {
+      listingRef.current = false;
       setIsListingMics(false);
     }
   };
@@ -372,6 +378,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
   };
 
   const startRecording = async () => {
+    setMicIssue(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         // Danh sách chưa tải (chưa cấp quyền) thì vẫn ưu tiên micro đã lưu;
@@ -411,12 +418,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
         1000
       );
     } catch (err) {
-      setErrorMessage(
-        t(
-          "Không mở được micro: {0}. Hãy cho phép ứng dụng dùng micro trong cài đặt quyền riêng tư của hệ điều hành.",
-          errorText(err, String(err))
-        )
-      );
+      setMicIssue(micIssueFrom(err));
     }
   };
 
@@ -679,9 +681,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                   )}
                 </p>
                 <p className="text-[12px] text-muted-foreground">
-                  {t(
-                    "Đọc tự nhiên 6–20 giây ở nơi yên tĩnh. Đọc dài hơn câu trên cũng được, app tự chọn đoạn rõ nhất."
-                  )}
+                  {t("Đọc tự nhiên 3–8 giây ở nơi yên tĩnh.")}
                 </p>
                 <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
                   <Mic aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
@@ -707,6 +707,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                     ))}
                   </select>
                 </label>
+                {micIssue && <MicIssueNotice issue={micIssue} />}
               </>
             )}
             {reference && selection && (

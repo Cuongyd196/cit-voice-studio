@@ -30,6 +30,9 @@ interface DesktopApi {
     success: boolean;
   }>;
   get_save_settings: () => Promise<SaveSettings>;
+  open_mic_settings?: (
+    page: "privacy" | "sound"
+  ) => Promise<{ error?: string; success: boolean }>;
   open_saved: (
     path: string,
     reveal: boolean

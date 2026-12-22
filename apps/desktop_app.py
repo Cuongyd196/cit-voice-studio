@@ -605,6 +605,27 @@ class DesktopApi:
         return {"success": True, "folder": result if isinstance(result, str) else result[0]}
 
 
+    def open_mic_settings(self, page: str = "privacy") -> dict:
+        """Mở trang cài đặt micro của hệ điều hành: "privacy" (quyền) hoặc "sound" (thiết bị)."""
+        pages = {
+            "win32": {"privacy": "ms-settings:privacy-microphone", "sound": "ms-settings:sound"},
+            "darwin": {
+                "privacy": "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+                "sound": "x-apple.systempreferences:com.apple.preference.sound",
+            },
+        }.get(sys.platform, {})
+        if page not in pages:
+            return {"success": False, "error": "Hãy mở cài đặt âm thanh của hệ điều hành."}
+        try:
+            if sys.platform == "win32":
+                os.startfile(pages[page])
+            else:
+                import subprocess
+                subprocess.Popen(["open", pages[page]])
+            return {"success": True}
+        except OSError as e:
+            return {"success": False, "error": str(e)}
+
     def choose_offline_pack(self, folder: bool = False) -> dict:
         """Chọn gói mô hình hoặc gói GPU đã tải sẵn (file zip hoặc thư mục); chỉ trả đường dẫn."""
         if not self._window:
@@ -617,6 +638,66 @@ class DesktopApi:
         if not result:
             return {"success": False, "cancelled": True}
         return {"success": True, "path": result if isinstance(result, str) else result[0]}
+
+
+def _ask_microphone(owner: int = 0) -> bool:
+    """Hộp Có/Không gốc của Windows, hỏi trước khi app dùng micro."""
+    import ctypes
+
+    MB_YESNO, MB_ICONQUESTION, IDYES = 0x04, 0x20, 6
+    return ctypes.windll.user32.MessageBoxW(
+        owner,
+        _msg("Cho phép CIT Voice Studio dùng micro để thu giọng mẫu?\n\n"
+             "Bản thu chỉ nằm trên máy của bạn.",
+             "Allow CIT Voice Studio to use the microphone to record a voice sample?\n\n"
+             "The recording stays on your computer."),
+        "CIT Voice Studio", MB_YESNO | MB_ICONQUESTION) == IDYES
+
+
+def _install_mic_prompt(window) -> None:
+    """Tự hỏi quyền micro thay cho hộp mặc định của WebView2.
+
+    Hộp mặc định nhớ lựa chọn "Chặn": bấm Thu âm lần sau báo lỗi ngay mà không hỏi lại,
+    phải tắt app mới gỡ được. Ở đây chỉ nhớ khi người dùng đồng ý (tới lúc tắt app).
+    """
+    from Microsoft.Web.WebView2.Core import (
+        CoreWebView2PermissionKind as Kind, CoreWebView2PermissionState as State)
+    from System import Action
+
+    form = window.native
+
+    def on_request(_sender, args):
+        if args.PermissionKind != Kind.Microphone or not str(args.Uri).startswith(BACKEND_URL):
+            return
+        # Không mở hộp thoại ngay trong sự kiện (WebView2 cấm vòng lặp lồng nhau): hoãn
+        # lại, hỏi ở luồng khác rồi trả lời trên luồng giao diện.
+        deferral = args.GetDeferral()
+        owner = form.Handle.ToInt64()
+
+        def ask():
+            try:
+                allowed = _ask_microphone(owner)
+            except Exception as e:
+                log(f"[Micro] Không hỏi được quyền: {e}")
+                allowed = False
+
+            def answer():
+                try:
+                    args.State = State.Allow if allowed else State.Deny
+                    if hasattr(args, "SavesInProfile"):
+                        args.SavesInProfile = allowed
+                finally:
+                    deferral.Complete()
+
+            form.BeginInvoke(Action(answer))
+
+        threading.Thread(target=ask, daemon=True).start()
+
+    def attach():
+        # CoreWebView2 chỉ truy cập được từ luồng giao diện.
+        form.browser.webview.CoreWebView2.PermissionRequested += on_request
+
+    form.Invoke(Action(attach))
 
 
 def _run_in_browser(reason=None) -> None:
@@ -880,6 +961,10 @@ def main():
             window.show()
             if sys.platform == "win32":
                 _instance.on_activate = lambda: bring_window_to_front(WINDOW_TITLE)
+                try:
+                    _install_mic_prompt(window)
+                except Exception as e:  # vẫn còn hộp hỏi mặc định của WebView2
+                    log(f"[Micro] Dùng hộp hỏi quyền mặc định: {e}")
 
         def reveal_fallback():
             # Do not leave a hidden app behind if WebView2 never signals loaded.

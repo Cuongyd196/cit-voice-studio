@@ -1,14 +1,17 @@
 import { Wand2 } from "lucide-react";
 import type React from "react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "@/i18n";
 import {
   bestSelection,
   clampSelection,
   computePeaks,
   moveSelectionEdge,
+  REF_MIN_SECONDS,
   REF_USED_SECONDS,
   type RefSelection,
+  speechSecondsIn,
+  speechSpans,
 } from "../ref-audio";
 
 interface ReferenceTrimmerProps {
@@ -48,6 +51,23 @@ export const ReferenceTrimmer: React.FC<ReferenceTrimmerProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<{ mode: DragMode; offset: number } | null>(null);
   const duration = samples.length / sampleRate;
+  const spans = useMemo(
+    () => speechSpans(samples, sampleRate),
+    [samples, sampleRate]
+  );
+  // Báo kết quả của nút tự chọn; chỉnh tay sau đó thì lời báo hết đúng và tự ẩn.
+  const [picked, setPicked] = useState<{
+    selection: RefSelection;
+    unchanged: boolean;
+  } | null>(null);
+  const pickBest = () => {
+    const best = bestSelection(samples, sampleRate);
+    const unchanged =
+      Math.abs(best.start - selection.start) < 0.05 &&
+      Math.abs(best.length - selection.length) < 0.05;
+    setPicked({ selection: best, unchanged });
+    onChange(best);
+  };
   const peaks = useMemo(() => computePeaks(samples, PEAK_BUCKETS), [samples]);
 
   // Vẽ lại theo kích thước thật của khung (và mật độ điểm ảnh), màu lấy từ CSS
@@ -225,12 +245,29 @@ export const ReferenceTrimmer: React.FC<ReferenceTrimmerProps> = ({
       <button
         className="flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 py-1 font-semibold text-foreground text-xs hover:bg-secondary/70 disabled:opacity-50"
         disabled={disabled}
-        onClick={() => onChange(bestSelection(samples, sampleRate))}
+        onClick={pickBest}
         type="button"
       >
         <Wand2 aria-hidden="true" className="h-3.5 w-3.5 text-brand-500" />
         {t("Tự chọn đoạn tốt nhất")}
       </button>
+      {picked?.selection === selection && (
+        <p
+          className="text-[12px] text-brand-700 dark:text-brand-300"
+          role="status"
+        >
+          {picked.unchanged
+            ? t("Đoạn đang chọn đã là đoạn tốt nhất.")
+            : t("Đã chọn đoạn {0} – {1}.", fmt(selection.start), fmt(end))}
+        </p>
+      )}
+      {!disabled && speechSecondsIn(spans, selection) < REF_MIN_SECONDS && (
+        <p className="text-[12px] text-amber-700 dark:text-amber-300">
+          {t(
+            "Đoạn mẫu có ít hơn 3 giây tiếng nói nên giọng có thể không giống. Nên đọc liền 3–8 giây."
+          )}
+        </p>
+      )}
       <p className="text-[12px] text-muted-foreground">
         {t(
           "Độ dài đoạn chọn: {0}. Kéo hai mép trên dạng sóng để chọn đúng phần có tiếng nói.",
