@@ -472,6 +472,8 @@ class DesktopApi:
             file_types = ("Audio WAV (*.wav)", "All files (*.*)")
         elif file_ext == ".txt":
             file_types = ("Text File (*.txt)", "All files (*.*)")
+        elif file_ext == ".xlsx":
+            file_types = ("Excel (*.xlsx)", "All files (*.*)")
         elif file_ext == ".zip":
             file_types = ("ZIP (*.zip)", "All files (*.*)")
         else:

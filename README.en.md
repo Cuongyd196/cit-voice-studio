@@ -134,8 +134,8 @@ The Linux and macOS packages include a detailed `HUONG-DAN.txt` guide (in Vietna
 - **Emotion tags** inside a sentence: `[chuckle]`, `[sigh]`, `[clear throat]` (the Vietnamese forms `[cười]`, `[thở dài]`, `[hắng giọng]` work too).
 - **Pause tags** for an exact silence: `[pause 2s]`, `[pause 500ms]` (up to 10 seconds each; the Vietnamese form `[nghỉ 2s]` works too).
 - **Pronunciation dictionary**: set how abbreviations or names the model gets wrong should be read, e.g. `KTX` → "ký túc xá", `SGK` → "sách giáo khoa". Open it with the **Dictionary** button above the editor; it is saved and used for every run.
-- **Import/export the dictionary as CSV** (opens in Excel, sample file included), with paging for long dictionaries.
-- **Ready-made dictionary** (optional): [tu-dien-viet-tat-va-cong-nghe.csv](docs/tu-dien/tu-dien-viet-tat-va-cong-nghe.csv) has 18 Vietnamese abbreviations and tech words the Vietnamese models often misread (UBND, TP.HCM, CSGT, VNĐ, Zalo, ChatGPT, GB, CPU, PDF…). Download it, then **Dictionary** → **Import CSV**; existing words are updated.
+- **Import/export the dictionary as an Excel file**: a sample file with instructions is included (**Sample file** in the Dictionary window); CSV files can still be imported.
+- **Ready-made words** (optional): press **Dictionary** → **Ready-made words** to add 18 Vietnamese abbreviations and tech words the Vietnamese models often misread (UBND, TP.HCM, CSGT, VNĐ, Zalo, ChatGPT, GB, CPU, PDF…). Readings you set yourself are kept. Version 1.1.0 and earlier do not have this button: download the [CSV file](docs/tu-dien/tu-dien-viet-tat-va-cong-nghe.csv) and press **Import CSV**.
 
 ### Foreign-language voices with Supertonic 3
 - Download **Supertonic 3** (~400 MB) in **Settings → AI models** to read **31 languages**: English, Japanese, Korean, French, German, Spanish, Russian, Arabic… (no Chinese) with 10 male and female voices.

@@ -143,8 +143,8 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 - **Thẻ cảm xúc** chèn ngay trong câu: `[cười]`, `[thở dài]`, `[hắng giọng]`.
 - **Thẻ nghỉ** tạo khoảng lặng dài đúng như ý: `[nghỉ 2s]`, `[nghỉ 500ms]` (tối đa 10 giây mỗi thẻ).
 - **Từ điển phát âm**: tự đặt cách đọc cho từ viết tắt hay tên riêng mà máy đọc sai, ví dụ `KTX` → "ký túc xá", `SGK` → "sách giáo khoa". Mở bằng nút **Từ điển** trên khung soạn thảo; từ điển được lưu lại và dùng cho mọi lần tạo giọng.
-- Từ 1.0.4: **nhập/xuất từ điển bằng file CSV** (mở được bằng Excel, có file mẫu để tải về) và chia trang khi từ điển dài.
-- **Bộ từ điển soạn sẵn** (tuỳ chọn): [tu-dien-viet-tat-va-cong-nghe.csv](docs/tu-dien/tu-dien-viet-tat-va-cong-nghe.csv) gồm 18 từ viết tắt và từ công nghệ hay bị đọc sai (UBND, TP.HCM, CSGT, VNĐ, Zalo, ChatGPT, GB, CPU, PDF…). Tải file về rồi bấm **Từ điển** → **Nhập CSV**; từ đã có sẽ được cập nhật. Sửa cách đọc trong file theo ý mình trước khi nhập cũng được.
+- **Nhập/xuất từ điển bằng file Excel**: có file mẫu kèm hướng dẫn điền (bấm **File mẫu** trong hộp Từ điển); vẫn nhập được file CSV.
+- **Bộ từ có sẵn** (tuỳ chọn): bấm **Từ điển** → **Bộ từ có sẵn** để thêm ngay 18 từ viết tắt và từ công nghệ hay bị đọc sai (UBND, TP.HCM, CSGT, VNĐ, Zalo, ChatGPT, GB, CPU, PDF…). Từ bạn đã tự đặt cách đọc thì giữ nguyên. Bản 1.1.0 trở về trước chưa có nút này: tải [file CSV](docs/tu-dien/tu-dien-viet-tat-va-cong-nghe.csv) rồi bấm **Nhập CSV**.
 
 ### Giọng nước ngoài (mới ở 1.0.3)
 - Tải thêm mô hình **Supertonic 3** (~400 MB) trong **Cài đặt → Mô hình AI** để đọc **31 ngôn ngữ**: Anh, Nhật, Hàn, Pháp, Đức, Tây Ban Nha, Nga, Ả Rập… (chưa có tiếng Trung) với 10 giọng nam nữ.

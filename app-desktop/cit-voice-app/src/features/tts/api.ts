@@ -242,6 +242,40 @@ export function savePronunciations(
   });
 }
 
+/** File Excel của danh sách từ, kèm trang hướng dẫn điền. */
+export async function dictionaryToXlsx(
+  apiUrl: string,
+  entries: PronunciationEntry[]
+): Promise<Blob> {
+  const res = await fetch(`${clean(apiUrl)}/api/pronunciations/export-xlsx`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ entries }),
+  });
+  if (!res.ok) {
+    throw new Error(res.statusText);
+  }
+  return res.blob();
+}
+
+/** Các dòng của file Excel, chưa kiểm tra nội dung. */
+export async function readDictionaryXlsx(
+  apiUrl: string,
+  file: File
+): Promise<string[][]> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${clean(apiUrl)}/api/pronunciations/read-xlsx`, {
+    method: "POST",
+    body: form,
+  });
+  const body = localize(await res.json().catch(() => null));
+  if (!res.ok) {
+    throw new Error(body?.detail || res.statusText);
+  }
+  return body.rows;
+}
+
 /** Văn bản sau khi thay theo `entries` (bản nháp chưa lưu). */
 export async function previewPronunciations(
   apiUrl: string,

@@ -2,6 +2,7 @@ import {
   AlertCircle,
   ArrowRight,
   BookOpen,
+  BookPlus,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -21,19 +22,21 @@ import type React from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { t } from "@/i18n";
 import {
+  dictionaryToXlsx,
   fetchPronunciations,
   type PronunciationEntry,
   previewPronunciations,
+  readDictionaryXlsx,
   savePronunciations,
   synthesizeSpeech,
 } from "../api";
 import { downloadBlobAsFile } from "../audio-engine";
 import {
-  dictionaryToCsv,
   MAX_ENTRIES,
-  parseDictionaryCsv,
-  SAMPLE_DICTIONARY_ROWS,
-  toCsv,
+  parseCsv,
+  parseDictionaryRows,
+  SAMPLE_ENTRIES,
+  STARTER_ENTRIES,
 } from "../pronunciation-csv";
 import { readTextFile } from "../read-text-file";
 
@@ -63,10 +66,9 @@ const toEntries = (rows: Row[]): PronunciationEntry[] =>
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-const csvBlob = (content: string) =>
-  new Blob([content], { type: "text/csv;charset=utf-8" });
+const EXCEL_FILE = /\.xls[xm]?$/i;
 
-/** Gộp mục nhập từ CSV vào bản nháp: trùng từ gốc thì cập nhật, còn lại thêm lên đầu. */
+/** Gộp mục nhập từ file vào bản nháp: trùng từ gốc thì cập nhật, còn lại thêm lên đầu. */
 function mergeRows(rows: Row[], imported: PronunciationEntry[]) {
   const byWord = new Map(imported.map((e) => [e.word, e]));
   let updated = 0;
@@ -219,13 +221,50 @@ function Notice({ text, tone }: { text: string; tone: Tone }) {
   );
 }
 
-/** Nạp CSV vào bản nháp; lỗi thì trả lại nguyên `current` kèm lý do. */
-function importCsv(
+interface DraftChange {
+  message: string;
+  rows: Row[];
+  tone: Tone;
+}
+
+/** Thêm bộ từ có sẵn; từ người dùng đã đặt cách đọc thì giữ nguyên. */
+function addStarter(current: Row[]): DraftChange {
+  const have = new Set(current.map((r) => r.word.trim().toLowerCase()));
+  const missing = STARTER_ENTRIES.filter(
+    (e) => !have.has(e.word.toLowerCase())
+  );
+  if (missing.length === 0) {
+    return {
+      rows: current,
+      message: t("Từ điển đã có đủ các từ trong bộ có sẵn."),
+      tone: "info",
+    };
+  }
+  const rows = [...toRows(missing), ...current];
+  if (toEntries(rows).length > MAX_ENTRIES) {
+    return {
+      rows: current,
+      message: t("Từ điển tối đa {0} mục, không thêm được nữa.", MAX_ENTRIES),
+      tone: "error",
+    };
+  }
+  return {
+    rows,
+    message: t(
+      'Đã thêm {0} từ có sẵn, giữ nguyên các từ bạn đã có. Bấm "Lưu từ điển" để áp dụng.',
+      missing.length
+    ),
+    tone: "info",
+  };
+}
+
+/** Nạp các dòng của file vào bản nháp; lỗi thì trả lại nguyên `current` kèm lý do. */
+function importRows(
   current: Row[],
-  text: string,
+  table: string[][],
   filename: string
-): { message: string; rows: Row[]; tone: Tone } {
-  const { entries: imported, skipped } = parseDictionaryCsv(text);
+): DraftChange {
+  const { entries: imported, skipped } = parseDictionaryRows(table);
   if (imported.length === 0) {
     return {
       rows: current,
@@ -252,20 +291,26 @@ function importCsv(
   };
 }
 
-interface DictionaryCsvToolsProps {
+interface DictionaryFileToolsProps {
+  apiUrl: string;
   disabled: boolean;
   entries: PronunciationEntry[];
-  onImport: (text: string, filename: string) => void;
+  onAddStarter: () => void;
+  onImport: (table: string[][], filename: string) => void;
   onNotify: (text: string, tone: Tone) => void;
+  onSample: () => void;
 }
 
-/** Nhập/xuất từ điển dạng CSV (soạn bằng Excel) và tải file mẫu. */
-function DictionaryCsvTools({
+/** Nhập/xuất từ điển bằng Excel, thêm bộ từ có sẵn và tải file mẫu. */
+function DictionaryFileTools({
+  apiUrl,
   disabled,
   entries,
+  onAddStarter,
   onImport,
   onNotify,
-}: DictionaryCsvToolsProps) {
+  onSample,
+}: DictionaryFileToolsProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const handleFile = async (file: File | undefined) => {
@@ -276,26 +321,33 @@ function DictionaryCsvTools({
       return;
     }
     try {
-      onImport(await readTextFile(file), file.name);
+      const table = EXCEL_FILE.test(file.name)
+        ? await readDictionaryXlsx(apiUrl, file)
+        : parseCsv(await readTextFile(file));
+      onImport(table, file.name);
     } catch (e) {
       onNotify(t("Không đọc được file: {0}", errorText(e)), "error");
     }
   };
 
   const handleExport = async () => {
-    const done = await downloadBlobAsFile(
-      csvBlob(dictionaryToCsv(entries)),
-      "tu-dien-phat-am.csv"
-    );
-    if (done) {
-      onNotify(t("Đã xuất {0} mục ra file CSV.", entries.length), "success");
+    try {
+      const blob = await dictionaryToXlsx(apiUrl, entries);
+      if (await downloadBlobAsFile(blob, "tu-dien-phat-am.xlsx")) {
+        onNotify(
+          t("Đã xuất {0} mục ra file Excel.", entries.length),
+          "success"
+        );
+      }
+    } catch (e) {
+      onNotify(t("Không xuất được file: {0}", errorText(e)), "error");
     }
   };
 
   return (
     <div className="dictionary-io">
       <input
-        accept=".csv,text/csv"
+        accept=".xlsx,.xls,.csv"
         className="hidden"
         onChange={(e) => handleFile(e.target.files?.[0])}
         ref={inputRef}
@@ -303,39 +355,47 @@ function DictionaryCsvTools({
       />
       <button
         disabled={disabled}
-        onClick={() => inputRef.current?.click()}
-        title={t("Nạp từ điển từ file CSV (Excel). Từ đã có sẽ được cập nhật.")}
+        onClick={onAddStarter}
+        title={t(
+          "Thêm ngay {0} từ hay bị đọc sai: UBND, TP.HCM, Zalo, ChatGPT, GB, PDF…",
+          STARTER_ENTRIES.length
+        )}
         type="button"
       >
-        <FileUp size={15} /> {t("Nhập CSV")}
+        <BookPlus size={15} /> {t("Bộ từ có sẵn")}
+      </button>
+      <button
+        onClick={onSample}
+        title={t("Tải file Excel mẫu có sẵn vài từ và hướng dẫn điền")}
+        type="button"
+      >
+        <Download size={15} /> {t("File mẫu")}
+      </button>
+      <button
+        disabled={disabled}
+        onClick={() => inputRef.current?.click()}
+        title={t(
+          "Nạp từ điển từ file Excel hoặc CSV. Từ đã có sẽ được cập nhật."
+        )}
+        type="button"
+      >
+        <FileUp size={15} /> {t("Nhập file")}
       </button>
       <button
         disabled={disabled || entries.length === 0}
         onClick={handleExport}
         title={t(
-          "Lưu danh sách từ ra file CSV để sửa trong Excel hoặc chuyển sang máy khác"
+          "Lưu danh sách từ ra file Excel để sửa hoặc chuyển sang máy khác"
         )}
         type="button"
       >
-        <FileDown size={15} /> {t("Xuất CSV")}
-      </button>
-      <button
-        onClick={() =>
-          downloadBlobAsFile(
-            csvBlob(toCsv(SAMPLE_DICTIONARY_ROWS)),
-            "tu-dien-phat-am-mau.csv"
-          )
-        }
-        title={t("Tải file CSV mẫu có sẵn vài từ để xem cách điền")}
-        type="button"
-      >
-        <Download size={15} /> {t("File mẫu")}
+        <FileDown size={15} /> {t("Xuất Excel")}
       </button>
     </div>
   );
 }
 
-// Mỗi trang 20 dòng: danh sách dài (nhập từ CSV) vẫn dễ nhìn và không giật khi gõ.
+// Mỗi trang 20 dòng: danh sách dài (nhập từ file) vẫn dễ nhìn và không giật khi gõ.
 const PAGE_SIZE = 20;
 
 function filterRows(rows: Row[], filter: string): Row[] {
@@ -482,6 +542,7 @@ interface DictionaryPreviewProps {
   filePath: string;
   onPlay: () => void;
   onSampleChange: (value: string) => void;
+  onSampleFile: () => void;
   playing: string | null;
   preview: string;
   ready: boolean;
@@ -496,6 +557,7 @@ function DictionaryPreview({
   playing,
   filePath,
   onSampleChange,
+  onSampleFile,
   onPlay,
 }: DictionaryPreviewProps) {
   return (
@@ -572,10 +634,17 @@ function DictionaryPreview({
           )}
         </p>
         <p>
-          <strong>{t("Nhập/xuất file CSV")}</strong>
+          <strong>{t("Soạn nhiều từ bằng Excel")}</strong>
           <br />
+          <button
+            className="font-semibold text-brand-600 underline underline-offset-2 dark:text-brand-400"
+            onClick={onSampleFile}
+            type="button"
+          >
+            {t("Tải file mẫu")}
+          </button>
           {t(
-            'Soạn nhiều từ trong Excel: tải "File mẫu", mỗi dòng một từ (Từ gốc, Cách đọc, Phân biệt hoa thường: có/không), lưu dạng CSV rồi bấm "Nhập CSV". Từ đã có sẽ được cập nhật.'
+            ', điền mỗi dòng một từ, lưu lại rồi bấm "Nhập file". Từ đã có sẽ được cập nhật.'
           )}
         </p>
         <p>{t("Sau khi lưu, từ điển áp dụng cho lần tạo giọng tiếp theo.")}</p>
@@ -758,6 +827,24 @@ export const PronunciationDictionaryModal: React.FC<
     setTone(t);
   };
 
+  const applyDraft = (change: DraftChange) => {
+    setFilter("");
+    setPage(0);
+    setRows(change.rows);
+    notify(change.message, change.tone);
+  };
+
+  const downloadSample = async () => {
+    try {
+      await downloadBlobAsFile(
+        await dictionaryToXlsx(apiUrl, SAMPLE_ENTRIES),
+        "tu-dien-phat-am-mau.xlsx"
+      );
+    } catch (e) {
+      notify(t("Không xuất được file: {0}", errorText(e)), "error");
+    }
+  };
+
   const handleSave = async () => {
     if (incomplete) {
       notify(
@@ -871,17 +958,16 @@ export const PronunciationDictionaryModal: React.FC<
                 <p>{t("Nhập cách đọc bằng chữ tiếng Việt.")}</p>
               </div>
               <div className="dictionary-toolbar-actions">
-                <DictionaryCsvTools
+                <DictionaryFileTools
+                  apiUrl={apiUrl}
                   disabled={locked}
                   entries={entries}
-                  onImport={(text, filename) => {
-                    const result = importCsv(rows, text, filename);
-                    setFilter("");
-                    setPage(0);
-                    setRows(result.rows);
-                    notify(result.message, result.tone);
-                  }}
+                  onAddStarter={() => applyDraft(addStarter(rows))}
+                  onImport={(table, filename) =>
+                    applyDraft(importRows(rows, table, filename))
+                  }
                   onNotify={notify}
+                  onSample={downloadSample}
                 />
                 <button
                   className="studio-primary dictionary-add"
@@ -925,7 +1011,9 @@ export const PronunciationDictionaryModal: React.FC<
                   <p className="dictionary-empty">
                     {rows.length
                       ? t("Không có mục nào khớp.")
-                      : t("Từ điển trống - app đọc theo mặc định.")}
+                      : t(
+                          'Từ điển trống. Bấm "Bộ từ có sẵn" để thêm nhanh các từ hay bị đọc sai.'
+                        )}
                   </p>
                 )}
                 {shown.items.map((r) => (
@@ -958,6 +1046,7 @@ export const PronunciationDictionaryModal: React.FC<
             filePath={filePath}
             onPlay={() => play("sample", preview)}
             onSampleChange={setSample}
+            onSampleFile={downloadSample}
             playing={playing}
             preview={preview}
             ready={ready}
