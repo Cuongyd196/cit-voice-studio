@@ -673,7 +673,6 @@
   "0,75× · Chậm": "0.75× · Slow",
   "Không lưu được file.": "Could not save the file.",
   "Không tải được audio của bản này.": "Could not load this creation's audio.",
-  "Đã áp dụng mô hình. Bạn có thể bắt đầu tạo giọng đọc.": "Model applied. You can start generating speech.",
   "Đa ngôn ngữ": "Multilingual",
   "Tự nhận ngôn ngữ": "Detect automatically",
   "Chọn đúng tiếng của đoạn văn để đọc chuẩn giọng bản xứ (không dịch văn bản). Nút nghe thử cũng đọc câu mẫu bằng tiếng này. Tự nhận: có dấu tiếng Việt thì đọc tiếng Việt, chữ Nhật/Hàn thì đọc tiếng Nhật/Hàn, còn lại đọc tiếng Anh.": "Choose the language of your text for a native reading (the text is not translated). Voice previews use this language too. Automatic: Vietnamese accents are read as Vietnamese, Japanese/Korean script as Japanese/Korean, everything else as English.",

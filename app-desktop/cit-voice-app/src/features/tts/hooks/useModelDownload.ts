@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { t } from "@/i18n";
 import {
   cancelModelDownload,
   fetchDownloadStatus,
@@ -31,6 +30,14 @@ let daCo: {
   current: string | null;
   models: ModelOption[];
 } | null = null;
+
+/** Tin đã đóng. Máy chủ còn nhớ kết quả lần tải trước, nên mở lại Cài đặt không
+ * được hiện lại đúng tin đó. */
+let daDong: string | null = null;
+
+function khoa(st: DownloadState): string {
+  return [st.state, st.task, st.model_id, st.pack, st.message].join("|");
+}
 
 /** Khoảng poll khi đang tải. Đủ mượt cho thanh tiến trình, đủ rẻ cho backend. */
 const NHIP_POLL_MS = 1000;
@@ -93,14 +100,17 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
     timerRef.current = setInterval(async () => {
       try {
         const st = await fetchDownloadStatus(apiUrl);
-        setStatus(st);
-        if (st.state !== "downloading" && st.state !== "applying") {
-          dungPoll();
-          setBusy(false);
-          setCancelling(false);
-          setError(st.state === "error" ? st.message : null);
-          await refresh(); // badge "Chưa tải" phải đổi thành "Đã tải"
+        if (st.state === "downloading" || st.state === "applying") {
+          setStatus(st);
+          return;
         }
+        dungPoll();
+        // Lấy danh sách trước: badge "Chưa tải" / "Đang dùng" đổi cùng lúc với tin báo.
+        await refresh();
+        setStatus(st);
+        setBusy(false);
+        setCancelling(false);
+        setError(st.state === "error" ? st.message : null);
       } catch {
         dungPoll();
         setBusy(false);
@@ -126,7 +136,7 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
     void (async () => {
       try {
         const st = await fetchDownloadStatus(apiUrl);
-        if (huy) {
+        if (huy || khoa(st) === daDong) {
           return;
         }
         setStatus(st);
@@ -148,6 +158,7 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
 
   const download = useCallback(
     async (modelId: string, pack: string | null = null) => {
+      daDong = null;
       setError(null);
       setCancelling(false);
       setBusy(true);
@@ -177,6 +188,7 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
 
   const installOfflinePack = useCallback(
     async (path: string) => {
+      daDong = null;
       const dangCai: DownloadState = {
         ...TRANG_THAI_RONG,
         state: "downloading",
@@ -208,13 +220,12 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
       setStatus({ ...TRANG_THAI_RONG, state: "applying", model_id: modelId });
       try {
         await switchModel(apiUrl, modelId, "auto");
+        await refresh();
         setStatus({
           ...TRANG_THAI_RONG,
           state: "ready",
           model_id: modelId,
-          message: t("Đã áp dụng mô hình. Bạn có thể bắt đầu tạo giọng đọc."),
         });
-        await refresh();
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
         setStatus({
@@ -241,6 +252,12 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
     }
   }, [apiUrl]);
 
+  const dismiss = useCallback(() => {
+    daDong = khoa(status);
+    setStatus(TRANG_THAI_RONG);
+    setError(null);
+  }, [status]);
+
   return {
     models,
     /** Chưa lấy được danh sách sau vài lần hỏi (app vẫn tự hỏi lại). */
@@ -254,6 +271,7 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
     installOfflinePack,
     apply,
     cancel,
+    dismiss,
     refresh,
   };
 }

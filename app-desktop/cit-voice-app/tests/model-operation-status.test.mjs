@@ -102,3 +102,26 @@ test("Hiện thông báo thành công, lỗi khôi phục từ server và nút t
   assert.match(failure, /Không đủ bộ nhớ/);
   assert.match(failure, /Thử lại/);
 });
+
+test("Tin thành công gọn một dòng, tin cài từ file và lỗi giữ đủ nội dung", () => {
+  const onDismiss = () => undefined;
+  const ready = render(
+    { state: "ready", message: "Đã áp dụng" },
+    { onDismiss }
+  );
+  assert.match(ready, /data-brief/);
+  assert.match(ready, /Đóng thông báo/);
+  assert.doesNotMatch(ready, /Đã áp dụng/);
+  const pack = render(
+    { state: "ready", task: "offline_pack", message: "Chọn mô hình bên dưới" },
+    { onDismiss }
+  );
+  assert.doesNotMatch(pack, /data-brief/);
+  assert.match(pack, /Chọn mô hình bên dưới/);
+  const failure = render({ state: "error", message: "Hỏng" }, { onDismiss });
+  assert.doesNotMatch(failure, /data-brief/);
+  assert.match(failure, /Đóng thông báo/);
+  // Đang chạy thì không cho đóng, chỉ có nút huỷ.
+  const running = render({ state: "downloading" }, { onDismiss });
+  assert.doesNotMatch(running, /Đóng thông báo/);
+});

@@ -5,6 +5,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
+import { useEffect } from "react";
 import { t } from "@/i18n";
 import type { DownloadState } from "../types";
 
@@ -14,9 +15,14 @@ interface ModelOperationStatusProps {
   error: string | null;
   modelName: string;
   onCancel: () => void;
+  /** Có thì hiện nút đóng, và tin báo thành công tự ẩn. */
+  onDismiss?: () => void;
   onRetry?: () => void;
   status: DownloadState;
 }
+
+/** Tin báo thành công hiện chừng này rồi tự ẩn, khỏi che danh sách mô hình. */
+const SUCCESS_VISIBLE_MS = 4000;
 
 function size(bytes: number): string {
   return bytes >= 1024 ** 3
@@ -114,11 +120,25 @@ export function ModelOperationStatus({
   error,
   modelName,
   onCancel,
+  onDismiss,
   onRetry,
   status,
 }: ModelOperationStatusProps) {
   const running = status.state === "downloading" || status.state === "applying";
   const failure = error || (status.state === "error" ? status.message : null);
+  // Danh sách đã ghi "Đang dùng" nên tin này chỉ cần một dòng. Cài từ file thì khác:
+  // còn phải chọn mô hình tiếp, nên giữ lời dặn tới khi người dùng đóng.
+  const brief =
+    status.state === "ready" && !failure && status.task !== "offline_pack";
+
+  useEffect(() => {
+    if (!(brief && onDismiss)) {
+      return;
+    }
+    const timer = setTimeout(onDismiss, SUCCESS_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [brief, onDismiss]);
+
   if (
     !(running || failure) &&
     status.state !== "ready" &&
@@ -131,6 +151,7 @@ export function ModelOperationStatus({
   return (
     <section
       className="model-operation"
+      data-brief={brief || undefined}
       data-state={failure ? "error" : status.state}
     >
       <div aria-live="polite" className="model-operation-heading" role="status">
@@ -144,6 +165,16 @@ export function ModelOperationStatus({
           <p className="model-operation-name">{modelName}</p>
         </div>
       </div>
+      {onDismiss && !running && (
+        <button
+          aria-label={t("Đóng thông báo")}
+          className="model-operation-close"
+          onClick={onDismiss}
+          type="button"
+        >
+          <X aria-hidden="true" size={16} />
+        </button>
+      )}
       {running && (
         <OperationProgress
           cancelling={cancelling}
@@ -156,7 +187,7 @@ export function ModelOperationStatus({
           {failure}
         </p>
       )}
-      {!(running || failure) && status.message && (
+      {!(running || failure || brief) && status.message && (
         <p className="model-operation-help">{status.message}</p>
       )}
       {failure && !running && onRetry && (

@@ -230,6 +230,7 @@
   display: none;
 }
 .model-operation {
+  position: relative;
   padding: 16px;
   color: var(--foreground);
   background: var(--card);
@@ -255,6 +256,41 @@
   margin-top: 3px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.model-operation-close {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  color: var(--muted-foreground);
+  border-radius: 8px;
+}
+.model-operation-close:hover {
+  color: var(--foreground);
+  background: var(--accent);
+}
+.model-operation-close:focus-visible {
+  outline: 2px solid var(--ring);
+}
+.model-operation:has(.model-operation-close) .model-operation-heading {
+  padding-right: 32px;
+}
+.model-operation[data-brief] {
+  padding: 10px 16px;
+}
+.model-operation[data-brief] .model-operation-heading > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+}
+.model-operation[data-brief] .model-operation-name {
+  margin-top: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
 }
 .model-operation-help {
   margin-top: 10px;

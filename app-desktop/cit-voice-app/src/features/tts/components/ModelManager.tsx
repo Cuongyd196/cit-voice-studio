@@ -259,11 +259,6 @@ function ModelRow({
   );
 }
 
-/**
- * Danh sách mô hình với ba trạng thái tách bạch: đã tải, chưa tải, và không
- * tương thích với máy này. `<select>` native không nhét được badge + nút riêng
- * từng dòng, nên dùng danh sách hàng.
- */
 /** Lần đầu máy chủ phải dò GPU nên danh sách có thể tới chậm vài giây. */
 function ModelListPlaceholder({ failed }: { failed: boolean }) {
   return (
@@ -285,6 +280,11 @@ function ModelListPlaceholder({ failed }: { failed: boolean }) {
   );
 }
 
+/**
+ * Danh sách mô hình với ba trạng thái tách bạch: đã tải, chưa tải, và không
+ * tương thích với máy này. `<select>` native không nhét được badge + nút riêng
+ * từng dòng, nên dùng danh sách hàng.
+ */
 export const ModelManager: React.FC<ModelManagerProps> = ({
   embedded = false,
   initialExpanded = false,
@@ -307,6 +307,7 @@ export const ModelManager: React.FC<ModelManagerProps> = ({
     installOfflinePack,
     apply,
     cancel,
+    dismiss,
   } = useModelDownload(apiUrl, enabled && isExpanded);
   const previousModelRef = useRef<string | null>(null);
   const operationRef = useRef<HTMLDivElement>(null);
@@ -406,6 +407,7 @@ export const ModelManager: React.FC<ModelManagerProps> = ({
                   : (operationModel?.name ?? status.model_id ?? t("Mô hình AI"))
               }
               onCancel={cancel}
+              onDismiss={dismiss}
               onRetry={coTheThuLai ? thuLai : undefined}
               status={status}
             />
