@@ -387,7 +387,11 @@ export async function addCustomVoice(
     rightsConfirmed: boolean;
     rightsVersion: string;
   }
-): Promise<{ voice_id: string }> {
+): Promise<{
+  voice_id: string;
+  /** Đoạn mẫu máy chủ đã chọn (apps/ref_prep.py); null nếu không chuẩn bị được. */
+  reference?: { warnings: string[]; output_seconds: number } | null;
+}> {
   const cleanUrl = clean(apiUrl);
   const formData = new FormData();
   formData.append("name", params.name);

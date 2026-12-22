@@ -1,7 +1,6 @@
-// Giọng mẫu để nhân bản. Engine chỉ dùng 8 giây đầu của đoạn gửi lên (sau khi cắt
-// im lặng hai đầu), nên mặc định chọn đúng 8 giây: người dùng nghe đoạn chọn là
-// nghe đúng thứ mô hình học. Cho chọn tới 15 giây (giới hạn của máy chủ) nhưng
-// phần quá 8 giây không được dùng - giao diện nói rõ điều này.
+// Giọng mẫu để nhân bản. Engine dùng tối đa 8 giây, nên app chọn sẵn đoạn tốt nhất
+// dài tối đa 8 giây. Người dùng chọn được tới 15 giây (giới hạn của máy chủ); khi đó
+// máy chủ tự lấy phần dùng được trong đoạn, cắt ở chỗ ngắt hơi (apps/ref_prep.py).
 export const REF_MAX_SECONDS = 15;
 export const REF_MIN_SECONDS = 3;
 export const REF_USED_SECONDS = 8;
@@ -11,35 +10,7 @@ export const REF_USED_SECONDS = 8;
 // mẫu tốt thường nằm ở vài phút đầu.
 export const REF_EDIT_MAX_SECONDS = 120;
 
-const VOICE_THRESHOLD = 0.01; // ~ -40 dBFS: dưới mức này coi là im lặng / ồn nền
 const LEAD_SECONDS = 0.1; // giữ chút im lặng trước tiếng đầu tiên
-
-/**
- * ``[start, end)`` của đoạn cần giữ: bắt đầu ngay trước mẫu có tiếng đầu tiên,
- * dài tối đa ``maxSeconds``. Toàn im lặng thì lấy từ đầu.
- */
-export function voicedWindow(
-  samples: Float32Array,
-  sampleRate: number,
-  maxSeconds: number = REF_MAX_SECONDS
-): [number, number] {
-  let first = 0;
-  while (
-    first < samples.length &&
-    Math.abs(samples[first]) <= VOICE_THRESHOLD
-  ) {
-    first++;
-  }
-  if (first >= samples.length) {
-    first = 0;
-  }
-  const start = Math.max(0, first - Math.round(LEAD_SECONDS * sampleRate));
-  const end = Math.min(
-    samples.length,
-    start + Math.round(maxSeconds * sampleRate)
-  );
-  return [start, end];
-}
 
 export interface RefSelection {
   length: number; // giây
@@ -62,15 +33,216 @@ export function clampSelection(
   return { start: Math.max(0, start), length };
 }
 
-/** Đoạn chọn mặc định: ``REF_USED_SECONDS`` giây bắt đầu từ chỗ có tiếng đầu tiên. */
-export function defaultSelection(
+const FRAME_SECONDS = 0.02; // khung 20 ms để đo độ to
+const MIN_VOICED_FRAMES = 3; // tiếng phải kéo dài >= 60 ms, bỏ qua tiếng click
+const MIN_PHRASE_FRAMES = 15; // cụm rời ngắn hơn 300 ms là tiếng gõ, tiếng bấm
+const PHRASE_GAP_FRAMES = 9; // lặng >= 180 ms là chỗ ngắt hơi
+const KEPT_PAUSE_SECONDS = 0.25; // máy chủ rút khoảng lặng dài còn chừng này (ref_prep.py)
+const TAIL_SECONDS = 0.2; // giữ chút đuôi sau tiếng cuối cùng
+const CLIP_LEVEL = 0.99;
+
+const toDb = (v: number) => 20 * Math.log10(Math.max(v, 1e-9));
+
+/** Phân vị ``q`` (0–1) của mảng số, không đổi mảng gốc. */
+function quantile(values: number[], q: number): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+}
+
+/** ``[đầu, cuối)`` tính theo khung 20 ms. */
+type FrameSpan = [number, number];
+
+interface SpeechMap {
+  clipped: number[]; // tỉ lệ mẫu vỡ tiếng của từng khung
+  levels: number[]; // độ to (dB) của từng khung
+  peak: number; // mức tiếng nói to của cả bản thu
+  phrases: FrameSpan[]; // các cụm nói, cách nhau bằng chỗ ngắt hơi
+  threshold: number;
+}
+
+/**
+ * Tìm các cụm nói. Độ to được so với ồn nền của chính bản thu, thay vì một ngưỡng
+ * cố định: micro webcam/laptop có ồn nền và tiếng click lúc bắt đầu thu vượt
+ * -40 dBFS, nên ngưỡng cố định coi đó là tiếng nói.
+ */
+function mapSpeech(samples: Float32Array, frame: number): SpeechMap {
+  const levels: number[] = [];
+  const clipped: number[] = [];
+  for (let from = 0; from + frame <= samples.length; from += frame) {
+    let sum = 0;
+    let over = 0;
+    for (let i = from; i < from + frame; i++) {
+      sum += samples[i] * samples[i];
+      if (Math.abs(samples[i]) >= CLIP_LEVEL) {
+        over++;
+      }
+    }
+    levels.push(toDb(Math.sqrt(sum / frame)));
+    clipped.push(over / frame);
+  }
+  if (levels.length === 0) {
+    return { clipped, levels, peak: 0, phrases: [], threshold: 0 };
+  }
+  const noise = quantile(levels, 0.1);
+  const peak = quantile(levels, 0.95);
+  // Trên ồn nền 10 dB, không thấp hơn đỉnh quá 35 dB; nhưng luôn dưới đỉnh
+  // 6 dB để bản thu toàn tiếng nói (ồn nền = đỉnh) vẫn nhận ra.
+  const threshold = Math.min(Math.max(noise + 10, peak - 35, -60), peak - 6);
+
+  const phrases: FrameSpan[] = [];
+  const addRun = (from: number, to: number) => {
+    if (to - from < MIN_VOICED_FRAMES) {
+      return;
+    }
+    const last = phrases[phrases.length - 1];
+    if (last && from - last[1] < PHRASE_GAP_FRAMES) {
+      last[1] = to;
+    } else {
+      phrases.push([from, to]);
+    }
+  };
+  let runStart = -1;
+  for (let f = 0; f <= levels.length; f++) {
+    const loud = f < levels.length && levels[f] > threshold;
+    if (loud && runStart < 0) {
+      runStart = f;
+    } else if (!loud && runStart >= 0) {
+      addRun(runStart, f);
+      runStart = -1;
+    }
+  }
+  const spoken = phrases.filter(([from, to]) => to - from >= MIN_PHRASE_FRAMES);
+  return { clipped, levels, peak, phrases: spoken, threshold };
+}
+
+/** Khung nhỏ tiếng nhất trong ``[from, to)``; bằng nhau thì lấy khung sau cùng. */
+function quietestFrame(levels: number[], from: number, to: number): number {
+  let best = to - 1;
+  for (let f = to - 2; f >= from; f--) {
+    if (levels[f] < levels[best]) {
+      best = f;
+    }
+  }
+  return best;
+}
+
+/**
+ * Các đoạn đáng xét: những cụm nói liền kề trọn vẹn, dài tối đa ``limit`` khung sau
+ * khi máy chủ rút khoảng lặng (chưa rút thì tối đa ``rawLimit``). Cụm dài hơn thế (đọc không ngắt hơi) thì cắt ở chỗ nhỏ tiếng nhất, giữa hai tiếng.
+ */
+function candidateSpans(
+  { levels, phrases }: SpeechMap,
+  limit: number,
+  rawLimit: number
+) {
+  const spans: FrameSpan[] = [];
+  const keptPause = Math.round(KEPT_PAUSE_SECONDS / FRAME_SECONDS);
+  const second = Math.round(1 / FRAME_SECONDS);
+  for (let i = 0; i < phrases.length; i++) {
+    const [from, to] = phrases[i];
+    if (to - from > limit) {
+      for (let s = from; s === from || s + limit <= to; s += second) {
+        const start =
+          s === from ? s : quietestFrame(levels, s - second / 2, s + 1);
+        const end = Math.min(to, start + limit);
+        const cut = quietestFrame(levels, end - Math.round(1.5 * second), end);
+        spans.push([start, cut + 1]);
+      }
+      continue;
+    }
+    let kept = 0;
+    for (let j = i; j < phrases.length; j++) {
+      const [next, end] = phrases[j];
+      const pause = j > i ? next - phrases[j - 1][1] : 0;
+      kept += end - next + Math.min(pause, keptPause);
+      if (kept > limit || end - from > rawLimit) {
+        break;
+      }
+      spans.push([from, end]);
+    }
+  }
+  return spans;
+}
+
+/**
+ * Điểm của một đoạn làm mẫu giọng: nhiều tiếng nói, tiếng nói nổi rõ trên nền (nền
+ * ồn hay nhạc làm các khe giữa tiếng bị lấp), không vỡ tiếng, không quá nhỏ.
+ */
+function scoreSpan(map: SpeechMap, [from, to]: FrameSpan, limit: number) {
+  const levels = map.levels.slice(from, to);
+  const voiced = levels.filter((db) => db > map.threshold);
+  if (voiced.length === 0) {
+    return 0;
+  }
+  const speech = Math.min(1, voiced.length / (0.8 * limit));
+  const level = quantile(voiced, 0.5);
+  const clarity = Math.min(30, level - quantile(levels, 0.1)) / 30;
+  const clip = map.clipped.slice(from, to).reduce((sum, v) => sum + v, 0);
+  const clipping = Math.min(1, (clip / levels.length) * 200);
+  const quiet = Math.min(1, Math.max(0, map.peak - level - 10) / 10);
+  return 5 * speech + 3 * clarity - 3 * clipping - 2 * quiet;
+}
+
+/**
+ * Đoạn mẫu tốt nhất trong cả bản thu, bắt đầu và kết thúc ở chỗ ngắt hơi, có tối đa
+ * ``REF_USED_SECONDS`` giây tiếng nói (dài hơn nếu giữa chừng có khoảng lặng lâu). Các đoạn ngang điểm thì lấy đoạn sớm nhất. Đây chỉ là
+ * gợi ý theo độ to: app không phân biệt được người nói này với người nói khác.
+ */
+export function bestSelection(
   samples: Float32Array,
   sampleRate: number
 ): RefSelection {
   const duration = samples.length / sampleRate;
-  const [start] = voicedWindow(samples, sampleRate, REF_USED_SECONDS);
+  const frame = Math.max(1, Math.round(FRAME_SECONDS * sampleRate));
+  const frameSeconds = frame / sampleRate;
+  const map = mapSpeech(samples, frame);
+  const limit = Math.round(
+    (REF_USED_SECONDS - LEAD_SECONDS - TAIL_SECONDS) / frameSeconds
+  );
+  const rawLimit = Math.floor(
+    (REF_MAX_SECONDS - LEAD_SECONDS - TAIL_SECONDS) / frameSeconds
+  );
+  let best: FrameSpan | null = null;
+  let bestScore = Number.NEGATIVE_INFINITY;
+  for (const span of candidateSpans(map, limit, rawLimit)) {
+    const score = scoreSpan(map, span, limit);
+    if (score > bestScore + 0.05) {
+      best = span;
+      bestScore = score;
+    }
+  }
+  if (!best) {
+    return clampSelection({ start: 0, length: REF_USED_SECONDS }, duration);
+  }
+  const start = Math.max(0, best[0] * frameSeconds - LEAD_SECONDS);
+  const end = Math.min(duration, best[1] * frameSeconds + TAIL_SECONDS);
+  return clampSelection({ start, length: end - start }, duration);
+}
+
+/**
+ * Dời một mép của đoạn chọn tới ``seconds``, giữ nguyên mép kia; độ dài vẫn
+ * trong [REF_MIN_SECONDS, REF_MAX_SECONDS] và nằm trong file.
+ */
+export function moveSelectionEdge(
+  sel: RefSelection,
+  edge: "start" | "end",
+  seconds: number,
+  duration: number
+): RefSelection {
+  const maxLen = Math.min(REF_MAX_SECONDS, duration);
+  const minLen = Math.min(REF_MIN_SECONDS, maxLen);
+  const end = sel.start + sel.length;
+  if (edge === "start") {
+    const lo = Math.max(0, end - maxLen);
+    const hi = Math.max(lo, end - minLen);
+    const start = Math.min(hi, Math.max(lo, seconds));
+    return clampSelection({ start, length: end - start }, duration);
+  }
+  const lo = Math.min(duration, sel.start + minLen);
+  const hi = Math.min(duration, sel.start + maxLen);
+  const newEnd = Math.min(hi, Math.max(lo, seconds));
   return clampSelection(
-    { start: start / sampleRate, length: REF_USED_SECONDS },
+    { start: sel.start, length: newEnd - sel.start },
     duration
   );
 }

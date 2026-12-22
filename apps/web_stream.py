@@ -1938,6 +1938,28 @@ def _normalize_ref_audio(file_bytes: bytes, original_filename: str = "sample.wav
 MAX_REF_SECONDS = 15.5
 
 
+def _prepare_clone_reference(wav_path: str) -> Optional[dict]:
+    """Chọn đoạn mẫu tốt nhất ngay trong file (apps/ref_prep.py) và trả thông tin + cảnh
+    báo chất lượng cho giao diện. Lỗi gì cũng giữ nguyên file: nhân bản vẫn chạy như cũ.
+
+    v3 Turbo / d3 chỉ dùng 8 giây đầu và trước đây cắt cứng ở đó (thường giữa một tiếng);
+    ở đây chọn cửa sổ <= 7,8 giây cắt ở chỗ ngắt hơi. Nano dùng tới 30 giây nên không chọn
+    cửa sổ, chỉ rút khoảng lặng và chuẩn hoá âm lượng."""
+    from apps.ref_prep import prepare_reference
+    try:
+        wav, sr = sf.read(wav_path, dtype="float32")
+        window = None if "Nano" in str(current_model_info.get("name", "")) else 7.8
+        out, info = prepare_reference(wav, sr, max_seconds=window)
+        if "no_speech" not in info.warnings and len(out) >= int(1.0 * sr):
+            sf.write(wav_path, out, sr, format="WAV", subtype="PCM_16")
+        print(f"🎙️ Mẫu nhân bản: {info.input_seconds:.1f}s -> {info.output_seconds:.1f}s, "
+              f"SNR {info.snr_db:.0f} dB, cảnh báo {info.warnings or 'không'}")
+        return info.as_dict()
+    except Exception as e:
+        print(f"⚠️ Không chuẩn bị được đoạn mẫu, dùng nguyên file: {e}")
+        return None
+
+
 def _duration_seconds(wav_path: str) -> float:
     try:
         return sf.info(wav_path).duration
@@ -1980,6 +2002,7 @@ async def add_custom_voice(
         duration = _duration_seconds(tmp_ref_path)
         if not 3 <= duration <= MAX_REF_SECONDS:
             raise HTTPException(status_code=400, detail="Đoạn mẫu cần dài 3–15 giây. Nên đọc tự nhiên khoảng 3–8 giây, không nhạc nền.")
+        reference = _prepare_clone_reference(tmp_ref_path)
         # Cam kết và dữ liệu giọng được lưu nguyên tử trong cùng một file; xoá
         # giọng sẽ xoá luôn cam kết. Không lưu file gốc, IP hoặc danh tính người dùng.
         authorization = {
@@ -2004,7 +2027,7 @@ async def add_custom_voice(
     finally:
         _remove_quietly(tmp_ref_path)
 
-    return {"status": "ok", "voice_id": voice_id, "name": ten}
+    return {"status": "ok", "voice_id": voice_id, "name": ten, "reference": reference}
 
 
 @app.get("/api/voices/consent", include_in_schema=False)

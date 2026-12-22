@@ -183,6 +183,7 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 - **Tạo giọng & nghe thử**: tạo xong đọc thử ngay trong tab; không ưng thì bấm **Bỏ giọng này** để xoá (cùng cam kết) rồi chọn lại đoạn mẫu, không phải sang danh sách giọng để xoá.
 - Chỉ dùng giọng của bạn hoặc giọng đã được chủ giọng cho phép nhân bản và sử dụng. Phải xác nhận quyền sử dụng trước khi lưu; đây là cam kết, không phải xác minh danh tính.
 - Giọng và cam kết lưu trên máy, xoá cùng nhau; không gửi về tác giả, không tự sao chép file âm thanh gốc. Cả micro và file âm thanh không cần bộ nhận dạng câu đồng ý.
+- Chọn micro để thu. App tự tìm đoạn nói rõ nhất trong bản thu hoặc file (tối đa 2 phút đầu), tránh chỗ ồn, nhạc và vỡ tiếng; muốn đoạn khác thì kéo hai mép trên dạng sóng.
 - Lưu giọng đã nhân bản để dùng lại, và xoá khi không cần nữa.
 
 ### Hội thoại / Podcast
