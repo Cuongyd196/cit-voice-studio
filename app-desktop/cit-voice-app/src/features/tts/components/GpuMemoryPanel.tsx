@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { t, uiLocale } from "@/i18n";
+import { t } from "@/i18n";
 import { fetchGpuMemory, type GpuMemoryInfo, saveGpuMemory } from "../api";
 
 /** Đọc lại sau khi đổi mô hình: nơi dùng đổi `key` để component mount lại. */
@@ -10,14 +10,10 @@ interface GpuMemoryPanelProps {
 
 const LEVELS_GB = [2, 3, 4, 6, 8, 12, 16, 24];
 
-const gb = (value: number | null | undefined) =>
-  value === null || value === undefined
-    ? "?"
-    : value.toLocaleString(uiLocale, { maximumFractionDigits: 1 });
-
 /** Giới hạn VRAM cho mô hình GPU. Card 4 GB từng treo máy khi đọc bài dài vì app
  *  giữ mãi các CUDA graph; mức "Tự động" đã đủ cho đa số máy, ô chọn để người
- *  dùng hạ thấp hơn khi máy còn chạy app nặng khác (game, trình duyệt...). */
+ *  dùng hạ thấp hơn khi máy còn chạy app nặng khác (game, dựng video...), nên để
+ *  trong mục Nâng cao đóng sẵn. */
 export function GpuMemoryPanel({ apiUrl, enabled }: GpuMemoryPanelProps) {
   const selectId = useId();
   const [info, setInfo] = useState<GpuMemoryInfo | null>(null);
@@ -66,7 +62,7 @@ export function GpuMemoryPanel({ apiUrl, enabled }: GpuMemoryPanelProps) {
       setMessage(
         error instanceof Error && error.message
           ? error.message
-          : t("Không lưu được giới hạn VRAM. Thử lại sau.")
+          : t("Không lưu được mức bộ nhớ card đồ họa. Thử lại sau.")
       );
     } finally {
       setSaving(false);
@@ -74,36 +70,39 @@ export function GpuMemoryPanel({ apiUrl, enabled }: GpuMemoryPanelProps) {
   };
 
   return (
-    <div className="settings-card mt-3 space-y-3">
-      <label className="settings-card-title" htmlFor={selectId}>
-        {t("Giới hạn VRAM (GPU)")}
-      </label>
-      <p className="settings-help">
-        {info.gpu_name} · {gb(total)} {t("GB. Đang dùng")} {gb(info.used_gb)}{" "}
-        {t("GB, trần")} {gb(info.effective_limit_gb)}{" "}
-        {t(
-          "GB. Nếu máy chậm hẳn hoặc đứng khi đọc bài dài, hãy chọn mức thấp hơn - app vẫn đọc được, chỉ chậm hơn một chút."
-        )}
-      </p>
-      <select
-        className="w-full rounded-xl border border-border bg-secondary/50 px-3 py-2"
-        disabled={saving}
-        id={selectId}
-        onChange={(event) => handleChange(event.target.value)}
-        value={info.limit_gb === null ? "auto" : String(info.limit_gb)}
-      >
-        <option value="auto">{t("Tự động (khuyên dùng)")}</option>
-        {levels.map((level) => (
-          <option key={level} value={String(level)}>
-            {t("Tối đa")} {level} GB
-          </option>
-        ))}
-      </select>
-      {message && (
-        <p aria-live="polite" className="settings-help" role="status">
-          {message}
+    <details className="mt-3">
+      <summary className="cursor-pointer py-2 font-semibold text-sm">
+        {t("Nâng cao")}
+      </summary>
+      <div className="settings-card mt-2 space-y-3">
+        <label className="settings-card-title" htmlFor={selectId}>
+          {t("Bộ nhớ card đồ họa")}
+        </label>
+        <p className="settings-help">
+          {t(
+            "App tự chọn mức phù hợp. Chỉ hạ xuống nếu máy bị chậm khi vừa đọc bài vừa chơi game hoặc dựng video."
+          )}
         </p>
-      )}
-    </div>
+        <select
+          className="w-full rounded-xl border border-border bg-secondary/50 px-3 py-2"
+          disabled={saving}
+          id={selectId}
+          onChange={(event) => handleChange(event.target.value)}
+          value={info.limit_gb === null ? "auto" : String(info.limit_gb)}
+        >
+          <option value="auto">{t("Tự động (khuyên dùng)")}</option>
+          {levels.map((level) => (
+            <option key={level} value={String(level)}>
+              {t("Tối đa")} {level} GB
+            </option>
+          ))}
+        </select>
+        {message && (
+          <p aria-live="polite" className="settings-help" role="status">
+            {message}
+          </p>
+        )}
+      </div>
+    </details>
   );
 }

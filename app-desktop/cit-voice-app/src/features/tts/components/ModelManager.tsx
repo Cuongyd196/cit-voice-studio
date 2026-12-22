@@ -264,6 +264,27 @@ function ModelRow({
  * tương thích với máy này. `<select>` native không nhét được badge + nút riêng
  * từng dòng, nên dùng danh sách hàng.
  */
+/** Lần đầu máy chủ phải dò GPU nên danh sách có thể tới chậm vài giây. */
+function ModelListPlaceholder({ failed }: { failed: boolean }) {
+  return (
+    <div aria-live="polite" className="space-y-2" role="status">
+      <p className="flex items-center gap-2 text-muted-foreground text-sm">
+        <RefreshCw aria-hidden="true" className="h-4 w-4 animate-spin" />
+        {failed
+          ? t("Chưa lấy được danh sách mô hình. App đang tự thử lại…")
+          : t("Đang lấy danh sách mô hình…")}
+      </p>
+      {[0, 1, 2].map((i) => (
+        <div
+          aria-hidden="true"
+          className="h-16 animate-pulse rounded-xl border border-border bg-secondary"
+          key={i}
+        />
+      ))}
+    </div>
+  );
+}
+
 export const ModelManager: React.FC<ModelManagerProps> = ({
   embedded = false,
   initialExpanded = false,
@@ -276,6 +297,7 @@ export const ModelManager: React.FC<ModelManagerProps> = ({
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   const {
     models,
+    listError,
     current,
     status,
     busy,
@@ -392,6 +414,7 @@ export const ModelManager: React.FC<ModelManagerProps> = ({
             disabled={dangChay || busy}
             onPick={installOfflinePack}
           />
+          {models.length === 0 && <ModelListPlaceholder failed={listError} />}
           <div className="model-list">
             {models.map((m) => (
               <ModelRow

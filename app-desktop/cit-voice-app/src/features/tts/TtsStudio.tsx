@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import env from "@/config/env";
 import { isFirstLanguageRun, t, uiLanguage } from "@/i18n";
 import {
@@ -74,6 +74,7 @@ import {
 } from "./history";
 import { LanguageSelect, ModelCapsProvider } from "./model-caps";
 import { pauseOtherAudio, toggleAudioPlayback } from "./playback";
+import { voiceFactor } from "./speech-estimate";
 import { startStartupPolling } from "./startup-polling";
 import type {
   ActiveTab,
@@ -784,6 +785,11 @@ export const TtsStudio: React.FC = () => {
     return () => controller.abort();
   }, [connectionStatus, settings.apiUrl, appUpdate]);
 
+  // Ước tính thời lượng: chỉnh theo các bài đã tạo bằng chính giọng này.
+  const voicePace = useMemo(
+    () => voiceFactor(history, selectedVoiceId, engineName),
+    [history, selectedVoiceId, engineName]
+  );
   const selectedVoiceName =
     voices.find((v) => v.id === selectedVoiceId)?.name ||
     selectedVoiceId ||
@@ -973,7 +979,9 @@ export const TtsStudio: React.FC = () => {
                       disabled={isGenerating}
                       onChange={setText}
                       onOpenDictionary={() => setIsDictionaryOpen(true)}
+                      speed={speed}
                       text={text}
+                      voicePace={voicePace}
                     />
                   </div>
 
@@ -1148,6 +1156,8 @@ export const TtsStudio: React.FC = () => {
                   onAddHistory={handleAddHistory}
                   onSendToConversation={handleSendToConversationFromPdf}
                   onSendToTts={handleSendToTtsFromPdf}
+                  speed={speed}
+                  voicePace={voicePace}
                   voices={voices}
                 />
               </div>

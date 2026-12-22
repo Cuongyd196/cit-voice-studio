@@ -20,6 +20,18 @@ const TRANG_THAI_RONG: DownloadState = {
   message: "",
 };
 
+/** Máy chủ còn bận khởi động thì hỏi lại danh sách mô hình sau chừng này. */
+const CHO_HOI_LAI_MS = 2000;
+/** Hỏng liên tiếp chừng này lần mới báo lỗi, vì lúc mới mở app hỏng là bình thường. */
+const SO_LAN_IM_LANG = 3;
+
+/** Danh sách lần trước: mở lại Cài đặt thì hiện ngay, rồi mới cập nhật. */
+let daCo: {
+  apiUrl: string;
+  current: string | null;
+  models: ModelOption[];
+} | null = null;
+
 /** Khoảng poll khi đang tải. Đủ mượt cho thanh tiến trình, đủ rẻ cho backend. */
 const NHIP_POLL_MS = 1000;
 
@@ -30,8 +42,13 @@ const NHIP_POLL_MS = 1000;
  * lại, lần poll đầu tiên vẽ lại đúng tiến trình. Hook này không lưu gì cả.
  */
 export function useModelDownload(apiUrl: string, enabled: boolean) {
-  const [models, setModels] = useState<ModelOption[]>([]);
-  const [current, setCurrent] = useState<string | null>(null);
+  const [models, setModels] = useState<ModelOption[]>(() =>
+    daCo?.apiUrl === apiUrl ? daCo.models : []
+  );
+  const [soLanHong, setSoLanHong] = useState(0);
+  const [current, setCurrent] = useState<string | null>(() =>
+    daCo?.apiUrl === apiUrl ? daCo.current : null
+  );
   const [status, setStatus] = useState<DownloadState>(TRANG_THAI_RONG);
   const [busy, setBusy] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -39,17 +56,26 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetchModels(apiUrl);
       if (res.models) {
         setModels(res.models);
+        daCo = {
+          apiUrl,
+          current: res.current?.name ?? null,
+          models: res.models,
+        };
       }
       if (res.current?.name) {
         setCurrent(res.current.name);
       }
+      setSoLanHong(0);
+      return true;
     } catch {
       // Máy chủ chưa sẵn sàng là chuyện bình thường lúc mới mở app.
+      setSoLanHong((n) => n + 1);
+      return false;
     }
   }, [apiUrl]);
 
@@ -88,8 +114,15 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
       return;
     }
     let huy = false;
+    let hoiLai: ReturnType<typeof setTimeout> | undefined;
 
-    void refresh();
+    const layDanhSach = async (): Promise<void> => {
+      const xong = await refresh();
+      if (!(xong || huy)) {
+        hoiLai = setTimeout(layDanhSach, CHO_HOI_LAI_MS);
+      }
+    };
+    void layDanhSach();
     void (async () => {
       try {
         const st = await fetchDownloadStatus(apiUrl);
@@ -108,6 +141,7 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
 
     return () => {
       huy = true;
+      clearTimeout(hoiLai);
       dungPoll();
     };
   }, [enabled, apiUrl, refresh, batPoll, dungPoll]);
@@ -209,6 +243,8 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
 
   return {
     models,
+    /** Chưa lấy được danh sách sau vài lần hỏi (app vẫn tự hỏi lại). */
+    listError: models.length === 0 && soLanHong >= SO_LAN_IM_LANG,
     current,
     status,
     busy,

@@ -75,3 +75,9 @@ def test_cpu_does_not_request_gpu_setup(ws):
          patch.object(mc, "frozen_gpu_autoinstall_possible", return_value=True):
         d = ws._mo_ta_model(mc.get("VieNeu-TTS-v3-Turbo (int8)"), has_torch=False, has_cuda=False)
     assert d["needs_gpu_setup"] is False
+
+
+def test_lay_danh_sach_model_khong_chan_cac_yeu_cau_khac(ws):
+    # Lần đầu phải chờ `import torch` vài giây: là hàm async thì cả máy chủ đứng theo.
+    import inspect
+    assert not inspect.iscoroutinefunction(ws.list_available_models)

@@ -358,14 +358,18 @@ def new_temp_path(suffix: str = ".wav") -> Path:
 
 def add_file(src: Path, *, text: str, voice_id: str = "", voice_name: str = "",
              duration_seconds: float = 0.0, fmt: str = "wav", mode: str = "tts",
-             subtitles: Optional[str] = None, segments: Optional[dict] = None) -> dict:
+             subtitles: Optional[str] = None, segments: Optional[dict] = None,
+             speed: Optional[float] = None, model: Optional[str] = None) -> dict:
     """Như ``POST /api/history`` nhưng nhận file audio đã có trên đĩa (backend vừa
     tạo) và CHUYỂN nó vào lịch sử - không đọc vào RAM, không giới hạn 300 MB.
 
-    ``segments``: vị trí từng câu (xem ``replace_segment``); có thì mục sửa được từng câu."""
+    ``segments``: vị trí từng câu (xem ``replace_segment``); có thì mục sửa được từng câu.
+    ``speed``, ``model``: giao diện dựa vào đó để biết giọng này đọc nhanh hay chậm."""
     src = Path(src)
     entry = _new_entry(text, voice_id, voice_name, duration_seconds, fmt, mode, subtitles,
                        src.stat().st_size)
+    if speed is not None and model:
+        entry.update(speed=float(speed), model=str(model)[:200])
     return _store(entry, lambda target: os.replace(src, target), subtitles, segments)
 
 

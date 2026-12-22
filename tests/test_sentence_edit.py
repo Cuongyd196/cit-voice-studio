@@ -300,3 +300,11 @@ def test_chuong_trinh_khac_giu_file_thi_bao_ro(api, monkeypatch):
     assert r.status_code == 409 and "chương trình khác" in r.json()["detail"]
     assert np.array_equal(_audio(client, entry), truoc)
     assert client.get(prev["audio_url"]).status_code == 200   # vẫn bấm lại được
+
+
+def test_luu_toc_do_va_mo_hinh_de_uoc_tinh_thoi_luong(api):
+    client, _ = api
+    entry = _tao(client, speed=1.25, editable=False)
+    saved = client.get("/api/history").json()["entries"][0]
+    for e in (entry, saved):
+        assert (e["speed"], e["model"]) == (1.25, client.get("/health").json()["engine"])

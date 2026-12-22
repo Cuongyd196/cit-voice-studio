@@ -1574,6 +1574,7 @@ def _generate_to_history(req: TtsToHistoryReq, cancelled: Optional[threading.Eve
                 "voice_id": req.voice_id or None, "speed": req.speed, "temperature": req.temperature,
                 "language": req.language, "use_dict": req.use_pronunciation_dict, "segments": segments,
             } if segments else None,
+            speed=req.speed, model=_model_info().get("name"),
         )
     except (HTTPException, _ClientGone):
         _remove_quietly(wav_path)
@@ -2486,13 +2487,16 @@ def _mo_ta_model(spec, *, has_torch: bool, has_cuda: bool) -> Dict[str, Any]:
 
 
 @app.get("/api/models", include_in_schema=False)
-async def list_available_models():
+def list_available_models():
     """Liệt kê mô hình kèm hai cờ tách bạch: máy chạy được, và đã tải về chưa.
 
     Gộp hai thứ đó làm một là lý do người dùng chọn FP32 rồi ngồi nhìn spinner
     vài phút mà không biết đang tải 453MB. `has_cuda` dùng bản dò "hiệu dụng":
     coi có GPU nếu torch báo có, HOẶC máy có GPU vật lý dù torch chưa cài - để
     nút tải mô hình GPU không bị làm mờ oan trên bản .exe chưa cài torch.
+
+    Hàm thường (không ``async``): lần gọi đầu phải chờ ``import torch`` vài giây, chạy
+    trong luồng riêng thì các yêu cầu khác của giao diện không bị đứng theo.
     """
     has_cuda = _effective_has_cuda()
     has_torch = _torch_installed()

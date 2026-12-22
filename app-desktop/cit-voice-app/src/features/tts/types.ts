@@ -42,8 +42,11 @@ export interface HistoryEntry {
   format?: "wav" | "mp3";
   id: string;
   mode?: "tts" | "clone" | "conversation" | "pdf";
+  /** Mô hình và tốc độ lúc tạo; bài tạo từ bản cũ không có. */
+  model?: string;
   /** Id cua muc tren server (lich su luu tren dia); chua co khi dang luu / luu loi. */
   serverId?: string;
+  speed?: number;
   /** Noi dung phu de SRT (khi tao kem phu de). */
   subtitles?: string;
   /** URL tai phu de cua muc da luu tren server. */

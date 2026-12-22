@@ -858,6 +858,8 @@ export interface HistoryApiEntry {
   has_subtitles: boolean;
   id: string;
   mode: string;
+  model?: string;
+  speed?: number;
   subtitles_url?: string;
   text: string;
   timestamp: number;
