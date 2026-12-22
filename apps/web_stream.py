@@ -1985,6 +1985,7 @@ async def add_custom_voice(
     rights_version: str = Form(""),
 ):
     """Nhân giọng từ âm thanh mẫu và lưu lại vĩnh viễn dưới `name` để chọn dùng sau này."""
+    from starlette.concurrency import run_in_threadpool
     require_model()
     ten = (name or "").strip()
     if not ten:
@@ -2021,13 +2022,21 @@ async def add_custom_voice(
             "input_source": input_source,
             "verification": "user_declaration",
         }
-        with full_speed(), model_lock:
-            if ten in getattr(vieneu, "_preset_voices", {}):
-                raise HTTPException(status_code=409, detail="Tên giọng đã tồn tại. Vui lòng chọn tên khác.")
-            voice_id = vieneu.add_voice(
-                ten, tmp_ref_path, denoise=denoise, save=True, save_path=_custom_voices_path(),
-                authorization=authorization,
-            )
+
+        def enroll():
+            # _inference_lock: trên card NVIDIA, tính giọng mẫu đúng lúc bài khác đang
+            # dựng CUDA graph có thể làm mọi lần đọc sau đều lỗi tới khi mở lại app.
+            # Đợi xong lượt đọc đang chạy (một câu/một lô), không đợi hết cả bài.
+            with full_speed(), model_lock, _inference_lock:
+                if ten in getattr(vieneu, "_preset_voices", {}):
+                    raise HTTPException(status_code=409, detail="Tên giọng đã tồn tại. Vui lòng chọn tên khác.")
+                return vieneu.add_voice(
+                    ten, tmp_ref_path, denoise=denoise, save=True, save_path=_custom_voices_path(),
+                    authorization=authorization,
+                )
+
+        # Chạy ở luồng riêng: lúc chờ, app vẫn trả lời các yêu cầu khác.
+        voice_id = await run_in_threadpool(enroll)
     except HTTPException:
         raise
     except Exception as e:

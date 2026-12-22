@@ -61,6 +61,39 @@ def _emotion_tag_token(tag: str) -> Optional[str]:
 # về ".", câu dài thiếu dấu kết thúc thì thêm ".". Dùng wrapper này thay cho
 # sea_g2p.Normalizer ở mọi nơi để không phải truyền punc_norm=True rải rác và để
 # bảo đảm hành vi "luôn luôn" kể cả ở các call-site tương lai.
+# "đ/c" là "đồng chí" hoặc "địa chỉ"; sea-g2p luôn đọc "địa chỉ". Trước tên người hay
+# chức vụ, hoặc sau từ chỉ số lượng người, thì là "đồng chí" ("đ/c Nam", "các đ/c").
+_DC_RE = re.compile(r"(?<![\w/])([đĐ])/[cC](?![\w/])\.?(?=(\s*)([\w.]*)(?:\s+(\w+))?)")
+_DC_PEOPLE_BEFORE = re.compile(r"(?:^|\W)(?:các|những|mấy|hai|ba|vài|nhiều|mọi|từng)\s+$", re.IGNORECASE)
+_DC_PLACE_BEFORE = re.compile(r"(?:^|\W)(?:gửi|gởi|chuyển|giao|ship)(?:\s+\w+){0,2}\s+(?:về|tới|đến|tại)\s+$|"
+                              r"(?:^|\W)(?:tại|ở|theo)\s+$", re.IGNORECASE)
+_DC_TITLES = {"bí thư", "phó bí", "chủ tịch", "phó chủ", "giám đốc", "phó giám", "trưởng ban", "phó ban",
+              "đại biểu", "đảng viên", "chỉ huy", "chính uỷ", "chính ủy", "đại tá", "thượng tá",
+              "trung tá", "thiếu tá", "đại uý", "đại úy"}
+_DC_PLACES = {"số", "nhà", "đường", "phố", "ngõ", "ngách", "hẻm", "phường", "xã", "quận", "huyện", "tỉnh",
+              "thành", "thị", "thôn", "ấp", "tổ", "khu", "toà", "tòa", "chung", "lô", "tầng", "cũ", "mới"}
+
+
+def _expand_dong_chi(text: str) -> str:
+    if "/c" not in text and "/C" not in text:
+        return text
+
+    def read(m: "re.Match") -> str:
+        before, word = text[max(0, m.start() - 60):m.start()], m.group(3)
+        is_name = len(word) > 1 and word[0].isupper() and word[1:].islower()
+        if word.lower() in _DC_PLACES or _DC_PLACE_BEFORE.search(before):
+            people = False
+        else:
+            people = bool(m.group(2)) and (
+                is_name or f"{word} {m.group(4) or ''}".lower() in _DC_TITLES)
+            people = people or bool(_DC_PEOPLE_BEFORE.search(before))
+        if not people:
+            return m.group(0)
+        return "Đồng chí" if m.group(1) == "Đ" else "đồng chí"
+
+    return _DC_RE.sub(read, text)
+
+
 class PuncNormalizer:
     """``sea_g2p.Normalizer`` với punc_norm mặc định True."""
 
@@ -68,10 +101,10 @@ class PuncNormalizer:
         self._n = Normalizer(lang=lang)
 
     def normalize(self, text, punc_norm: bool = True):
-        return self._n.normalize(text, punc_norm=punc_norm)
+        return self._n.normalize(_expand_dong_chi(text), punc_norm=punc_norm)
 
     def normalize_batch(self, texts, punc_norm: bool = True):
-        return self._n.normalize_batch(texts, punc_norm=punc_norm)
+        return self._n.normalize_batch([_expand_dong_chi(t) for t in texts], punc_norm=punc_norm)
 
 
 # ---------------------------------------------------------------------------
@@ -106,7 +139,7 @@ def _get_normalizer() -> PuncNormalizer:
 @functools.lru_cache(maxsize=1024)
 def _phonemize_cached(text: str, punc_norm: bool = True) -> str:
     """Cached single-text phonemization (normalize + G2P), punc_norm bật mặc định."""
-    return _get_pipeline().run(text, punc_norm=punc_norm)
+    return _get_pipeline().run(_expand_dong_chi(text), punc_norm=punc_norm)
 
 
 def phonemize_text(text: str) -> str:

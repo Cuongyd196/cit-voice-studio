@@ -68,6 +68,24 @@ class CustomVoiceTests(unittest.TestCase):
             files={"ref_audio": ("reference.wav", self.audio, "audio/wav")},
         )
 
+    def test_nhan_ban_doi_luot_doc_dang_chay(self):
+        """Tính giọng mẫu cùng lúc với một lượt đọc trên card NVIDIA có thể làm hỏng
+        CUDA graph: phải đợi, và trong lúc đợi app vẫn trả lời."""
+        import threading
+
+        done = {}
+        with TestClient(ws.app) as client:   # giữ một event loop chung cho mọi yêu cầu
+            self.client = client
+            with ws._inference_lock:
+                worker = threading.Thread(target=lambda: done.update(r=self.save_voice()))
+                worker.start()
+                worker.join(0.5)
+                self.assertTrue(worker.is_alive())
+                self.tts.engine.prepare_reference.assert_not_called()
+                self.assertEqual(client.get("/health").status_code, 200)
+            worker.join(10)
+        self.assertEqual(done["r"].status_code, 200, done["r"].text)
+
     def assert_can_generate(self, tts, voice_id):
         response = self.client.post("/api/tts/generate", json={
             "text": "Xin chào.", "voice_id": voice_id,
