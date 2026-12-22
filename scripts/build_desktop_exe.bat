@@ -90,6 +90,7 @@ if not exist "build\CIT-Voice-Studio" mkdir "build\CIT-Voice-Studio"
     --add-data "docs\cit-voice-studio.en.md;." ^
     --add-data "DIEU-KHOAN.md;." ^
     --add-data "TERMS.en.md;." ^
+    --add-data "apps\offline_pack_lock.json;apps" ^
     --add-data "app-desktop/cit-voice-app/dist;app-desktop/cit-voice-app/dist" ^
     --collect-all "onnxruntime" ^
     --collect-all "sea_g2p" ^

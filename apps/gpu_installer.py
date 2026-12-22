@@ -265,11 +265,10 @@ def _install_base_python(uv: str, check_cancel, report=lambda _m: None, label: s
     ABI nên extension native vẫn nạp được.
     """
     import json
-    import tarfile
 
     root = _base_python_root()
-    exe_rel = "python/python.exe" if sys.platform == "win32" else "python/bin/python3"
-    for existing in sorted(root.glob("*/" + exe_rel)) if root.is_dir() else []:
+    existing = _existing_base_python()
+    if existing:
         return existing
 
     patch = f"{_runtime_tag()}.{sys.version_info.micro}"
@@ -286,22 +285,40 @@ def _install_base_python(uv: str, check_cancel, report=lambda _m: None, label: s
     if not chosen:
         raise RuntimeError(f"Không tìm thấy bản Python phù hợp cho {label}.")
 
-    target = root / str(chosen["version"])
     archive = root / "python.tar.gz"
-    staging = root / (target.name + ".extract")
     root.mkdir(parents=True, exist_ok=True)
-    if staging.exists():
-        shutil.rmtree(staging)
     report(f"Đang tải Python cho {label}...")
     _download(chosen["url"], archive, check_cancel, report, label)
     report(f"Đang giải nén Python cho {label}...")
+    exe = _unpack_base_python(archive, str(chosen["version"]))
+    archive.unlink(missing_ok=True)
+    return exe
+
+
+def _base_python_exe() -> str:
+    return "python/python.exe" if sys.platform == "win32" else "python/bin/python3"
+
+
+def _existing_base_python() -> Optional[Path]:
+    root = _base_python_root()
+    found = sorted(root.glob("*/" + _base_python_exe())) if root.is_dir() else []
+    return found[0] if found else None
+
+
+def _unpack_base_python(archive: Path, version: str) -> Path:
+    """Giải nén gói python-build-standalone vào `base-python/<version>`."""
+    import tarfile
+
+    target = _base_python_root() / version
+    staging = target.with_name(target.name + ".extract")
+    if staging.exists():
+        shutil.rmtree(staging)
     with tarfile.open(archive, "r:gz") as tar:
         tar.extractall(staging, filter="data")
-    archive.unlink(missing_ok=True)
     if target.exists():
         shutil.rmtree(target)
     _replace_retrying(staging, target)
-    exe = target / exe_rel
+    exe = target / _base_python_exe()
     if not exe.exists():
         raise RuntimeError("Gói Python tải về không đúng cấu trúc.")
     return exe
@@ -455,8 +472,13 @@ def run_gpu_selftest() -> Path:
 
 
 def install_gpu_deps(on_progress: Optional[Callable[[str], None]] = None,
-                     check_cancel: Optional[Callable[[], None]] = None) -> None:
-    """Chỉ tải thư viện GPU khi người dùng chọn; chạy trong worker tải mô hình."""
+                     check_cancel: Optional[Callable[[], None]] = None,
+                     pack=None,
+                     on_bytes: Optional[Callable[[int, int, str], None]] = None) -> None:
+    """Chỉ tải thư viện GPU khi người dùng chọn; chạy trong worker tải mô hình.
+
+    `pack`: gói đã tải sẵn (`offline_pack.Found`, loại `gpu`) - cài hoàn toàn không
+    cần mạng. `on_bytes(xong, tổng, tên file)` báo tiến trình lúc kiểm tra gói."""
     report = on_progress or (lambda message: None)
     check = check_cancel or (lambda: None)
     check()
@@ -475,30 +497,14 @@ def install_gpu_deps(on_progress: Optional[Callable[[str], None]] = None,
     venv.parent.mkdir(parents=True, exist_ok=True)
     if shutil.disk_usage(venv.parent).free < 12 * 1024 ** 3:
         raise RuntimeError("Cần ít nhất 12 GB trống để tải và cài bộ hỗ trợ GPU. Dọn ổ đĩa rồi thử lại.")
-    marker = venv / _MARKER_NAME
-    marker.unlink(missing_ok=True)
-    report("Đang chuẩn bị Python cho GPU...")
-    _remove_minor_links(_python_install_dir())
-    if venv.exists() and not _venv_built_from_base_python(venv):
-        shutil.rmtree(venv)
-    if not _venv_python(venv).exists():
-        base_python = _install_base_python(uv, check, report)
-        _run([uv, "venv", str(venv), "--python", str(base_python), "--no-python-downloads"], check)
-    py = str(_venv_python(venv))
-    _run([py, "-c", f"import sys; assert sys.version_info[:2] == {sys.version_info[:2]!r}, 'Python GPU không khớp phiên bản app'"], check, timeout=60)
-    report("Đang tải và cài PyTorch/CUDA (vài GB, có thể mất nhiều phút)...")
-    _run([uv, "pip", "install", "--python", py,
-          f"torch=={_TORCH_VERSION}", f"torchaudio=={_TORCHAUDIO_VERSION}",
-          "--index-url", _PYTORCH_INDEX], check)
-    report("Đang tải các thư viện hỗ trợ giọng nói...")
-    _run([uv, "pip", "install", "--python", py,
-          "transformers==4.57.6", "safetensors", "--index-url", "https://pypi.org/simple"], check)
-    report("Đang kiểm tra phép tính trên GPU NVIDIA...")
-    _run([py, "-c", "import torch, torchaudio, transformers, safetensors; "
-          "assert torch.cuda.is_available(), 'GPU chưa sẵn sàng. Hãy cập nhật driver NVIDIA'; "
-          "assert (torch.ones(1, device='cuda') + 1).item() == 2"], check, timeout=120)
-    check()
-    marker.write_text(_marker_value(), encoding="utf-8")
+    staging = venv.parent / "offline-pack"
+    shutil.rmtree(staging, ignore_errors=True)  # còn sót nếu app bị tắt giữa chừng lần trước
+    try:
+        # Kiểm gói xong mới đụng tới venv: gói hỏng thì máy vẫn nguyên như cũ.
+        offline = _prepare_pack(pack, staging, check, report, on_bytes) if pack else None
+        _build_venv(uv, venv, offline, check, report)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
     try:
         report("Đang nạp bộ hỗ trợ GPU vào ứng dụng...")
         if not activate_gpu_venv():
@@ -509,3 +515,62 @@ def install_gpu_deps(on_progress: Optional[Callable[[str], None]] = None,
         # Tiến trình Python riêng đã kiểm tra thành công. Giữ marker để lần mở
         # app tiếp theo nạp venv trước mọi import (tránh module cũ đang trong RAM).
         raise RuntimeError(f"Bộ GPU đã tải nhưng chưa nạp được vào app. Khởi động lại ứng dụng rồi bấm Thử lại. Chi tiết: {exc}") from exc
+
+
+def _prepare_pack(pack, staging: Path, check, report, on_bytes) -> tuple[dict, Path]:
+    from apps import offline_pack
+
+    report("Đang kiểm tra gói đã tải...")
+    return pack.lock, offline_pack.prepare(pack, staging, check, on_bytes or (lambda *_: None))
+
+
+def _build_venv(uv: str, venv: Path, offline: Optional[tuple[dict, Path]], check, report) -> None:
+    """Dựng venv, cài gói rồi thử phép tính CUDA; đạt mới ghi marker."""
+    marker = venv / _MARKER_NAME
+    marker.unlink(missing_ok=True)
+    report("Đang chuẩn bị Python cho GPU...")
+    _remove_minor_links(_python_install_dir())
+    if venv.exists() and not _venv_built_from_base_python(venv):
+        shutil.rmtree(venv)
+    if not _venv_python(venv).exists():
+        if offline:
+            lock, files = offline
+            base_python = _existing_base_python() or _unpack_base_python(
+                next(files.glob("*.tar.gz")), lock["python_version"])
+        else:
+            base_python = _install_base_python(uv, check, report)
+        _run([uv, "venv", str(venv), "--python", str(base_python), "--no-python-downloads"], check)
+    py = str(_venv_python(venv))
+    _run([py, "-c", f"import sys; assert sys.version_info[:2] == {sys.version_info[:2]!r}, 'Python GPU không khớp phiên bản app'"], check, timeout=60)
+    if offline:
+        report("Đang cài PyTorch/CUDA từ gói đã tải (có thể mất vài phút)...")
+        _install_wheels(uv, py, *offline, check)
+    else:
+        report("Đang tải và cài PyTorch/CUDA (vài GB, có thể mất nhiều phút)...")
+        _run([uv, "pip", "install", "--python", py,
+              f"torch=={_TORCH_VERSION}", f"torchaudio=={_TORCHAUDIO_VERSION}",
+              "--index-url", _PYTORCH_INDEX], check)
+        report("Đang tải các thư viện hỗ trợ giọng nói...")
+        _run([uv, "pip", "install", "--python", py,
+              "transformers==4.57.6", "safetensors", "--index-url", "https://pypi.org/simple"], check)
+    report("Đang kiểm tra phép tính trên GPU NVIDIA...")
+    _run([py, "-c", "import torch, torchaudio, transformers, safetensors; "
+          "assert torch.cuda.is_available(), 'GPU chưa sẵn sàng. Hãy cập nhật driver NVIDIA'; "
+          "assert (torch.ones(1, device='cuda') + 1).item() == 2"], check, timeout=120)
+    check()
+    marker.write_text(_marker_value(), encoding="utf-8")
+
+
+def _install_wheels(uv: str, py: str, lock: dict, files: Path, check) -> None:
+    """Cài đúng các wheel trong gói. `--offline --no-index`: không chạm mạng;
+    `--require-hashes`: uv tự đối chiếu mã băm thêm lần nữa ngay lúc cài."""
+    from apps import offline_pack
+
+    req = Path(py).parent / ".offline-pack.lock.txt"
+    req.write_text(offline_pack.requirements(lock), encoding="utf-8")
+    try:
+        _run([uv, "pip", "install", "--python", py, "--offline", "--no-index", "--no-deps",
+              "--find-links", str(files), "--require-hashes", "-r", str(req)], check,
+             hint="Kiểm tra dung lượng ổ đĩa rồi thử lại.", strip_package_env=True)
+    finally:
+        req.unlink(missing_ok=True)

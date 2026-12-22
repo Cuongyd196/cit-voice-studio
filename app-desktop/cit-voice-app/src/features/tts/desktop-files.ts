@@ -17,6 +17,12 @@ export interface SavedFile {
 }
 
 interface DesktopApi {
+  choose_offline_pack: (folder: boolean) => Promise<{
+    cancelled?: boolean;
+    error?: string;
+    path?: string;
+    success: boolean;
+  }>;
   choose_save_folder: () => Promise<{
     cancelled?: boolean;
     error?: string;

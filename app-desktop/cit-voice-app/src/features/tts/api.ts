@@ -548,9 +548,10 @@ export async function convertToMp3(
   return await response.blob();
 }
 
-export async function fetchModels(
-  apiUrl: string
-): Promise<{ current: any; models: ModelOption[] }> {
+export async function fetchModels(apiUrl: string): Promise<{
+  current: any;
+  models: ModelOption[];
+}> {
   const cleanUrl = clean(apiUrl);
   const response = await fetch(`${cleanUrl}/api/models`, { method: "GET" });
   if (!response.ok) {
@@ -596,6 +597,22 @@ export async function startModelDownload(
     // 409 = đã có việc tải khác đang chạy; backend gửi kèm câu tiếng Việt.
     const err = localize(await response.json().catch(() => null));
     throw new Error(err?.detail || t("Không bắt đầu được việc tải mô hình."));
+  }
+}
+
+/** Cài mô hình hoặc bộ hỗ trợ GPU từ file zip/thư mục trên máy này. */
+export async function startOfflinePackInstall(
+  apiUrl: string,
+  path: string
+): Promise<void> {
+  const response = await fetch(`${clean(apiUrl)}/api/models/install-pack`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path }),
+  });
+  if (!response.ok) {
+    const err = localize(await response.json().catch(() => null));
+    throw new Error(err?.detail || t("Không bắt đầu được việc cài."));
   }
 }
 

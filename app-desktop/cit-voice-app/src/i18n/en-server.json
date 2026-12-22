@@ -229,5 +229,18 @@
   "Khi sửa từng câu không dùng được thẻ nghỉ. Hãy tạo lại cả bài nếu cần thêm chỗ nghỉ.": "Pause tags cannot be used when editing a single sentence. Regenerate the whole recording to add a pause.",
   "Bài này tạo bằng mô hình {0}. Hãy chuyển về mô hình đó (Cài đặt → Mô hình) rồi sửa câu, để giọng câu mới khớp với cả bài.": "This recording was made with the {0} model. Switch back to that model (Settings → Models) before editing a sentence, so the new sentence matches the rest.",
   "Mô hình đang chạy khác tần số mẫu với bài này.": "The current model uses a different sample rate from this recording.",
-  "Ổ đĩa {0} chỉ còn trống {1} MB, không đủ để tạo bài này (cần khoảng {2} MB). Hãy xoá bớt file rồi thử lại.": "Drive {0} has only {1} MB free, not enough to create this audio (about {2} MB needed). Delete some files and try again."
+  "Ổ đĩa {0} chỉ còn trống {1} MB, không đủ để tạo bài này (cần khoảng {2} MB). Hãy xoá bớt file rồi thử lại.": "Drive {0} has only {1} MB free, not enough to create this audio (about {2} MB needed). Delete some files and try again.",
+  "Đang cài PyTorch/CUDA từ gói đã tải (có thể mất vài phút)...": "Installing PyTorch/CUDA from the downloaded package (this can take a few minutes)...",
+  "File {0} trong gói bị hỏng hoặc đã bị sửa. Hãy tải lại gói.": "The file {0} in the package is corrupted or has been modified. Please download the package again.",
+  "File zip bị hỏng hoặc chưa tải xong. Hãy tải lại gói.": "The zip file is corrupted or incomplete. Please download the package again.",
+  "Không tìm thấy file hoặc thư mục đã chọn.": "The selected file or folder was not found.",
+  "Không đọc được thư mục đã chọn.": "The selected folder could not be read.",
+  "Kiểm tra dung lượng ổ đĩa rồi thử lại.": "Check your free disk space and try again.",
+  "Đang tải hoặc cài mô hình, huỷ việc đó trước đã.": "A model is being downloaded or installed. Cancel that first.",
+  "Đang kiểm tra gói đã tải...": "Checking the downloaded package...",
+  "Đây không phải gói cài dành cho phiên bản ứng dụng này.": "This is not a package for this version of the app.",
+  "Gói thiếu {0} file, ví dụ {1}. Hãy tải lại gói.": "The package is missing {0} file(s), for example {1}. Please download it again.",
+  "Gói này dành cho card NVIDIA, nhưng máy không có card NVIDIA hoặc chưa cài driver.": "This package is for NVIDIA graphics cards, but this computer has none or its driver is not installed.",
+  "Đã cài: {0}. Chọn mô hình bên dưới để dùng.": "Installed: {0}. Choose a model below to use it.",
+  "Đã huỷ cài từ file.": "Installation from file was cancelled."
 }

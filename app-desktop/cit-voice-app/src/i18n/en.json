@@ -768,5 +768,15 @@
   "Sửa chữ": "Edit text",
   "Không có câu nào khớp.": "No matching sentences.",
   "Ổ đĩa lưu bản đã tạo chỉ còn trống {0}. Mỗi giờ audio cần khoảng 350 MB, nên dọn bớt trước khi tạo bài dài.": "The drive that stores your creations has only {0} free. An hour of audio needs about 350 MB, so free up some space before making a long one.",
-  "Xem bản đã tạo": "View creations"
+  "Xem bản đã tạo": "View creations",
+  "Không bắt đầu được việc cài.": "Could not start the installation.",
+  "Đã huỷ cài": "Installation cancelled",
+  "Đối chiếu từng file để chắc gói tải đủ và không bị sửa.": "Checking every file to make sure the package is complete and unmodified.",
+  "Cài từ file đã tải": "Install from a downloaded file",
+  "Chọn file zip": "Choose zip file",
+  "Chọn thư mục": "Choose folder",
+  "Đang kiểm tra gói…": "Checking the package…",
+  "Đã cài xong": "Installed",
+  "Mạng chậm? Cài từ file đã tải sẵn": "Slow connection? Install from a downloaded file",
+  "Dùng cho gói mô hình và gói hỗ trợ GPU của CIT Voice Studio. Chọn file zip, không cần giải nén, hoặc thư mục chứa nhiều gói để cài một lần. Bước này không cần mạng.": "For CIT Voice Studio model packages and the GPU support package. Choose a zip file (no need to extract it), or a folder with several packages to install them all at once. No internet is needed for this step."
 }

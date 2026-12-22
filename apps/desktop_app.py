@@ -605,6 +605,20 @@ class DesktopApi:
         return {"success": True, "folder": result if isinstance(result, str) else result[0]}
 
 
+    def choose_offline_pack(self, folder: bool = False) -> dict:
+        """Chọn gói mô hình hoặc gói GPU đã tải sẵn (file zip hoặc thư mục); chỉ trả đường dẫn."""
+        if not self._window:
+            return {"success": False, "error": "Cửa sổ chưa được khởi tạo"}
+        if folder:
+            result = self._window.create_file_dialog(dialog_type=webview.FileDialog.FOLDER)
+        else:
+            result = self._window.create_file_dialog(
+                dialog_type=webview.FileDialog.OPEN, file_types=("ZIP (*.zip)",))
+        if not result:
+            return {"success": False, "cancelled": True}
+        return {"success": True, "path": result if isinstance(result, str) else result[0]}
+
+
 def _run_in_browser(reason=None) -> None:
     """Phương án dự phòng: mở giao diện bằng trình duyệt mặc định.
 

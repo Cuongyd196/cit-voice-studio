@@ -230,7 +230,7 @@ MODELS: Tuple[ModelSpec, ...] = (
             ),
         ),
         requires=("torch", "cuda"),
-        approx_bytes=1500 * 1024 * 1024,
+        approx_bytes=419 * 1024 * 1024,   # đo từ HuggingFace 12/2026
         precision="fp32",
         device="cuda",
     ),

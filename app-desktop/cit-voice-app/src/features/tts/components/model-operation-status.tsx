@@ -24,7 +24,27 @@ function size(bytes: number): string {
     : `${Math.round(bytes / 1024 ** 2)} MB`;
 }
 
+function offlinePackTitle(status: DownloadState, cancelling: boolean): string {
+  if (status.state === "downloading") {
+    if (cancelling) {
+      return t("Đang huỷ…");
+    }
+    return status.phase === "pack_check"
+      ? t("Đang kiểm tra gói…")
+      : t("Đang cài bộ hỗ trợ GPU…");
+  }
+  if (status.state === "ready") {
+    return t("Đã cài xong");
+  }
+  return status.state === "cancelled"
+    ? t("Đã huỷ cài")
+    : t("Chưa hoàn tất thao tác");
+}
+
 function titleFor(status: DownloadState, cancelling: boolean): string {
+  if (status.task === "offline_pack") {
+    return offlinePackTitle(status, cancelling);
+  }
   if (cancelling && status.state === "downloading") {
     return t("Đang huỷ tải…");
   }
@@ -51,6 +71,9 @@ function titleFor(status: DownloadState, cancelling: boolean): string {
 function helpFor(status: DownloadState, measured: boolean): string {
   if (status.state === "applying") {
     return t("Đang nạp dữ liệu vào bộ nhớ.");
+  }
+  if (status.phase === "pack_check") {
+    return t("Đối chiếu từng file để chắc gói tải đủ và không bị sửa.");
   }
   if (status.phase === "gpu_setup") {
     return t("Đang chuẩn bị thư viện GPU. Lần đầu có thể mất vài phút.");
@@ -142,6 +165,13 @@ export function ModelOperationStatus({
   );
 }
 
+function cancelLabel(status: DownloadState, cancelling: boolean): string {
+  if (cancelling) {
+    return t("Đang huỷ…");
+  }
+  return status.task === "offline_pack" ? t("Huỷ") : t("Huỷ tải");
+}
+
 function OperationProgress({
   status,
   cancelling,
@@ -197,7 +227,7 @@ function OperationProgress({
           type="button"
         >
           <X aria-hidden="true" size={14} />
-          {cancelling ? t("Đang huỷ…") : t("Huỷ tải")}
+          {cancelLabel(status, cancelling)}
         </button>
       )}
     </>

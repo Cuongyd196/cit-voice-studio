@@ -85,7 +85,7 @@ if os.getenv("CIT_KOKORO_SELFTEST") == "1":
     run_kokoro_selftest()
 
 from vieneu import Vieneu
-from apps import ai_label, model_catalog, model_downloader
+from apps import ai_label, hf_network, model_catalog, model_downloader
 from apps.app_version import APP_VERSION
 
 SAMPLE_RATE = 48_000
@@ -382,6 +382,22 @@ def _load_kokoro(gpu: bool = False):
 
 
 def load_model_instance(model_name: str = "VieNeu-TTS-v3-Turbo (int8)", device: str = "auto"):
+    """Nạp mô hình; đã tải đủ thì nạp thuần từ máy, không hỏi HuggingFace (apps/hf_network.py)."""
+    spec = model_catalog.get(model_name)
+    offline = spec is not None and model_catalog.is_downloaded(spec)
+    hf_network.set_offline(offline)
+    try:
+        _load_model_instance(model_name, device)
+    except OSError as e:
+        # `is_downloaded` chỉ xét vài file chốt: thiếu file khác thì cho tải bù như trước.
+        if not offline:
+            raise
+        print(f"⚠️ Mô hình trên máy thiếu file, thử lại qua mạng: {e}")
+        hf_network.set_offline(False)
+        _load_model_instance(model_name, device)
+
+
+def _load_model_instance(model_name: str, device: str):
     global vieneu, current_model_info
     with model_lock:
         print(f"⏳ Đang tải mô hình: {model_name} (Thiết bị: {device})...")
@@ -2514,6 +2530,21 @@ async def start_model_download(req: DownloadReq):
     if not ok:
         raise HTTPException(status_code=409, detail=ly_do)
     return {"status": "accepted", "model_id": req.model_id}
+
+
+class OfflinePackReq(BaseModel):
+    path: str
+
+
+@app.post("/api/models/install-pack", status_code=202, include_in_schema=False,
+          dependencies=_THIS_MACHINE)
+async def install_offline_pack(req: OfflinePackReq):
+    """Cài mô hình hoặc bộ hỗ trợ GPU từ file zip/thư mục trên máy này. Tiến trình và huỷ dùng chung
+    `/api/models/download`."""
+    ok, ly_do = model_downloader.start_offline_pack(req.path)
+    if not ok:
+        raise HTTPException(status_code=409, detail=ly_do)
+    return {"status": "accepted"}
 
 
 @app.get("/api/models/download", include_in_schema=False)

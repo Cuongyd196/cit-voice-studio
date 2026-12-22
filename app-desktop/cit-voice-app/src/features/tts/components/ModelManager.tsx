@@ -19,6 +19,7 @@ import { t } from "@/i18n";
 import { useModelDownload } from "../hooks/useModelDownload";
 import type { LanguagePack, ModelOption } from "../types";
 import { ModelOperationStatus } from "./model-operation-status";
+import { OfflinePackPanel } from "./OfflinePackPanel";
 
 interface ModelManagerProps {
   apiUrl: string;
@@ -281,6 +282,7 @@ export const ModelManager: React.FC<ModelManagerProps> = ({
     cancelling,
     error,
     download,
+    installOfflinePack,
     apply,
     cancel,
   } = useModelDownload(apiUrl, enabled && isExpanded);
@@ -377,13 +379,19 @@ export const ModelManager: React.FC<ModelManagerProps> = ({
               cancelling={cancelling}
               error={error}
               modelName={
-                operationModel?.name ?? status.model_id ?? t("Mô hình AI")
+                status.task === "offline_pack"
+                  ? t("Cài từ file đã tải")
+                  : (operationModel?.name ?? status.model_id ?? t("Mô hình AI"))
               }
               onCancel={cancel}
               onRetry={coTheThuLai ? thuLai : undefined}
               status={status}
             />
           </div>
+          <OfflinePackPanel
+            disabled={dangChay || busy}
+            onPick={installOfflinePack}
+          />
           <div className="model-list">
             {models.map((m) => (
               <ModelRow

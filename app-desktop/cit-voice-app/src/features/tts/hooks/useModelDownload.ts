@@ -5,6 +5,7 @@ import {
   fetchDownloadStatus,
   fetchModels,
   startModelDownload,
+  startOfflinePackInstall,
   switchModel,
 } from "../api";
 import type { DownloadState, ModelOption } from "../types";
@@ -140,6 +141,31 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
     [apiUrl, batPoll]
   );
 
+  const installOfflinePack = useCallback(
+    async (path: string) => {
+      const dangCai: DownloadState = {
+        ...TRANG_THAI_RONG,
+        state: "downloading",
+        task: "offline_pack",
+        phase: "pack_check",
+      };
+      setError(null);
+      setCancelling(false);
+      setBusy(true);
+      setStatus(dangCai);
+      try {
+        await startOfflinePackInstall(apiUrl, path);
+        batPoll();
+      } catch (e) {
+        const message = e instanceof Error ? e.message : String(e);
+        setBusy(false);
+        setStatus({ ...dangCai, state: "error", message });
+        setError(message);
+      }
+    },
+    [apiUrl, batPoll]
+  );
+
   const apply = useCallback(
     async (modelId: string) => {
       setError(null);
@@ -189,6 +215,7 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
     cancelling,
     error,
     download,
+    installOfflinePack,
     apply,
     cancel,
     refresh,

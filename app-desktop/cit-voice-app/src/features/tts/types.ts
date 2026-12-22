@@ -123,7 +123,9 @@ export interface DownloadState {
   /** Gói ngôn ngữ đang tải ("ja"/"zh"); null = tải cả mô hình. */
   pack?: string | null;
   percent: number;
-  phase?: "model" | "gpu_setup" | "addon_setup";
+  phase?: "model" | "pack_check" | "gpu_setup" | "addon_setup";
   state: "idle" | "downloading" | "applying" | "ready" | "error" | "cancelled";
+  /** "offline_pack" = đang cài từ file có sẵn, không ra mạng. */
+  task?: "model" | "offline_pack";
   total_bytes: number;
 }

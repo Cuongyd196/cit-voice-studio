@@ -321,6 +321,24 @@
 .model-operation[data-state="error"] .model-operation-heading > svg {
   color: var(--destructive);
 }
+.offline-pack {
+  padding: 12px 14px;
+  font-size: 13px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+.offline-pack p {
+  margin-top: 4px;
+  color: var(--muted-foreground);
+}
+.offline-pack p[role="alert"] {
+  color: var(--destructive);
+}
+.offline-pack div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .model-list {
   display: flex;
   flex-direction: column;
