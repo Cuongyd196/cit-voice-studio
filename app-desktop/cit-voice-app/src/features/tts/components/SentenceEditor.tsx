@@ -23,7 +23,7 @@ import {
   type SegmentPreview,
   undoHistorySegment,
 } from "../api";
-import { nextSentence } from "../playback";
+import { claimPlayback, nextSentence } from "../playback";
 import type { HistoryEntry } from "../types";
 
 interface SentenceEditorProps {
@@ -201,10 +201,6 @@ export const SentenceEditor: React.FC<SentenceEditorProps> = ({
       stop();
       return;
     }
-    // Thanh phát ở dưới có thể đang phát chính bài này: không để hai tiếng chồng nhau.
-    for (const other of document.querySelectorAll("audio")) {
-      other.pause();
-    }
     let current = seg;
     if (seg) {
       setSelected(seg.index);
@@ -219,6 +215,8 @@ export const SentenceEditor: React.FC<SentenceEditorProps> = ({
       });
     }
     const a = audio;
+    // Thanh phát ở dưới có thể đang phát chính bài này: không để hai tiếng chồng nhau.
+    claimPlayback(a);
     // Lần bấm mới hơn thay lần cũ: lần cũ còn chờ tải thì thôi, không phát nhầm câu.
     const token = ++playTokenRef.current;
     // timeupdate chỉ báo ~4 lần/giây, dừng theo nó sẽ lố sang câu sau; kiểm tra

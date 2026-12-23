@@ -19,7 +19,13 @@ const outputText = compiled.replace(
   'import { t } from "@/i18n";',
   "const t = (text) => text;"
 );
-const { toggleAudioPlayback, pauseOtherAudio, nextSentence } = await import(
+const {
+  toggleAudioPlayback,
+  pauseOtherAudio,
+  pageAudioStarted,
+  claimPlayback,
+  nextSentence,
+} = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
@@ -140,4 +146,23 @@ test("Câu tiếp theo lấy trong danh sách đang lọc, hết thì dừng", (
   assert.equal(nextSentence(filtered, 2).index, 4);
   assert.equal(nextSentence(filtered, 4), null);
   assert.equal(nextSentence([], 0), null);
+});
+
+test("Nghe thử (bộ phát ngoài trang) và thanh phát dưới dừng lẫn nhau", async () => {
+  const footer = player();
+  const voiceSample = player();
+  const dictionarySample = player();
+  await footer.play();
+  claimPlayback(voiceSample, [footer]);
+  await voiceSample.play();
+  assert.equal(footer.paused, true);
+  // Hai bộ phát ngoài trang cũng không chồng nhau.
+  claimPlayback(dictionarySample, [footer]);
+  await dictionarySample.play();
+  assert.equal(voiceSample.paused, true);
+  // Bấm phát thanh dưới thì tiếng nghe thử dừng.
+  await footer.play();
+  pageAudioStarted(footer, [footer]);
+  assert.equal(dictionarySample.paused, true);
+  assert.equal(footer.paused, false);
 });
