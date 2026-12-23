@@ -95,7 +95,7 @@ DOCS_DESCRIPTION = """
 
 CIT Voice Studio tạo giọng nói trên máy người dùng. API công khai gồm:
 - **Tạo audio WAV/MP3**, luồng WAV PCM16 và audio kèm phụ đề SRT.
-- **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), ZeroTTS (48 kHz), Bambu Breeze (24 kHz, tiếng Việt và 8 tiếng khác), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
+- **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), ZeroTTS (48 kHz), Bambu Breeze (24 kHz), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
 - **Dùng giọng nhân bản đã lưu** qua `voice_id`. Tạo giọng ở tab **Nhân bản giọng** bằng micro hoặc file âm thanh kèm cam kết quyền sử dụng; giọng và cam kết chỉ lưu trên máy. Không có API nhân bản công khai từ file (`/api/tts/clone` đã bỏ). Supertonic 3, Kokoro, ZeroTTS và Bambu Breeze chỉ có giọng sẵn.
 - **Cảm xúc**: VieNeu v3 Turbo dùng `[cười]`, `[hắng giọng]`, `[thở dài]`; Supertonic dùng `<laugh>`, `<breath>`, `<sigh>`; Kokoro, ZeroTTS và Bambu Breeze không có thẻ cảm xúc. Thẻ nghỉ `[nghỉ 2s]` dùng với mọi mô hình.
 - **Hội thoại & Podcast**: Ghép nối tự động các lượt thoại giữa nhiều nhân vật.
@@ -441,18 +441,13 @@ def _load_model_instance(model_name: str, device: str):
                     "Không tìm thấy GPU NVIDIA dùng được. Hãy chọn bản Bambu Breeze CPU, hoặc mở "
                     "Cài đặt và cài hỗ trợ GPU."
                 )
-            from apps import kokoro_installer
-            kokoro_installer.activate()     # bộ tách âm của 7 tiếng thêm, nếu máy đã cài
-            vieneu = BambuTTS(_bambu_dir(model_name), weights,
-                              languages=kokoro_installer.bambu_languages())
+            vieneu = BambuTTS(_bambu_dir(model_name), weights)
             current_model_info = {
                 "name": model_name, "backend": vieneu.backend,
                 "precision": model_catalog.get(model_name).precision,
                 "device": vieneu.device, "sample_rate": vieneu.sample_rate,
                 "supports_emotions": False,
                 "supports_seed": False,  # ngữ điệu tất định, như Kokoro
-                "languages": [{"code": k, "name": v} for k, v in vieneu.languages.items()],
-                "primary_language": "vi",
             }
             if weights:
                 current_model_info["gpu_name"] = gpu_name()
@@ -790,14 +785,6 @@ def _require_language(text: str) -> None:
     Không chặn thì phần mềm gọi API nhận về audio giọng nước ngoài đọc sai hết
     mà không có lỗi nào báo (app đang để Kokoro, phần mềm vẫn gửi tiếng Việt).
     Văn bản nước ngoài có tên riêng tiếng Việt vẫn đọc được (`_looks_vietnamese`)."""
-    missing = getattr(_engine(), "missing_language", None)
-    name = missing(text or "") if callable(missing) else None
-    if isinstance(name, str):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Mô hình đang dùng chưa đọc được {name.replace('Tiếng', 'tiếng', 1)}. Mở Cài đặt, "
-                   "mục Mô hình AI, rồi thêm ngôn ngữ ở thẻ Bambu Breeze.",
-        )
     if _reads_vietnamese():
         return
     if _looks_vietnamese(text):
@@ -1167,9 +1154,6 @@ async def health():
         # Mô hình đọc nhiều ngôn ngữ (Supertonic, Kokoro) liệt kê mã dùng được cho `language`;
         # VieNeu chỉ đọc tiếng Việt (xen tiếng Anh) nên danh sách rỗng.
         "languages": current_model_info.get("languages", []),
-        # "vi": mô hình tiếng Việt đọc thêm được tiếng khác (Bambu Breeze); None: mô hình
-        # tiếng nước ngoài. Giao diện dựa vào đây để chọn văn bản mẫu và ngôn ngữ mở đầu.
-        "primary_language": current_model_info.get("primary_language"),
         "supports_cloning": vieneu is None or hasattr(vieneu, "add_voice"),
         # Thẻ cảm xúc: VieNeu [cười]…, Supertonic <laugh>…; Kokoro không có (bỏ thẻ).
         "supports_emotions": current_model_info.get("supports_emotions", True),
@@ -2143,11 +2127,8 @@ def _preview_text(language: Optional[str] = None, voice_id: Optional[str] = None
     codes = {item["code"] for item in current_model_info.get("languages", [])}
     if not codes:
         return VOICE_PREVIEW_TEXT, {}
-    if current_model_info.get("primary_language") == "vi" and (
-            language not in codes or language == "vi"):
-        return VOICE_PREVIEW_TEXT, {"lang": "vi"}
     kokoro = model_catalog.is_kokoro(current_model_info.get("name"))
-    if kokoro or model_catalog.is_bambu(current_model_info.get("name")):
+    if kokoro:
         from apps.kokoro_engine import PREVIEW_TEXTS
     else:
         from apps.supertonic_engine import PREVIEW_TEXTS
@@ -2541,13 +2522,12 @@ def _mo_ta_model(spec, *, has_torch: bool, has_cuda: bool) -> Dict[str, Any]:
         "downloaded": da_tai,
         "needs_gpu_setup": "torch" in spec.requires and can_autoinstall and not cuda_is_available(),
         "needs_addon_setup": "kokoro_deps" in spec.requires and can_kokoro and not kokoro_installer.deps_ready(),
-        # Gói ngôn ngữ tải thêm (Kokoro, Bambu Breeze).
+        # Gói ngôn ngữ tải thêm (Kokoro: tiếng Nhật, tiếng Trung).
         "packs": [
             {"code": p.code, "name": p.name, "approx_bytes": p.approx_bytes,
-             "installed": (kokoro_installer.pack_ready(p.deps) if p.deps else kokoro_installer.deps_ready())
-             and model_catalog.kokoro_pack_downloaded(p)}
-            for p in model_catalog.language_packs(spec.id)
-        ] if can_kokoro else [],
+             "installed": kokoro_installer.pack_ready(p.code) and model_catalog.kokoro_pack_downloaded(p)}
+            for p in model_catalog.KOKORO_PACKS
+        ] if model_catalog.is_kokoro(spec.id) else [],
         "approx_bytes": spec.approx_bytes,
         "unavailable_reason": ly_do,
         "note": spec.note,
@@ -2609,16 +2589,15 @@ def switch_model(req: LoadModelReq):
 class DownloadReq(BaseModel):
     model_id: str
     auto_apply: bool = True
-    # Gói ngôn ngữ (model_catalog.language_packs): chỉ tải giọng + bộ tách âm của gói.
+    # Gói ngôn ngữ của Kokoro ("ja"/"zh"): chỉ tải giọng + bộ tách âm của gói.
     pack: Optional[str] = None
 
 
-def _reload_after_pack(model_id: str) -> None:
-    """Cài xong gói ngôn ngữ: nạp lại mô hình nếu đang dùng nó (bản CPU hay GPU), để giọng và
-    ngôn ngữ mới hiện ra. Đang dùng mô hình khác thì để yên - không tự đổi mô hình của người dùng."""
-    current = current_model_info.get("name")
-    if any(same(current) and same(model_id) for same in (model_catalog.is_kokoro, model_catalog.is_bambu)):
-        load_model_instance(current)
+def _reload_kokoro_if_current(_model_id: str) -> None:
+    """Cài xong gói ngôn ngữ: nạp lại Kokoro nếu đang dùng, để giọng và ngôn ngữ mới
+    hiện ra. Đang dùng mô hình khác thì để yên - không tự đổi mô hình của người dùng."""
+    if model_catalog.is_kokoro(current_model_info.get("name")):
+        load_model_instance(current_model_info["name"])
 
 
 @app.post("/api/models/download", status_code=202, include_in_schema=False,
@@ -2627,7 +2606,7 @@ async def start_model_download(req: DownloadReq):
     """Nhận việc tải mô hình ở thread nền. Trả về ngay, không đợi tải xong."""
     ok, ly_do = model_downloader.start(
         req.model_id, auto_apply=req.auto_apply,
-        apply_fn=_reload_after_pack if req.pack else load_model_instance,
+        apply_fn=_reload_kokoro_if_current if req.pack else load_model_instance,
         pack=req.pack,
     )
     if not ok:

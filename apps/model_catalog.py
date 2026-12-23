@@ -116,15 +116,14 @@ KOKORO_VOICE_PREFIXES = ("af", "am", "bf", "bm", "ef", "em", "ff", "hf", "hm",
 
 @dataclass(frozen=True)
 class KokoroPack:
-    """Gói ngôn ngữ thêm cho Kokoro và Bambu Breeze, chỉ tải khi người dùng bấm: giọng (chỉ
-    Kokoro) + bộ tách âm riêng (từ điển Nhật ~250 MB trên đĩa). Không phải ModelSpec - không
-    nạp riêng được, chỉ mở thêm tiếng cho mô hình đã tải."""
+    """Gói ngôn ngữ thêm cho Kokoro, chỉ tải khi người dùng bấm: giọng + bộ tách âm
+    riêng (từ điển Nhật ~250 MB trên đĩa). Không phải ModelSpec - không nạp riêng
+    được, chỉ mở thêm giọng cho mô hình Kokoro đã tải."""
     code: str                        # mã ngôn ngữ, khớp kokoro_engine.LANGS
     name: str
     voice_prefixes: Tuple[str, ...]
-    marker: str                      # một file giọng làm dấu "đã tải"; rỗng = gói không có giọng
+    marker: str                      # một file giọng làm dấu "đã tải"
     approx_bytes: int
-    deps: str = ""                   # gói của kokoro_installer; rỗng = bộ cơ bản (espeak)
 
     @property
     def patterns(self) -> Tuple[str, ...]:
@@ -132,14 +131,8 @@ class KokoroPack:
 
 
 KOKORO_PACKS: Tuple[KokoroPack, ...] = (
-    KokoroPack("ja", "Tiếng Nhật", ("jf", "jm"), "voices/jf_alpha.bin", 52 * 1024 * 1024, "ja"),
-    KokoroPack("zh", "Tiếng Trung", ("zf", "zm"), "voices/zf_xiaoxiao.bin", 25 * 1024 * 1024, "zh"),
-)
-# Bambu Breeze đọc 9 thứ tiếng bằng cùng 10 giọng, nên gói chỉ có bộ tách âm. Việt, Anh có sẵn.
-BAMBU_PACKS: Tuple[KokoroPack, ...] = (
-    KokoroPack("eu", "Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi", (), "", 22 * 1024 * 1024),
-    KokoroPack("zh", "Tiếng Trung", (), "", 31 * 1024 * 1024, "bambu-zh"),
-    KokoroPack("ja", "Tiếng Nhật", (), "", 27 * 1024 * 1024, "bambu-ja"),
+    KokoroPack("ja", "Tiếng Nhật", ("jf", "jm"), "voices/jf_alpha.bin", 52 * 1024 * 1024),
+    KokoroPack("zh", "Tiếng Trung", ("zf", "zm"), "voices/zf_xiaoxiao.bin", 25 * 1024 * 1024),
 )
 
 
@@ -147,16 +140,8 @@ def is_kokoro(model_id: Optional[str]) -> bool:
     return model_id in KOKORO_IDS
 
 
-def is_bambu(model_id: Optional[str]) -> bool:
-    return model_id in BAMBU_IDS
-
-
 def kokoro_pack(code: str) -> Optional[KokoroPack]:
     return next((p for p in KOKORO_PACKS if p.code == code), None)
-
-
-def language_packs(model_id: Optional[str]) -> Tuple[KokoroPack, ...]:
-    return KOKORO_PACKS if is_kokoro(model_id) else BAMBU_PACKS if is_bambu(model_id) else ()
 
 # Phải khớp `_GRAPH_FILES` / `_CODEC_FILES` trong
 # src/vieneu/_v3_turbo_engine/onnx_runtime_lite.py (bản chép vendored, không sửa
@@ -355,8 +340,7 @@ MODELS: Tuple[ModelSpec, ...] = (
         id=BAMBU_ID,
         name="Bambu Breeze (CPU · 24 kHz - by Biubiu82)",
         description=(
-            "Thêm 10 giọng tiếng Việt nam nữ, miền Bắc và miền Nam. Cùng giọng đó đọc được tiếng Anh "
-            "và 7 tiếng nữa khi cài thêm, nghe còn giọng Việt."
+            "Thêm 10 giọng tiếng Việt nam nữ, miền Bắc và miền Nam, đọc được tiếng Anh xen trong câu."
         ),
         sources=(RepoFiles(repo=BAMBU_REPO, files=bambu_files(BAMBU_ID), revision=BAMBU_REVISION),),
         approx_bytes=310 * 1024 * 1024,
@@ -513,7 +497,7 @@ MODEL_FAMILIES: Tuple[ModelFamily, ...] = (
     ),
     ModelFamily(
         "bambu", "Bambu Breeze", "vi",
-        "Thêm 10 giọng nam nữ, miền Bắc và miền Nam. Đọc được cả tiếng Anh, thêm được 7 tiếng khác.",
+        "Thêm 10 giọng nam nữ, miền Bắc và miền Nam.",
         ((BAMBU_ID, "CPU"), (BAMBU_GPU_ID, "GPU nhẹ"), (BAMBU_FULL_ID, "GPU đầy đủ")),
     ),
     ModelFamily(
@@ -617,8 +601,6 @@ def compatible(
 
 def kokoro_pack_downloaded(pack: KokoroPack) -> bool:
     """Giọng của gói đã nằm trong cache HF chưa. Không chạm mạng."""
-    if not pack.marker:
-        return True
     import huggingface_hub
 
     try:

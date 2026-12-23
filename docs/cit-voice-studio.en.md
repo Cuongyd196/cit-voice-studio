@@ -72,9 +72,9 @@ Old names still work and map to the new voices: `Minh Quân`, `Minh Quân Pro` �
 
 `Quang Minh` *(default)*, `Gia Huy`, `Hữu Đức`, `Tiến Đạt` (male) · `Mai Chi`, `Bảo Trang`, `Kim Oanh`, `Hà My` (female). Downloaded in the app. No voice cloning and no emotion tags (tags are ignored, not read aloud).
 
-### Bambu Breeze (24 kHz, Vietnamese and 8 other languages) - 10 voices
+### Bambu Breeze (24 kHz, Vietnamese) - 10 voices
 
-`An Nhiên` *(default)*, `Bảo Ngọc`, `Khánh Linh` (female, Northern) · `Tường Vy` (female, Southern) · `Nhật Minh`, `Hoàng Long`, `Gia Huy`, `Thanh Phong` (male, Northern) · `Anh Khoa`, `Tuấn Kiệt` (male, Southern). `voice_id` also accepts the original code (`vi_nu2_bac`). Downloaded in the app. Every voice reads Vietnamese and English, plus Chinese, Japanese, Spanish, French, Italian, Portuguese and Hindi if the user has added the language pack; foreign languages keep a Vietnamese accent. No voice cloning and no emotion tags (tags are ignored, not read aloud). The same text and voice always give the same audio, so `seed` has no effect.
+`An Nhiên` *(default)*, `Bảo Ngọc`, `Khánh Linh` (female, Northern) · `Tường Vy` (female, Southern) · `Nhật Minh`, `Hoàng Long`, `Gia Huy`, `Thanh Phong` (male, Northern) · `Anh Khoa`, `Tuấn Kiệt` (male, Southern). `voice_id` also accepts the original code (`vi_nu2_bac`). Downloaded in the app. No voice cloning and no emotion tags (tags are ignored, not read aloud). The same text and voice always give the same audio, so `seed` has no effect.
 
 ### Supertonic 3 (44.1 kHz, other languages) - 10 voices
 
@@ -99,7 +99,6 @@ If `voice_id` is left out, the server uses the default voice of the running mode
 The speech endpoints (`/stream`, `/api/tts/generate`, `/api/tts/generate-with-subtitles`, `/api/tts/conversation`) also accept `language` *(string, optional)*: a language code such as `"en"`, `"ja"`, `"ko"`, `"fr"`, `"de"`, `"vi"`… The codes of the running model are listed in `languages` of `GET /health` (empty for VieNeu).
 
 - Left out: Supertonic guesses from the text - Vietnamese accents → `vi`, Japanese script → `ja`, Korean script → `ko`, anything else → `en`. For French, German, Spanish and so on, **send `language`**.
-- Bambu Breeze, when left out: detects each sentence as Vietnamese, English, Chinese, Japanese or Hindi. For `es`, `fr`, `it` and `pt`, **send `language`**. Text written mostly in Chinese, Japanese or Hindi script without the pack installed → a `400` error; a few such characters inside a Vietnamese sentence are skipped.
 - Kokoro **always** reads in the voice's language and ignores `language` (section 2); the code you send must still be listed in `/health`.
 - VieNeu models (Vietnamese with English words) **ignore** this parameter, so software that always sends `language` keeps working when the user switches models.
 - A code that is not in the running model's list → a `400` error.
@@ -181,7 +180,7 @@ Checks the connection, the model loading state, the hardware (CPU/GPU) and the s
 }
 ```
 
-`message` is in Vietnamese ("Sẵn sàng" means "Ready"). `languages`: the codes accepted by the `language` parameter (e.g. `[{"code": "en", "name": "Tiếng Anh"}, …]` while Supertonic 3, Kokoro or Bambu Breeze is running), empty for VieNeu. `primary_language`: `"vi"` for Bambu Breeze (a Vietnamese model that also reads other languages), otherwise `null`. If the list contains `vi`, the model reads Vietnamese; Kokoro does not have it. `supports_emotions`: whether the model understands emotion tags (Kokoro: `false`). `supports_cloning`: the model can create voices in the app; this **does not mean there is an API that accepts a sample file**. Use the model information only when `status` is `ok`; while a model is loading it may not describe the new model yet.
+`message` is in Vietnamese ("Sẵn sàng" means "Ready"). `languages`: the codes accepted by the `language` parameter (e.g. `[{"code": "en", "name": "Tiếng Anh"}, …]` while Supertonic 3 or Kokoro is running), empty for VieNeu. If the list contains `vi`, the model reads Vietnamese; Kokoro does not have it. `supports_emotions`: whether the model understands emotion tags (Kokoro: `false`). `supports_cloning`: the model can create voices in the app; this **does not mean there is an API that accepts a sample file**. Use the model information only when `status` is `ok`; while a model is loading it may not describe the new model yet.
 
 ---
 
@@ -217,7 +216,7 @@ Returns audio as **chunked WAV**: the first 44 bytes are the WAV header, and the
 - **Query parameters**:
   - `text` *(string, required)*: the text to read.
   - `voice_id` *(string, optional)*: voice name (left out = the model's default voice, see section 2).
-  - `language` *(string, optional)*: a code from `/health` for Supertonic and Bambu Breeze, e.g. `en`, `ja`; Kokoro reads in the voice's language, VieNeu ignores it.
+  - `language` *(string, optional)*: a code from `/health` for Supertonic, e.g. `en`, `ja`; Kokoro reads in the voice's language, VieNeu ignores it.
 - **Response**: `audio/wav` (streaming chunks)
 
 #### B. With `POST`:

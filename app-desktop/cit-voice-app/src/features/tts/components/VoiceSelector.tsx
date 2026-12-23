@@ -157,8 +157,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
   disabled,
 }) => {
   // Giong Supertonic doc moi ngon ngu: the giong ghi ngon ngu dang chon.
-  const { foreignFirst, language, languageName, languages, setLanguage } =
-    useModelCaps();
+  const { language, languageName, languages, setLanguage } = useModelCaps();
   // Chon tieng o "Ngon ngu van ban" thi chi hien giong Kokoro cua tieng do. Giong
   // khong gan tieng (VieNeu, Supertonic, giong nhan ban) luon hien.
   const matchesLanguage = (voice: VoiceOption) =>
@@ -497,7 +496,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
                         )}
                       </div>
                       <p className="line-clamp-1 text-muted-foreground text-xs">
-                        {foreignFirst
+                        {languages.length > 0
                           ? describeVoice(voice.description ?? "", languageName)
                           : voiceDetail(voice) || t("Giọng đọc có sẵn")}
                       </p>

@@ -11,7 +11,6 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { t, uiLocale } from "@/i18n";
 import { useModelCaps } from "../model-caps";
-import { unreadableScripts } from "../scripts";
 import { cleanMarkdown } from "../text-tools";
 import { useCaretInsert } from "../use-caret-insert";
 import { EmotionBar } from "./EmotionBar";
@@ -89,12 +88,6 @@ const PRESET_SAMPLES_FOREIGN = [
   },
 ];
 
-const SCRIPT_NAMES: Record<string, string> = {
-  hi: t("tiếng Hindi"),
-  ja: t("tiếng Nhật"),
-  zh: t("tiếng Trung"),
-};
-
 export const TextEditor: React.FC<TextEditorProps> = ({
   text,
   onChange,
@@ -103,14 +96,8 @@ export const TextEditor: React.FC<TextEditorProps> = ({
   speed,
   voicePace,
 }) => {
-  const { foreignFirst, languages, readsVietnamese } = useModelCaps();
-  const skipped =
-    foreignFirst || languages.length === 0
-      ? []
-      : unreadableScripts(
-          text,
-          languages.map((l) => l.code)
-        );
+  const { languages, readsVietnamese } = useModelCaps();
+  const multilingual = languages.length > 0;
   const charCount = text.length;
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
   const sentenceCount = text.trim()
@@ -267,14 +254,6 @@ export const TextEditor: React.FC<TextEditorProps> = ({
       <div className="studio-emotions">
         <EmotionBar disabled={disabled} onInsertTag={handleInsertEmotion} />
       </div>
-      {skipped.length > 0 && (
-        <p className="px-3.5 pt-2 text-amber-700 text-xs dark:text-amber-400">
-          {t(
-            "Mô hình đang dùng chưa đọc được {0}. Thêm ngôn ngữ trong Cài đặt, mục Mô hình AI.",
-            skipped.map((code) => SCRIPT_NAMES[code]).join(", ")
-          )}
-        </p>
-      )}
       {/* Ô văn bản tự cuộn, không làm cuộn trang. */}
       <div className="studio-textarea-area">
         <textarea
@@ -285,7 +264,7 @@ export const TextEditor: React.FC<TextEditorProps> = ({
           onFocus={onFocus}
           placeholder={t(
             "Nhập hoặc dán nội dung văn bản {0}bạn muốn chuyển thành giọng nói tại đây...",
-            foreignFirst ? "" : t("tiếng Việt ")
+            multilingual ? "" : t("tiếng Việt ")
           )}
           ref={textareaRef}
           spellCheck={false}
@@ -299,7 +278,7 @@ export const TextEditor: React.FC<TextEditorProps> = ({
           <Sparkles className="h-3.5 w-3.5 text-amber-500" />
           {t("Mẫu:")}
         </span>
-        {(foreignFirst ? PRESET_SAMPLES_FOREIGN : PRESET_SAMPLES).map(
+        {(multilingual ? PRESET_SAMPLES_FOREIGN : PRESET_SAMPLES).map(
           (sample) => (
             <button
               className="rounded-full border border-border/60 bg-secondary/80 px-2.5 py-0.5 font-medium text-foreground/80 text-xs transition-all hover:border-brand-500/40 hover:bg-secondary hover:text-foreground active:scale-95"

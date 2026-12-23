@@ -9,7 +9,6 @@ Bất biến quan trọng nhất: trong suốt lúc tải KHÔNG giữ `model_lo
 """
 from __future__ import annotations
 
-import functools
 import threading
 import shutil
 from pathlib import Path
@@ -425,8 +424,8 @@ def _chay(spec, auto_apply: bool, apply_fn) -> None:
 
 
 def _chay_pack(spec, pack, auto_apply: bool, apply_fn) -> None:
-    """Tải một gói ngôn ngữ của Kokoro hoặc Bambu: giọng của gói (nếu có) + bộ tách âm riêng,
-    rồi (tuỳ `apply_fn`) nạp lại mô hình cho giọng và tiếng mới hiện ra.
+    """Tải một gói ngôn ngữ Kokoro: giọng của gói + bộ tách âm riêng, rồi (tuỳ
+    `apply_fn`) nạp lại Kokoro cho giọng mới hiện ra.
 
     Giọng tải theo ĐÚNG sha mô hình đang có trong cache, không theo `main` mới
     nhất: khác sha thì giọng rơi sang snapshot khác, còn engine chỉ đọc thư mục
@@ -442,36 +441,33 @@ def _chay_pack(spec, pack, auto_apply: bool, apply_fn) -> None:
         if _cancel.is_set():
             raise Cancelled()
 
-    ten = pack.name.replace("Tiếng ", "tiếng ", 1)
     try:
         sha = model_catalog.KOKORO_REVISION
         if not model_catalog.is_downloaded(spec):
-            _set_state(state="error", message="Hãy tải mô hình trước rồi mới thêm ngôn ngữ.")
+            _set_state(state="error", message="Hãy tải mô hình Kokoro trước rồi mới thêm ngôn ngữ.")
             return
 
-        if pack.patterns:
-            info = _model_info(model_catalog.KOKORO_REPO, revision=sha)
-            tong = sum(
-                getattr(s, "size", 0) or 0
-                for s in getattr(info, "siblings", [])
-                if _khop(getattr(s, "rfilename", ""), pack.patterns)
-            )
-            _set_state(total_bytes=tong)
-            _dat_nguon(0, tong)
-            _snapshot_download(
-                repo_id=model_catalog.KOKORO_REPO, repo_type="model", revision=sha,
-                allow_patterns=list(pack.patterns), tqdm_class=_ProgressTqdm, max_workers=4,
-                set_main_ref=False,
-            )
-            _set_state(done_bytes=tong)
-            check_cancel()
+        info = _model_info(model_catalog.KOKORO_REPO, revision=sha)
+        tong = sum(
+            getattr(s, "size", 0) or 0
+            for s in getattr(info, "siblings", [])
+            if _khop(getattr(s, "rfilename", ""), pack.patterns)
+        )
+        _set_state(total_bytes=tong)
+        _dat_nguon(0, tong)
+        _snapshot_download(
+            repo_id=model_catalog.KOKORO_REPO, repo_type="model", revision=sha,
+            allow_patterns=list(pack.patterns), tqdm_class=_ProgressTqdm, max_workers=4,
+            set_main_ref=False,
+        )
+        _set_state(done_bytes=tong)
+        check_cancel()
 
-        _set_state(current_file="", message=f"Đang cài {ten}...", phase="addon_setup")
+        _set_state(current_file="", message=f"Đang cài {pack.name[0].lower() + pack.name[1:]}...", phase="addon_setup")
         from apps import kokoro_installer
 
-        install = (functools.partial(kokoro_installer.install_pack, pack.deps) if pack.deps
-                   else kokoro_installer.install_deps)
-        install(
+        kokoro_installer.install_pack(
+            pack.code,
             on_progress=lambda m: _set_state(current_file=m, message=m),
             check_cancel=check_cancel,
         )
@@ -487,6 +483,7 @@ def _chay_pack(spec, pack, auto_apply: bool, apply_fn) -> None:
             except Exception as e:  # noqa: BLE001
                 # Gói đã cài xong (marker đã ghi) - chỉ bước nạp lại hỏng. Nói rõ để
                 # người dùng không tải lại cả gói, chỉ cần khởi động lại app.
+                ten = pack.name[0].lower() + pack.name[1:]
                 _set_state(state="error", current_file="",
                            message=f"Đã cài xong {ten} nhưng chưa nạp lại được mô hình. "
                                    f"Khởi động lại ứng dụng để dùng giọng mới. "
@@ -494,7 +491,7 @@ def _chay_pack(spec, pack, auto_apply: bool, apply_fn) -> None:
                 return
 
         _set_state(state="ready", percent=100.0, current_file="",
-                   message=f"Đã thêm {ten}")
+                   message=f"Đã thêm {pack.name[0].lower() + pack.name[1:]}")
 
     except Cancelled:
         _set_state(state="cancelled", current_file="",
@@ -564,7 +561,7 @@ def start(model_id: str, auto_apply: bool = True, apply_fn=None,
           pack: Optional[str] = None) -> tuple[bool, str]:
     """Nhận việc tải. Trả `(True, "")` nếu đã ném sang thread nền.
 
-    `pack` (mã trong `model_catalog.language_packs`): chỉ tải gói ngôn ngữ đó."""
+    `pack` ("ja"/"zh"): chỉ tải gói ngôn ngữ đó của Kokoro."""
     global _thread
 
     spec = model_catalog.get(model_id)
@@ -572,8 +569,8 @@ def start(model_id: str, auto_apply: bool = True, apply_fn=None,
         return False, f"Không có mô hình nào tên «{model_id}»."
     goi = None
     if pack is not None:
-        goi = next((p for p in model_catalog.language_packs(spec.id) if p.code == pack), None)
-        if goi is None:
+        goi = model_catalog.kokoro_pack(pack)
+        if not model_catalog.is_kokoro(spec.id) or goi is None:
             return False, f"Mô hình «{model_id}» không có gói ngôn ngữ «{pack}»."
 
     hien_tai = get_state()

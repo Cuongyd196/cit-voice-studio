@@ -16,8 +16,6 @@ export interface HealthResponse {
   /** Câu mô tả trạng thái để hiển thị trên màn hình chờ. */
   message?: string;
   precision?: string;
-  /** "vi": mô hình tiếng Việt đọc thêm được tiếng khác (Bambu Breeze). */
-  primary_language?: string | null;
   sample_rate: number;
   /** "loading" khi máy chủ đã mở cổng nhưng mô hình chưa nạp xong, "ok", hoặc "error". */
   status: string;

@@ -10,8 +10,7 @@ from apps import bambu_engine as bb
 from apps import history_store as hs
 from apps import model_catalog
 from apps import web_stream as ws
-from apps.bambu_text import encode, frontend, languages
-from apps.bambu_text.numbers_en import normalize_en
+from apps.bambu_text import encode, frontend
 
 HOP = 600       # số mẫu mỗi khung
 SENT = "Hôm nay trời rất đẹp."
@@ -41,10 +40,6 @@ GOLDEN = {
         16, 54, 26, 145, 16, 56, 28, 152, 45, 4],
 }
 
-GOLDEN_EN = [
-    81, 83, 16, 61, 156, 138, 56, 16, 102, 68, 16, 156, 138, 58, 1, 16, 44, 156, 25, 16, 81, 83, 16,
-    65, 156, 24, 3, 16, 55, 156, 25, 16, 56, 156, 24, 55, 16, 102, 68, 16, 72, 56, 4]
-
 
 # --- chữ -> mã âm -----------------------------------------------------------------
 
@@ -70,92 +65,6 @@ def test_tieng_viet_khong_dau_khong_doc_kieu_anh():
     words = {w.text: w.lang for w in frontend._words("Sáng nay tôi bay sang Pháp dự ChatGPT meeting.")}
     assert words["bay"] == words["sang"] == "vi"
     assert words["meeting"] == "en"
-
-
-# --- chín thứ tiếng ---------------------------------------------------------------
-
-def test_tieng_anh_giong_ban_goc():
-    assert languages.encode("The sun is up; by the way, my name is An.", "en") == GOLDEN_EN
-
-
-@pytest.mark.parametrize("text, spoken", [
-    ("I paid $1,250.50 for 3 tickets & more.",
-     "I paid one thousand, two hundred and fifty point five dollars for three tickets and more."),
-    ("The 21st, 3rd and 12th: 15% off.", "The twenty-first, third and twelfth: fifteen percent off."),
-])
-def test_so_tieng_anh(text, spoken):
-    assert normalize_en(text) == spoken
-
-
-@pytest.mark.parametrize("text, lang", [
-    ("Hello, how are you doing today my friend?", "en"), (SENT, "vi"),
-    ("Toi di hoc bai ngay hom nay", "vi"), ("iPhone 15 Pro Max ra mắt", "vi"),
-    ("你好，世界", "zh"), ("これは CIT Voice です", "ja"), ("नमस्ते दुनिया", "hi"),
-    ("Tôi học tiếng 中文 nhé", "vi"), ("", "vi"),
-])
-def test_tu_nhan_tieng(text, lang):
-    assert languages.detect(text) == lang
-
-
-def test_chu_tieng_khac_trong_cau_doc_dung_tieng_do():
-    assert languages._runs("Tôi học 你好，世界 đó", "vi") == [
-        ("Tôi học ", "vi"), ("你好，世界", "zh"), (" đó", "vi")]
-    assert languages._runs("我用 AI Studio 3次。", "zh")[1] == ("AI Studio", "en")
-    assert languages._runs("नमस्ते! मैं", "hi") == [("नमस्ते! मैं", "hi")]
-    # Chưa cài gói: bỏ qua phần đó, phần còn lại vẫn đọc.
-    assert languages.encode("Tôi học 你好 đó") == encode("Tôi học đó")
-    assert languages.encode("你好") == []
-
-
-def test_chia_cau_trung_nhat():
-    assert [c for c, _ in bb.split_text("你好。今天很好！", "zh")] == ["你好。", "今天很好！"]
-    assert all(len(c) <= bb.MAX_CHUNK_CJK for c, _ in bb.split_text("今天很好，" * 60, "zh"))
-
-
-def test_bao_thieu_tieng(engine, monkeypatch):
-    assert engine.missing_language("你好，世界") == "Tiếng Trung"
-    assert engine.missing_language("Tôi học tiếng 中文 nhé") is None
-    monkeypatch.setattr(ws, "vieneu", engine)
-    with pytest.raises(ws.HTTPException, match="tiếng Trung"):
-        ws._require_language("你好，世界")
-    ws._require_language(SENT)
-
-
-def test_goi_ngon_ngu():
-    from apps import kokoro_installer as ki
-
-    packs = model_catalog.language_packs(model_catalog.BAMBU_GPU_ID)
-    assert [p.code for p in packs] == ["eu", "zh", "ja"]
-    assert all(model_catalog.kokoro_pack_downloaded(p) for p in packs)     # không có giọng để tải
-    assert {p.deps for p in packs} - {""} <= set(ki.PACK_PACKAGES)
-    assert model_catalog.language_packs(model_catalog.ZEROTTS_ID) == ()
-
-
-@pytest.mark.parametrize("code, calls", [("eu", ["base"]), ("ja", ["bambu-ja"])])
-def test_cai_goi_khong_tai_giong(monkeypatch, code, calls):
-    from apps import kokoro_installer as ki
-    from apps import model_downloader as md
-
-    done = []
-    monkeypatch.setattr(ki, "install_deps", lambda **_: done.append("base"))
-    monkeypatch.setattr(ki, "install_pack", lambda c, **_: done.append(c))
-    monkeypatch.setattr(model_catalog, "is_downloaded", lambda _: True)
-    monkeypatch.setattr(md, "_snapshot_download", Mock(side_effect=AssertionError))
-    spec = model_catalog.get(model_catalog.BAMBU_ID)
-    pack = next(p for p in model_catalog.language_packs(spec.id) if p.code == code)
-    md._chay_pack(spec, pack, True, done.append)
-    assert done == [*calls, spec.id] and md.get_state()["state"] == "ready"
-
-
-def test_nghe_thu_theo_tieng(engine, monkeypatch):
-    monkeypatch.setattr(ws, "vieneu", engine)
-    monkeypatch.setattr(ws, "current_model_info", {
-        "name": model_catalog.BAMBU_ID, "primary_language": "vi",
-        "languages": [{"code": c, "name": n} for c, n in engine.languages.items()]})
-    assert ws._preview_text(None, "An Nhiên") == (ws.VOICE_PREVIEW_TEXT, {"lang": "vi"})
-    assert ws._preview_text("ja", "An Nhiên") == (ws.VOICE_PREVIEW_TEXT, {"lang": "vi"})
-    text, lang = ws._preview_text("en", "An Nhiên")
-    assert text.startswith("Hello") and lang == {"lang": "en"}
 
 
 # --- chia câu ---------------------------------------------------------------------
@@ -301,7 +210,7 @@ def test_nap_dung_engine(engine, monkeypatch, model_id):
     """Tên có chữ "GPU" nên phải rẽ nhánh trước VieNeu GPU."""
     loaded = []
     monkeypatch.setattr(ws, "_bambu_dir", lambda _: "model")
-    monkeypatch.setattr(bb, "BambuTTS", lambda *a, **_: loaded.append(a) or engine)
+    monkeypatch.setattr(bb, "BambuTTS", lambda *a: loaded.append(a) or engine)
     monkeypatch.setattr(ws, "cuda_is_available", lambda: True)
     monkeypatch.setattr(ws, "gpu_name", lambda: "card")
     monkeypatch.setattr(ws, "_remember_model", Mock())
@@ -310,7 +219,6 @@ def test_nap_dung_engine(engine, monkeypatch, model_id):
     ws.load_model_instance(model_id)
     assert loaded == [("model", model_catalog.BAMBU_WEIGHTS.get(model_id))]
     assert ws.vieneu is engine and ws.current_model_info["supports_seed"] is False
-    assert ws.current_model_info["primary_language"] == "vi"
     assert ws._reads_vietnamese()       # từ điển phát âm phải áp dụng
 
 

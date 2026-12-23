@@ -9,9 +9,6 @@ import { type LanguageOption, setRequestLanguage } from "./api";
 // ngu; api.ts tu gui kem no trong cac request doc.
 
 interface ModelCaps {
-  /** Mo hinh danh cho tieng nuoc ngoai (Supertonic, Kokoro): dung van ban mau tieng Anh.
-   * Bambu Breeze doc nhieu tieng nhung van la mo hinh tieng Viet. */
-  foreignFirst: boolean;
   language: string;
   /** Ten ngon ngu dang chon de hien tren the giong ("Tiếng Anh"). */
   languageName: string;
@@ -39,7 +36,6 @@ export function describeVoice(
 }
 
 const ModelCapsContext = createContext<ModelCaps>({
-  foreignFirst: false,
   language: "",
   languageName: "",
   languages: [],
@@ -56,23 +52,12 @@ export function useModelCaps(): ModelCaps {
 export const ModelCapsProvider: React.FC<{
   children: React.ReactNode;
   languages: LanguageOption[];
-  primaryLanguage: string | null;
   supportsCloning: boolean;
   supportsEmotions: boolean;
-}> = ({
-  children,
-  languages,
-  primaryLanguage,
-  supportsCloning,
-  supportsEmotions,
-}) => {
+}> = ({ children, languages, supportsCloning, supportsEmotions }) => {
   // Mac dinh tieng Anh: mo hinh nhieu ngon ngu dung cho van ban tieng nuoc ngoai.
-  // "" = tu nhan theo chu, la mac dinh cua mo hinh tieng Viet (Bambu Breeze).
-  const foreignFirst = languages.length > 0 && primaryLanguage !== "vi";
+  // "" = tu nhan theo chu.
   const [language, setLanguage] = useState(DEFAULT_LANGUAGE);
-  useEffect(() => {
-    setLanguage(primaryLanguage === "vi" ? "" : DEFAULT_LANGUAGE);
-  }, [primaryLanguage]);
 
   useEffect(() => {
     const valid = languages.some((l) => l.code === language);
@@ -88,7 +73,6 @@ export const ModelCapsProvider: React.FC<{
     languages.length === 0 || languages.some((l) => l.code === "vi");
   const value = useMemo(
     () => ({
-      foreignFirst,
       language,
       languageName,
       languages,
@@ -98,7 +82,6 @@ export const ModelCapsProvider: React.FC<{
       supportsEmotions,
     }),
     [
-      foreignFirst,
       language,
       languageName,
       languages,
@@ -119,22 +102,16 @@ export const LanguageSelect: React.FC<{
   className?: string;
   disabled?: boolean;
 }> = ({ className, disabled }) => {
-  const { foreignFirst, language, languages, setLanguage } = useModelCaps();
+  const { language, languages, setLanguage } = useModelCaps();
   if (languages.length === 0) {
     return null;
   }
   return (
     <label
       className={`flex items-center gap-2 text-xs ${className ?? ""}`}
-      title={
-        foreignFirst
-          ? t(
-              "Chọn đúng tiếng của đoạn văn để đọc chuẩn giọng bản xứ (không dịch văn bản). Nút nghe thử cũng đọc câu mẫu bằng tiếng này. Tự nhận: có dấu tiếng Việt thì đọc tiếng Việt, chữ Nhật/Hàn thì đọc tiếng Nhật/Hàn, còn lại đọc tiếng Anh."
-            )
-          : t(
-              "Tự nhận được tiếng Việt, tiếng Anh, chữ Trung, Nhật và Hindi. Tiếng Tây Ban Nha, Pháp, Ý, Bồ Đào Nha thì chọn ở đây. Thêm ngôn ngữ trong Cài đặt, mục Mô hình AI."
-            )
-      }
+      title={t(
+        "Chọn đúng tiếng của đoạn văn để đọc chuẩn giọng bản xứ (không dịch văn bản). Nút nghe thử cũng đọc câu mẫu bằng tiếng này. Tự nhận: có dấu tiếng Việt thì đọc tiếng Việt, chữ Nhật/Hàn thì đọc tiếng Nhật/Hàn, còn lại đọc tiếng Anh."
+      )}
     >
       <Languages className="h-4 w-4 shrink-0 text-brand-500" />
       <span className="shrink-0 font-semibold text-foreground/90">
