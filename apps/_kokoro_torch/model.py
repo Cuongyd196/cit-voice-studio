@@ -1,8 +1,9 @@
 # Chép từ hexgrad/kokoro 0.9.4 (Apache-2.0, xem LICENSE cùng thư mục). Sửa: bỏ
 # loguru và tự tải từ Hugging Face (nhận thẳng đường dẫn config + trọng số), bỏ
-# forward(phonemes) và KModelForONNX - engine chỉ gọi forward_with_tokens.
+# forward(phonemes) và KModelForONNX - engine chỉ gọi forward_with_tokens. `model=None`:
+# không nạp trọng số, để apps/bambu_engine.py tự nạp.
 import json
-from typing import Dict, Union
+from typing import Dict, Optional, Union
 
 import torch
 from transformers import AlbertConfig
@@ -14,7 +15,7 @@ from .modules import CustomAlbert, ProsodyPredictor, TextEncoder
 class KModel(torch.nn.Module):
     """Kokoro-82M bản PyTorch: input_ids + ref_s (style 256 chiều) -> âm thanh 24 kHz."""
 
-    def __init__(self, config: Union[Dict, str], model: str, disable_complex: bool = False):
+    def __init__(self, config: Union[Dict, str], model: Optional[str], disable_complex: bool = False):
         super().__init__()
         if not isinstance(config, dict):
             with open(config, 'r', encoding='utf-8') as r:
@@ -35,6 +36,8 @@ class KModel(torch.nn.Module):
             dim_in=config['hidden_dim'], style_dim=config['style_dim'],
             dim_out=config['n_mels'], disable_complex=disable_complex, **config['istftnet']
         )
+        if model is None:
+            return
         for key, state_dict in torch.load(model, map_location='cpu', weights_only=True).items():
             assert hasattr(self, key), key
             try:

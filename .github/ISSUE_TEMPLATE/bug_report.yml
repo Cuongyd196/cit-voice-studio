@@ -50,6 +50,8 @@ body:
         - VieNeu-TTS v3 Turbo (GPU)
         - VieNeu-TTS v3 Nano
         - ZeroTTS
+        - Bambu Breeze (CPU)
+        - Bambu Breeze (GPU)
         - Supertonic 3
         - Kokoro
         - Không rõ

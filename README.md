@@ -255,6 +255,7 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 | Máy có **card NVIDIA** (Windows, Linux) | **v3 Turbo GPU NVIDIA** | Bấm **Cài hỗ trợ GPU** ngay tại mô hình đó |
 | Muốn thử bản tinh chỉnh của Blaze AI | **v3 Turbo d3 - by Blaze AI** | Mô hình blaze-voice-ai/vienue-v3-turbo-enhanced. Tải thêm ~520 MB (CPU) hoặc ~625 MB (GPU NVIDIA), tốc độ như FP32. Thông tin: [trang của Blaze AI](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) |
 | Muốn thêm giọng tiếng Việt khác | **ZeroTTS** | Tải thêm ~300 MB, chạy CPU, 8 giọng, âm thanh 48 kHz. Chậm hơn Turbo INT8 một chút; không nhân bản giọng, không có thẻ cảm xúc |
+| Muốn thêm giọng tiếng Việt, có giọng miền Nam | **Bambu Breeze** | Tải thêm ~310 MB (CPU), ~160 MB (GPU NVIDIA, fp16) hoặc ~730 MB (GPU NVIDIA, bản đầy đủ, giọng đọc như fp16); 10 giọng (7 miền Bắc, 3 miền Nam), âm thanh 24 kHz; không nhân bản giọng, không có thẻ cảm xúc |
 | Muốn thử mô hình nhỏ | v3 Nano (thử nghiệm) | Tải thêm ~400 MB, âm thanh 24 kHz, đọc tiếng Anh kém hơn |
 | Đọc văn bản **tiếng nước ngoài** bằng giọng bản xứ | **Kokoro** | Tải thêm ~350 MB; Anh, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi, thêm Nhật/Trung. Không đọc tiếng Việt; chưa có trên macOS |
 | Cần ngôn ngữ Kokoro không có (Hàn, Đức, Nga…) | **Supertonic 3** | Tải thêm ~400 MB, 31 ngôn ngữ, 10 giọng dùng chung |
@@ -535,12 +536,13 @@ CIT Voice Studio do **Cường IT** phát triển. Ứng dụng dùng các mô h
 - **VieNeu-TTS** của tác giả **Phạm Nguyễn Ngọc Bảo** - giọng tiếng Việt, nhân bản giọng; kèm sẵn trong bộ cài. Đây là nền tảng của CIT Voice Studio.
 - **blaze-voice-ai/vienue-v3-turbo-enhanced** của **Blaze AI** (Apache-2.0), trong ứng dụng tên VieNeu-TTS v3 Turbo d3 - bản tinh chỉnh từ VieNeu-TTS v3 Turbo; chỉ tải khi bạn chọn. Ứng dụng tải từ bản sao trên Hugging Face, được Blaze AI cho phép phân phối lại.
 - **ZeroTTS** của **ZeroWeight AI** (MIT) - 8 giọng tiếng Việt; chỉ tải khi bạn chọn. Ứng dụng tải bản nén int8 làm từ trọng số gốc.
+- **Bambu Breeze** của **Biubiu82** (Apache-2.0) - 10 giọng tiếng Việt, tinh chỉnh từ Kokoro-82M; chỉ tải khi bạn chọn.
 - **Supertonic 3** của **Supertone Inc.** - giọng nước ngoài 31 ngôn ngữ; chỉ tải khi bạn chọn (từ 1.0.3).
 - **Kokoro-82M** của **hexgrad** (Apache-2.0) - giọng bản xứ 8 ngôn ngữ; chỉ tải khi bạn chọn.
 
 Các mô hình giọng nói là của tác giả của chúng. Phần Cường IT làm là ứng dụng: giao diện, bổ sung một số tính năng và bộ cài cho Windows, Linux và macOS.
 
-Xin cảm ơn tác giả Phạm Nguyễn Ngọc Bảo đã xây dựng và chia sẻ VieNeu-TTS, Blaze AI đã chia sẻ bản cải tiến d3, ZeroWeight AI đã công bố ZeroTTS, Supertone đã công bố Supertonic, và hexgrad đã công bố Kokoro.
+Xin cảm ơn tác giả Phạm Nguyễn Ngọc Bảo đã xây dựng và chia sẻ VieNeu-TTS, Blaze AI đã chia sẻ bản cải tiến d3, ZeroWeight AI đã công bố ZeroTTS, Biubiu82 đã công bố Bambu Breeze, Supertone đã công bố Supertonic, và hexgrad đã công bố Kokoro.
 
 | | |
 |---|---|
@@ -548,6 +550,7 @@ Xin cảm ơn tác giả Phạm Nguyễn Ngọc Bảo đã xây dựng và chia 
 | VieNeu-TTS trên Hugging Face | [pnnbao-ump/VieNeu-TTS](https://huggingface.co/pnnbao-ump/VieNeu-TTS) |
 | VieNeu-TTS d3 (Blaze AI) trên Hugging Face | [blaze-voice-ai/vienue-v3-turbo-enhanced](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) (bản sao ứng dụng tải: [cuongyd196/VieNeu-TTS-v3-Turbo-d3](https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3)) |
 | ZeroTTS (ZeroWeight AI) | [zeroweight-ai/ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS) · [Hugging Face](https://huggingface.co/zeroweight-ai/ZeroTTS) (bản nén ứng dụng tải: [cuongyd196/ZeroTTS-int8](https://huggingface.co/cuongyd196/ZeroTTS-int8)) |
+| Bambu Breeze (Biubiu82) | [Biubiu82/bambu-breeze](https://github.com/Biubiu82/bambu-breeze) · [Hugging Face](https://huggingface.co/Achilles822/bambu-breeze) |
 | Supertonic (mã nguồn) | [supertone-oss-archive/supertonic](https://github.com/supertone-oss-archive/supertonic) |
 | Supertonic 3 trên Hugging Face | [supertone-oss-archive/supertonic-3](https://huggingface.co/supertone-oss-archive/supertonic-3) |
 | Kokoro (mã nguồn) | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) |
@@ -563,9 +566,9 @@ Xin cảm ơn tác giả Phạm Nguyễn Ngọc Bảo đã xây dựng và chia 
 - **Tôn trọng bản quyền:** văn bản (sách, truyện, báo) phải là của bạn hoặc đã được phép sử dụng.
 - Khi đăng tải công khai nội dung mô phỏng giọng người thật, **phải ghi rõ "giọng đọc được tạo bằng AI"**.
 
-Khi cài và mở ứng dụng lần đầu, bạn cần đồng ý [Điều khoản sử dụng](DIEU-KHOAN.md). Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, ZeroTTS, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích.
+Khi cài và mở ứng dụng lần đầu, bạn cần đồng ý [Điều khoản sử dụng](DIEU-KHOAN.md). Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, ZeroTTS, Bambu Breeze, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích.
 
-CIT Voice Studio là ứng dụng độc lập, **không phải sản phẩm chính thức của VieNeu-TTS, ZeroTTS, Supertone hay Kokoro**.
+CIT Voice Studio là ứng dụng độc lập, **không phải sản phẩm chính thức của VieNeu-TTS, ZeroTTS, Bambu Breeze, Supertone hay Kokoro**.
 
 ---
 
@@ -596,6 +599,8 @@ Mô hình Supertonic 3 © Supertone Inc., giấy phép **OpenRAIL-M**: được 
 Mô hình VieNeu-TTS d3 © Blaze AI, giấy phép [Apache-2.0](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced), dựa trên VieNeu-TTS v3 Turbo © Phạm Nguyễn Ngọc Bảo. Mô hình không nằm trong bộ cài, chỉ tải khi bạn chọn.
 
 Mô hình ZeroTTS © ZeroWeight AI, giấy phép [MIT](https://github.com/zeroweight-ai/ZeroTTS/blob/main/LICENSE). Mô hình không nằm trong bộ cài, chỉ tải khi bạn chọn.
+
+Mô hình Bambu Breeze © Biubiu82, giấy phép [Apache-2.0](https://huggingface.co/Achilles822/bambu-breeze), tinh chỉnh từ Kokoro-82M © hexgrad. Mô hình không nằm trong bộ cài, chỉ tải khi bạn chọn; phần đổi chữ thành âm trong ứng dụng chép từ mã nguồn của tác giả (Apache-2.0).
 
 Mô hình Kokoro-82M © hexgrad, giấy phép [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M); mã chạy bản GPU chép từ hexgrad/kokoro (Apache-2.0). Bộ tách âm của Kokoro có phần theo giấy phép **GPL-3.0** (phonemizer, espeak-ng): phần này không nằm trong bộ cài, máy bạn tự tải từ PyPI khi bấm Tải về.
 

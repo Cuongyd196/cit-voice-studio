@@ -837,6 +837,288 @@
   },
   {
     "kind": "model",
+    "id": "bambu",
+    "model_id": "Bambu Breeze",
+    "repos": {
+      "models--Achilles822--bambu-breeze": {
+        "repo": "Achilles822/bambu-breeze",
+        "sha": "53ef1c1b81d01ba277741dbb8bfc3ab4ab722548",
+        "pinned": true
+      }
+    },
+    "files": [
+      {
+        "path": "models--Achilles822--bambu-breeze/README.md",
+        "size": 13544,
+        "sha256": "fc5955e96f6a6cd3653f6756a5357eb473677016f55235255d9048a11480cbe3",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/README.md"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/onnx/bambu_bert.onnx",
+        "size": 23083902,
+        "sha256": "3ff4915c23214f70a25fdf16f0f14ea0c0f2049510ea9cda80788dcf68f4d009",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/onnx/bambu_bert.onnx"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/onnx/bambu_synth.onnx",
+        "size": 302127276,
+        "sha256": "5150e76b5edaa0f5971c63276b802137078302e81c31f65ee3e88e09c132e09c",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/onnx/bambu_synth.onnx"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam10_bac.npy",
+        "size": 1152,
+        "sha256": "10decd7dd1c7dd416f067026a87fcc886749c3cc6a267c5e65a9294df6c0b054",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam10_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam1_bac.npy",
+        "size": 1152,
+        "sha256": "f46bdd1dfd339eb05e7db3cc0f9e0dc8f40a7e1067b7f32193966687c0aa9d80",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam2_bac.npy",
+        "size": 1152,
+        "sha256": "1435a154b1d2ee535614f51a31e392a5b9f1888c7bd285e183b8590a2ce4959f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam4_bac.npy",
+        "size": 1152,
+        "sha256": "a446fdbae96b63ed6d0ce3d248995abc8806aedc8b4cc2c83f265bd92df4692f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam7_nam.npy",
+        "size": 1152,
+        "sha256": "19da4b82d6b290b7612bb4746539d9f571dcb05af102b85f200c1081bd0aa405",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam7_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam8_nam.npy",
+        "size": 1152,
+        "sha256": "88f7b2a6655ffdf5d60fbc1513d088b0be7bebe2c822ccff3f6a679c3d3acee6",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam8_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu1_bac.npy",
+        "size": 1152,
+        "sha256": "d0d3d87ae8713fcf08f4c0941e1c57911f45da90bb939d4eb26cc99506afca52",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu2_bac.npy",
+        "size": 1152,
+        "sha256": "1248e0013810582de9f5ae4bce8133a029e70391769146746e8f2f174b098795",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu4_bac.npy",
+        "size": 1152,
+        "sha256": "e61c18d1b9f93901e03c991426b98407e1c49faac7e12d95c6f4389b4ce6aaed",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu6_nam.npy",
+        "size": 1152,
+        "sha256": "11bcd76c84e83b0018bdc573fa5c81796f9f1b01c9619ff303f66639480cb2af",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu6_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/voices.json",
+        "size": 1212,
+        "sha256": "17859400a579b2ed0df0428bbdc742365150e0ca6a494aba014423de5d8beaee",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/voices.json"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "bambu-gpu",
+    "model_id": "Bambu Breeze (GPU fp16)",
+    "repos": {
+      "models--Achilles822--bambu-breeze": {
+        "repo": "Achilles822/bambu-breeze",
+        "sha": "53ef1c1b81d01ba277741dbb8bfc3ab4ab722548",
+        "pinned": true
+      }
+    },
+    "files": [
+      {
+        "path": "models--Achilles822--bambu-breeze/README.md",
+        "size": 13544,
+        "sha256": "fc5955e96f6a6cd3653f6756a5357eb473677016f55235255d9048a11480cbe3",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/README.md"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam10_bac.npy",
+        "size": 1152,
+        "sha256": "10decd7dd1c7dd416f067026a87fcc886749c3cc6a267c5e65a9294df6c0b054",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam10_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam1_bac.npy",
+        "size": 1152,
+        "sha256": "f46bdd1dfd339eb05e7db3cc0f9e0dc8f40a7e1067b7f32193966687c0aa9d80",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam2_bac.npy",
+        "size": 1152,
+        "sha256": "1435a154b1d2ee535614f51a31e392a5b9f1888c7bd285e183b8590a2ce4959f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam4_bac.npy",
+        "size": 1152,
+        "sha256": "a446fdbae96b63ed6d0ce3d248995abc8806aedc8b4cc2c83f265bd92df4692f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam7_nam.npy",
+        "size": 1152,
+        "sha256": "19da4b82d6b290b7612bb4746539d9f571dcb05af102b85f200c1081bd0aa405",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam7_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam8_nam.npy",
+        "size": 1152,
+        "sha256": "88f7b2a6655ffdf5d60fbc1513d088b0be7bebe2c822ccff3f6a679c3d3acee6",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam8_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu1_bac.npy",
+        "size": 1152,
+        "sha256": "d0d3d87ae8713fcf08f4c0941e1c57911f45da90bb939d4eb26cc99506afca52",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu2_bac.npy",
+        "size": 1152,
+        "sha256": "1248e0013810582de9f5ae4bce8133a029e70391769146746e8f2f174b098795",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu4_bac.npy",
+        "size": 1152,
+        "sha256": "e61c18d1b9f93901e03c991426b98407e1c49faac7e12d95c6f4389b4ce6aaed",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu6_nam.npy",
+        "size": 1152,
+        "sha256": "11bcd76c84e83b0018bdc573fa5c81796f9f1b01c9619ff303f66639480cb2af",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu6_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/voices.json",
+        "size": 1212,
+        "sha256": "17859400a579b2ed0df0428bbdc742365150e0ca6a494aba014423de5d8beaee",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/voices.json"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/weights/bambu-breeze-v1-fp16.safetensors",
+        "size": 163587972,
+        "sha256": "78c4818c409559af4de774464a5c1e21e4afb2e7309fb04cd2246bd1cdd352bb",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/weights/bambu-breeze-v1-fp16.safetensors"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "bambu-full",
+    "model_id": "Bambu Breeze (GPU)",
+    "repos": {
+      "models--Achilles822--bambu-breeze": {
+        "repo": "Achilles822/bambu-breeze",
+        "sha": "53ef1c1b81d01ba277741dbb8bfc3ab4ab722548",
+        "pinned": true
+      }
+    },
+    "files": [
+      {
+        "path": "models--Achilles822--bambu-breeze/README.md",
+        "size": 13544,
+        "sha256": "fc5955e96f6a6cd3653f6756a5357eb473677016f55235255d9048a11480cbe3",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/README.md"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam10_bac.npy",
+        "size": 1152,
+        "sha256": "10decd7dd1c7dd416f067026a87fcc886749c3cc6a267c5e65a9294df6c0b054",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam10_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam1_bac.npy",
+        "size": 1152,
+        "sha256": "f46bdd1dfd339eb05e7db3cc0f9e0dc8f40a7e1067b7f32193966687c0aa9d80",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam2_bac.npy",
+        "size": 1152,
+        "sha256": "1435a154b1d2ee535614f51a31e392a5b9f1888c7bd285e183b8590a2ce4959f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam4_bac.npy",
+        "size": 1152,
+        "sha256": "a446fdbae96b63ed6d0ce3d248995abc8806aedc8b4cc2c83f265bd92df4692f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam7_nam.npy",
+        "size": 1152,
+        "sha256": "19da4b82d6b290b7612bb4746539d9f571dcb05af102b85f200c1081bd0aa405",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam7_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam8_nam.npy",
+        "size": 1152,
+        "sha256": "88f7b2a6655ffdf5d60fbc1513d088b0be7bebe2c822ccff3f6a679c3d3acee6",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam8_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu1_bac.npy",
+        "size": 1152,
+        "sha256": "d0d3d87ae8713fcf08f4c0941e1c57911f45da90bb939d4eb26cc99506afca52",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu2_bac.npy",
+        "size": 1152,
+        "sha256": "1248e0013810582de9f5ae4bce8133a029e70391769146746e8f2f174b098795",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu4_bac.npy",
+        "size": 1152,
+        "sha256": "e61c18d1b9f93901e03c991426b98407e1c49faac7e12d95c6f4389b4ce6aaed",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu6_nam.npy",
+        "size": 1152,
+        "sha256": "11bcd76c84e83b0018bdc573fa5c81796f9f1b01c9619ff303f66639480cb2af",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu6_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/voices.json",
+        "size": 1212,
+        "sha256": "17859400a579b2ed0df0428bbdc742365150e0ca6a494aba014423de5d8beaee",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/voices.json"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/weights/bambu.pth",
+        "size": 762470783,
+        "sha256": "81d1a7ad7864552559b4f1253f1c20d7d9c77e6bdc9fccf5a514bc4ec6321aa5",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/weights/bambu.pth"
+      }
+    ]
+  },
+  {
+    "kind": "model",
     "id": "supertonic",
     "model_id": "Supertonic 3 (31 ng\u00f4n ng\u1eef)",
     "repos": {

@@ -64,6 +64,32 @@ ZEROTTS_CODEC_FILES: Tuple[str, ...] = (
     "codec_browser_onnx_meta.json",
 )
 
+# Bambu Breeze (Biubiu82, Apache-2.0): giọng tiếng Việt fine-tune từ Kokoro-82M,
+# apps/bambu_engine.py. Bỏ onnx/bambu_denoise.onnx (~92 MB) vì app không dùng.
+BAMBU_REPO = "Achilles822/bambu-breeze"
+BAMBU_REVISION = "53ef1c1b81d01ba277741dbb8bfc3ab4ab722548"
+BAMBU_ID = "Bambu Breeze"
+BAMBU_GPU_ID = "Bambu Breeze (GPU fp16)"
+BAMBU_FULL_ID = "Bambu Breeze (GPU)"
+# Mô hình GPU -> file trọng số PyTorch.
+BAMBU_WEIGHTS = {
+    BAMBU_GPU_ID: "weights/bambu-breeze-v1-fp16.safetensors",
+    BAMBU_FULL_ID: "weights/bambu.pth",
+}
+BAMBU_IDS = (BAMBU_ID, *BAMBU_WEIGHTS)
+BAMBU_VOICES = ("vi_nu2_bac", "vi_nam1_bac", "vi_nam10_bac", "vi_nu1_bac", "vi_nu4_bac",
+                "vi_nu6_nam", "vi_nam2_bac", "vi_nam4_bac", "vi_nam7_nam", "vi_nam8_nam")
+_BAMBU_COMMON = (
+    "voices/voices.json", *(f"voices/{v}.npy" for v in BAMBU_VOICES),
+    "README.md",    # repo không có file LICENSE, giấy phép ghi trong README
+)
+
+
+def bambu_files(model_id: str) -> Tuple[str, ...]:
+    weights = BAMBU_WEIGHTS.get(model_id)
+    return ((weights,) if weights else ("onnx/bambu_bert.onnx", "onnx/bambu_synth.onnx")) + _BAMBU_COMMON
+
+
 # Kokoro-82M (hexgrad, Apache-2.0) bản ONNX: một mô hình đọc giọng bản xứ 8 ngôn
 # ngữ (không có tiếng Việt). Chỉ lấy bản fp32 - bản 8-bit (model_quantized/q8) đo
 # trên i7-8650U chậm gấp ~10 lần (RTF 5.7 so với 0.5) vì ONNX Runtime chạy phép nhân
@@ -309,6 +335,46 @@ MODELS: Tuple[ModelSpec, ...] = (
         device="cpu",
         supports_cloning=False,
         note="Chậm hơn VieNeu một chút. Không nhân bản giọng, không hỗ trợ thẻ cảm xúc.",
+    ),
+    ModelSpec(
+        id=BAMBU_ID,
+        name="Bambu Breeze (CPU · 24 kHz - by Biubiu82)",
+        description=(
+            "Thêm 10 giọng tiếng Việt nam nữ, miền Bắc và miền Nam, đọc được tiếng Anh xen trong câu."
+        ),
+        sources=(RepoFiles(repo=BAMBU_REPO, files=bambu_files(BAMBU_ID), revision=BAMBU_REVISION),),
+        approx_bytes=310 * 1024 * 1024,
+        precision="fp32",
+        device="cpu",
+        sample_rate=24_000,
+        supports_cloning=False,
+        note="Không nhân bản giọng, không hỗ trợ thẻ cảm xúc.",
+    ),
+    ModelSpec(
+        id=BAMBU_GPU_ID,
+        name="Bambu Breeze (GPU NVIDIA · fp16 · 24 kHz - by Biubiu82)",
+        description="Như Bambu Breeze nhưng chạy trên GPU NVIDIA, nhanh hơn nhiều. Bản nhẹ, nên chọn bản này.",
+        sources=(RepoFiles(repo=BAMBU_REPO, files=bambu_files(BAMBU_GPU_ID), revision=BAMBU_REVISION),),
+        requires=("torch", "cuda"),
+        approx_bytes=156 * 1024 * 1024,
+        precision="fp16",
+        device="cuda",
+        sample_rate=24_000,
+        supports_cloning=False,
+        note="Không nhân bản giọng, không hỗ trợ thẻ cảm xúc.",
+    ),
+    ModelSpec(
+        id=BAMBU_FULL_ID,
+        name="Bambu Breeze (GPU NVIDIA · bản đầy đủ · 24 kHz - by Biubiu82)",
+        description="Trọng số 32-bit gốc của Bambu Breeze trên GPU NVIDIA. Giọng đọc như bản fp16, tải nặng hơn.",
+        sources=(RepoFiles(repo=BAMBU_REPO, files=bambu_files(BAMBU_FULL_ID), revision=BAMBU_REVISION),),
+        requires=("torch", "cuda"),
+        approx_bytes=728 * 1024 * 1024,
+        precision="fp32",
+        device="cuda",
+        sample_rate=24_000,
+        supports_cloning=False,
+        note="Không nhân bản giọng, không hỗ trợ thẻ cảm xúc.",
     ),
     ModelSpec(
         id=SUPERTONIC_ID,

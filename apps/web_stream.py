@@ -95,9 +95,9 @@ DOCS_DESCRIPTION = """
 
 CIT Voice Studio tạo giọng nói trên máy người dùng. API công khai gồm:
 - **Tạo audio WAV/MP3**, luồng WAV PCM16 và audio kèm phụ đề SRT.
-- **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), ZeroTTS (48 kHz), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
-- **Dùng giọng nhân bản đã lưu** qua `voice_id`. Tạo giọng ở tab **Nhân bản giọng** bằng micro hoặc file âm thanh kèm cam kết quyền sử dụng; giọng và cam kết chỉ lưu trên máy. Không có API nhân bản công khai từ file (`/api/tts/clone` đã bỏ). Supertonic 3, Kokoro và ZeroTTS chỉ có giọng sẵn.
-- **Cảm xúc**: VieNeu v3 Turbo dùng `[cười]`, `[hắng giọng]`, `[thở dài]`; Supertonic dùng `<laugh>`, `<breath>`, `<sigh>`; Kokoro và ZeroTTS không có thẻ cảm xúc. Thẻ nghỉ `[nghỉ 2s]` dùng với mọi mô hình.
+- **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), ZeroTTS (48 kHz), Bambu Breeze (24 kHz), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
+- **Dùng giọng nhân bản đã lưu** qua `voice_id`. Tạo giọng ở tab **Nhân bản giọng** bằng micro hoặc file âm thanh kèm cam kết quyền sử dụng; giọng và cam kết chỉ lưu trên máy. Không có API nhân bản công khai từ file (`/api/tts/clone` đã bỏ). Supertonic 3, Kokoro, ZeroTTS và Bambu Breeze chỉ có giọng sẵn.
+- **Cảm xúc**: VieNeu v3 Turbo dùng `[cười]`, `[hắng giọng]`, `[thở dài]`; Supertonic dùng `<laugh>`, `<breath>`, `<sigh>`; Kokoro, ZeroTTS và Bambu Breeze không có thẻ cảm xúc. Thẻ nghỉ `[nghỉ 2s]` dùng với mọi mô hình.
 - **Hội thoại & Podcast**: Ghép nối tự động các lượt thoại giữa nhiều nhân vật.
 
 Chỉ gửi yêu cầu tạo giọng khi `/health` trả `status: "ok"`. `/stream` trả dữ liệu dần; độ trễ phụ thuộc mô hình và máy, Supertonic và Kokoro trả theo đoạn. Khi đang chạy Kokoro, văn bản tiếng Việt bị từ chối (400). Các API quản lý mô hình, tạo/xoá giọng và lịch sử là API nội bộ, không cung cấp cho phần mềm bên ngoài.
@@ -340,6 +340,19 @@ def _zerotts_dirs() -> tuple:
             "Chưa tải mô hình ZeroTTS. Mở mục Mô hình và bấm Tải về (~300 MB).") from e
 
 
+def _bambu_dir(model_id: str) -> Path:
+    """Thư mục snapshot của Bambu Breeze trong cache HF. Không tự tải."""
+    from huggingface_hub import snapshot_download
+
+    try:
+        return Path(snapshot_download(
+            model_catalog.BAMBU_REPO, revision=model_catalog.BAMBU_REVISION,
+            allow_patterns=list(model_catalog.bambu_files(model_id)), local_files_only=True))
+    except Exception as e:
+        raise RuntimeError(
+            "Chưa tải mô hình Bambu Breeze. Mở mục Mô hình và bấm Tải về.") from e
+
+
 def _load_kokoro(gpu: bool = False):
     """Mô hình đa ngôn ngữ Kokoro. Bộ tách âm (có phần GPL) không nằm trong bản
     cài - phải được `kokoro_installer` cài vào máy người dùng từ trước (lúc bấm Tải về).
@@ -419,6 +432,25 @@ def _load_model_instance(model_name: str, device: str):
                 "device": "cpu", "sample_rate": vieneu.sample_rate,
                 "supports_emotions": False,
             }
+        elif model_name in model_catalog.BAMBU_IDS:
+            # Trước nhánh "gpu" bên dưới, như Kokoro.
+            from apps.bambu_engine import BambuTTS
+            weights = model_catalog.BAMBU_WEIGHTS.get(model_name)
+            if weights and not cuda_is_available():
+                raise RuntimeError(
+                    "Không tìm thấy GPU NVIDIA dùng được. Hãy chọn bản Bambu Breeze CPU, hoặc mở "
+                    "Cài đặt và cài hỗ trợ GPU."
+                )
+            vieneu = BambuTTS(_bambu_dir(model_name), weights)
+            current_model_info = {
+                "name": model_name, "backend": vieneu.backend,
+                "precision": model_catalog.get(model_name).precision,
+                "device": vieneu.device, "sample_rate": vieneu.sample_rate,
+                "supports_emotions": False,
+                "supports_seed": False,  # ngữ điệu tất định, như Kokoro
+            }
+            if weights:
+                current_model_info["gpu_name"] = gpu_name()
         elif model_catalog.is_kokoro(model_name):
             # Trước nhánh "gpu" bên dưới: id Kokoro GPU cũng chứa chữ "GPU".
             gpu = model_name == model_catalog.KOKORO_GPU_ID

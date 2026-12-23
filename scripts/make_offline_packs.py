@@ -45,6 +45,9 @@ MODEL_PACKS = {
     "d3-cpu": mc.D3_CPU_ID,
     "d3-gpu": mc.D3_GPU_ID,
     "zerotts": mc.ZEROTTS_ID,
+    "bambu": mc.BAMBU_ID,
+    "bambu-gpu": mc.BAMBU_GPU_ID,
+    "bambu-full": mc.BAMBU_FULL_ID,
     "supertonic": mc.SUPERTONIC_ID,
     "vieneu-nano": "VieNeu-TTS-v3-Nano (preview)",
 }
