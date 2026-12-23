@@ -258,5 +258,16 @@
   "Mất kết nối, đang tự nối lại...": "Connection lost, reconnecting...",
   "File cần tải không còn trên máy chủ. Hãy cập nhật ứng dụng rồi thử lại.": "A required file is no longer on the server. Update the app and try again.",
   "Mất kết nối khi đang tải. Phần đã tải được giữ lại, bấm Thử lại để tải tiếp.": "The connection was lost. What was already downloaded is kept; click Try again to continue.",
-  "File tải về bị hỏng. Kiểm tra mạng hoặc phần mềm diệt virus rồi thử lại.": "The downloaded file is corrupted. Check your network or antivirus software and try again."
+  "File tải về bị hỏng. Kiểm tra mạng hoặc phần mềm diệt virus rồi thử lại.": "The downloaded file is corrupted. Check your network or antivirus software and try again.",
+  "Mô hình chính của ứng dụng, 25 giọng có sẵn.": "The app's main model, with 25 built-in voices.",
+  "Blaze AI tinh chỉnh từ VieNeu-TTS v3 Turbo, cùng 25 giọng có sẵn.": "Fine-tuned by Blaze AI from VieNeu-TTS v3 Turbo, same 25 built-in voices.",
+  "Thêm 10 giọng nam nữ, miền Bắc và miền Nam.": "10 more male and female voices, Northern and Southern accents.",
+  "Thêm 8 giọng nam nữ của ZeroWeight AI.": "8 more male and female voices by ZeroWeight AI.",
+  "31 ngôn ngữ: Anh, Nhật, Hàn, Pháp, Đức, Tây Ban Nha…": "31 languages: English, Japanese, Korean, French, German, Spanish…",
+  "Giọng bản xứ: Anh, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi; thêm được Nhật, Trung. Không đọc tiếng Việt.": "Native voices: English, Spanish, French, Italian, Portuguese, Hindi; Japanese and Chinese can be added. Does not read Vietnamese.",
+  "Mô hình nhỏ. Chất lượng và tiếng Anh kém hơn Turbo.": "A small model. Quality and English are weaker than Turbo.",
+  "CPU nhẹ": "CPU, light",
+  "CPU chất lượng cao": "CPU, high quality",
+  "GPU nhẹ": "GPU, light",
+  "GPU đầy đủ": "GPU, full"
 }

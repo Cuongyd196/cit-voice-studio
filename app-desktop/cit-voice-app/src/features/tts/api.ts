@@ -1,6 +1,7 @@
 import { localize, t, type UiLanguage, uiLanguage } from "@/i18n";
 import type {
   DownloadState,
+  ModelFamily,
   ModelOption,
   PdfExtractionResult,
   VoiceOption,
@@ -590,6 +591,7 @@ export async function convertToMp3(
 
 export async function fetchModels(apiUrl: string): Promise<{
   current: any;
+  families: ModelFamily[];
   models: ModelOption[];
 }> {
   const cleanUrl = clean(apiUrl);

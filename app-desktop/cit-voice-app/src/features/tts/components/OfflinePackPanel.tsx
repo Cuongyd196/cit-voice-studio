@@ -45,8 +45,8 @@ export function OfflinePackPanel({ disabled, onPick }: OfflinePackPanelProps) {
     return null;
   }
   return (
-    <section className="offline-pack">
-      <strong>{t("Mạng chậm? Cài từ file đã tải sẵn")}</strong>
+    <details className="offline-pack">
+      <summary>{t("Mạng chậm? Cài từ file đã tải sẵn")}</summary>
       <p>
         {t(
           "Dùng cho gói mô hình và gói hỗ trợ GPU của CIT Voice Studio. Chọn file zip, không cần giải nén, hoặc thư mục chứa nhiều gói để cài một lần. Bước này không cần mạng."
@@ -84,6 +84,6 @@ export function OfflinePackPanel({ disabled, onPick }: OfflinePackPanelProps) {
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
-    </section>
+    </details>
   );
 }

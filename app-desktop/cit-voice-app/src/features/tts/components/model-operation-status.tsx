@@ -23,6 +23,8 @@ interface ModelOperationStatusProps {
 
 /** Tin báo thành công hiện chừng này rồi tự ẩn, khỏi che danh sách mô hình. */
 const SUCCESS_VISIBLE_MS = 4000;
+/** Cài từ file còn dặn chọn mô hình tiếp, nên để lâu hơn cho kịp đọc. */
+const PACK_VISIBLE_MS = 10_000;
 
 function size(bytes: number): string {
   return bytes >= 1024 ** 3
@@ -126,18 +128,20 @@ export function ModelOperationStatus({
 }: ModelOperationStatusProps) {
   const running = status.state === "downloading" || status.state === "applying";
   const failure = error || (status.state === "error" ? status.message : null);
-  // Danh sách đã ghi "Đang dùng" nên tin này chỉ cần một dòng. Cài từ file thì khác:
-  // còn phải chọn mô hình tiếp, nên giữ lời dặn tới khi người dùng đóng.
-  const brief =
-    status.state === "ready" && !failure && status.task !== "offline_pack";
+  // Danh sách đã ghi "Đang dùng" nên tin này chỉ cần một dòng.
+  const brief = status.state === "ready" && !failure;
+  const isPack = status.task === "offline_pack";
 
   useEffect(() => {
     if (!(brief && onDismiss)) {
       return;
     }
-    const timer = setTimeout(onDismiss, SUCCESS_VISIBLE_MS);
+    const timer = setTimeout(
+      onDismiss,
+      isPack ? PACK_VISIBLE_MS : SUCCESS_VISIBLE_MS
+    );
     return () => clearTimeout(timer);
-  }, [brief, onDismiss]);
+  }, [brief, isPack, onDismiss]);
 
   if (
     !(running || failure) &&
@@ -161,7 +165,9 @@ export function ModelOperationStatus({
           size={20}
         />
         <div>
-          <strong>{titleFor(status, cancelling)}</strong>
+          {!(brief && isPack) && (
+            <strong>{titleFor(status, cancelling)}</strong>
+          )}
           <p className="model-operation-name">{modelName}</p>
         </div>
       </div>

@@ -463,6 +463,68 @@ MODELS: Tuple[ModelSpec, ...] = (
     ),
 )
 
+@dataclass(frozen=True)
+class ModelFamily:
+    """Một thẻ trong Cài đặt → Mô hình AI: cùng một mô hình, nhiều bản chạy.
+
+    Chỉ để hiển thị: mã mô hình, cache và API không phụ thuộc vào cách gom này.
+    `variants` là (mã mô hình, nhãn ngắn); bản GPU nhẹ đứng trước bản GPU nặng vì
+    giao diện đề xuất bản GPU đầu tiên máy chạy được.
+    """
+    id: str
+    name: str
+    group: str  # "vi" | "foreign" | "preview"
+    description: str
+    variants: Tuple[Tuple[str, str], ...]
+    emotions: bool = False
+
+
+# Họ đầu tiên là họ được đề xuất cho người mới.
+MODEL_FAMILIES: Tuple[ModelFamily, ...] = (
+    ModelFamily(
+        "vieneu-v3", "VieNeu-TTS v3 Turbo", "vi",
+        "Mô hình chính của ứng dụng, 25 giọng có sẵn.",
+        ((BUNDLED_MODEL_ID, "CPU nhẹ"),
+         ("VieNeu-TTS-v3-Turbo (GPU)", "GPU"),
+         ("VieNeu-TTS-v3-Turbo (fp32)", "CPU chất lượng cao")),
+        emotions=True,
+    ),
+    ModelFamily(
+        "vieneu-d3", "VieNeu-TTS v3 Turbo d3", "vi",
+        "Blaze AI tinh chỉnh từ VieNeu-TTS v3 Turbo, cùng 25 giọng có sẵn.",
+        ((D3_CPU_ID, "CPU"), (D3_GPU_ID, "GPU")),
+        emotions=True,
+    ),
+    ModelFamily(
+        "bambu", "Bambu Breeze", "vi",
+        "Thêm 10 giọng nam nữ, miền Bắc và miền Nam.",
+        ((BAMBU_ID, "CPU"), (BAMBU_GPU_ID, "GPU nhẹ"), (BAMBU_FULL_ID, "GPU đầy đủ")),
+    ),
+    ModelFamily(
+        "zerotts", "ZeroTTS", "vi",
+        "Thêm 8 giọng nam nữ của ZeroWeight AI.",
+        ((ZEROTTS_ID, "CPU"),),
+    ),
+    ModelFamily(
+        "supertonic", "Supertonic 3", "foreign",
+        "31 ngôn ngữ: Anh, Nhật, Hàn, Pháp, Đức, Tây Ban Nha…",
+        ((SUPERTONIC_ID, "CPU"),),
+        emotions=True,
+    ),
+    ModelFamily(
+        "kokoro", "Kokoro", "foreign",
+        "Giọng bản xứ: Anh, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi; thêm được Nhật, Trung. "
+        "Không đọc tiếng Việt.",
+        ((KOKORO_ID, "CPU"), (KOKORO_GPU_ID, "GPU")),
+    ),
+    ModelFamily(
+        "vieneu-nano", "VieNeu-TTS v3 Nano", "preview",
+        "Mô hình nhỏ. Chất lượng và tiếng Anh kém hơn Turbo.",
+        (("VieNeu-TTS-v3-Nano (preview)", "CPU"),),
+    ),
+)
+
+
 def check_has_physical_nvidia_gpu() -> bool:
     """Máy có GPU NVIDIA vật lý kèm driver hợp lệ không - không cần torch để biết.
 

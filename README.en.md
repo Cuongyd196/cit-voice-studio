@@ -237,7 +237,7 @@ Already have a subtitle file for your video (typed by hand, exported from CapCut
 
 ## Choosing a model
 
-Change the model in **Settings → AI models**. Models your machine cannot run are greyed out; hover to see why. The app remembers your choice and uses it next time (falling back to the default if that model was removed or fails).
+Change the model in **Settings → AI models**. Each model is one card where you pick the CPU or GPU version; ★ marks the best version for your computer. Versions your machine cannot run are greyed out; click one to see why. The app remembers your choice and uses it next time (falling back to the default if that model was removed or fails).
 
 | Your machine | Use | Notes |
 |---|---|---|
@@ -485,7 +485,7 @@ Windows 11 has it built in. Windows 10 usually has it if a recent Edge is instal
 The installer includes only the INT8 model. FP32 needs an extra ~453 MB download, so the first selection requires Internet.
 
 **A model is greyed out**
-Your machine cannot run that model. Hover over it to see why.
+Your machine cannot run that version. Click it to see why.
 
 **Downloading Kokoro fails**
 On first use the app downloads the model from Hugging Face and the phonemizer from PyPI, so it needs Internet access to both (company networks or proxies may block them). Antivirus software sometimes locks freshly downloaded files: click Download again; finished parts are not downloaded twice.

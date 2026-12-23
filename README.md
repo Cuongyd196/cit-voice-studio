@@ -247,7 +247,7 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 
 ## Chọn mô hình theo máy
 
-Đổi mô hình trong **Cài đặt → Mô hình AI**. Mô hình nào máy không chạy được sẽ bị làm mờ, di chuột vào để xem lý do. Từ 1.0.3, ứng dụng nhớ mô hình bạn chọn: lần mở sau dùng lại đúng mô hình đó (nếu mô hình bị xoá hoặc lỗi thì quay về mô hình mặc định).
+Đổi mô hình trong **Cài đặt → Mô hình AI**. Mỗi mô hình là một thẻ, trong thẻ chọn bản CPU hoặc GPU; dấu ★ là bản hợp với máy bạn. Bản nào máy không chạy được sẽ bị làm mờ, bấm vào để xem lý do. Từ 1.0.3, ứng dụng nhớ mô hình bạn chọn: lần mở sau dùng lại đúng mô hình đó (nếu mô hình bị xoá hoặc lỗi thì quay về mô hình mặc định).
 
 | Máy của bạn | Nên dùng | Ghi chú |
 |---|---|---|
@@ -496,7 +496,7 @@ Windows 11 có sẵn. Windows 10 thường có nếu đã cài Edge bản mới;
 Bộ cài chỉ kèm mô hình INT8. FP32 phải tải thêm khoảng 453 MB, nên lần chọn đầu tiên cần Internet.
 
 **Mục chọn mô hình bị làm mờ**
-Máy không chạy được mô hình đó. Di chuột vào để xem lý do.
+Máy không chạy được bản đó. Bấm vào để xem lý do.
 
 **Tải Kokoro báo lỗi**
 Lần đầu, ứng dụng tải mô hình từ Hugging Face rồi tải bộ tách âm từ PyPI, nên cần Internet và không bị chặn hai trang đó (mạng công ty, proxy). Phần mềm diệt virus đôi khi khoá file vừa tải: bấm Tải về lần nữa là được, phần đã tải xong không phải tải lại.

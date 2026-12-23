@@ -102,6 +102,16 @@ export interface ModelOption {
   unavailable_reason?: string | null;
 }
 
+/** Một thẻ trong Cài đặt: cùng một mô hình, nhiều bản chạy (CPU, GPU…). */
+export interface ModelFamily {
+  description: string;
+  group: "vi" | "foreign" | "preview";
+  id: string;
+  name: string;
+  supports_emotions: boolean;
+  variants: { id: string; name: string }[];
+}
+
 export interface PdfExtractionResult {
   filename: string;
   page_count: number;

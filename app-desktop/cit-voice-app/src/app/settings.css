@@ -406,27 +406,6 @@
   background: transparent;
   border-style: dashed;
 }
-.model-card-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--color-brand-700);
-  background: var(--color-brand-50);
-  border-radius: 12px;
-}
-.dark .model-card-icon {
-  color: var(--color-brand-300);
-  background: rgb(45 212 191 / 12%);
-}
-.model-card[data-active] .model-card-icon {
-  color: #fff;
-  background: linear-gradient(
-    135deg,
-    var(--color-brand-400),
-    var(--color-brand-700)
-  );
-}
 .model-card-body {
   display: flex;
   flex-direction: column;
@@ -498,11 +477,6 @@
 }
 .dark .model-card-status[data-kind="setup"] {
   color: #fbbf24;
-}
-.model-card-note {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--muted-foreground);
 }
 .model-card-packs {
   display: flex;
@@ -600,15 +574,6 @@
   padding: 10px 14px;
   border-radius: 12px;
 }
-.model-card-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-}
-.model-card-icon svg {
-  width: 18px;
-  height: 18px;
-}
 .model-card-body {
   gap: 4px;
 }
@@ -631,21 +596,6 @@
   min-width: 0;
   font-size: 12.5px;
 }
-.model-card-status-text {
-  flex-shrink: 0;
-}
-.model-card-status .model-card-note {
-  min-width: 0;
-  font-size: 12.5px;
-  font-weight: 400;
-  color: var(--muted-foreground);
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-.model-card-status .model-card-note::before {
-  margin-right: 6px;
-  content: "·";
-}
 .model-card-current,
 .model-card-action {
   height: 32px;
@@ -655,14 +605,126 @@
   .model-card {
     grid-template-columns: 36px minmax(0, 1fr);
   }
-  .model-card-icon {
-    width: 36px;
-    height: 36px;
-  }
   .model-card-current,
   .model-card-action {
     grid-column: 2;
     justify-self: start;
+  }
+}
+
+/* Mô hình gom theo thẻ: bộ lọc, nhóm, bản chạy trong thẻ. */
+.model-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.model-filters button {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.model-filters button[aria-pressed="true"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.model-group > h4,
+.model-group > summary {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.model-group > summary {
+  cursor: pointer;
+}
+.model-card-summary {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.model-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0;
+}
+.model-variant {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--foreground);
+  cursor: pointer;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.model-variant:hover {
+  border-color: var(--primary);
+}
+.model-variant:has(:checked) {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  border-color: var(--primary);
+}
+.model-variant:has(:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.model-variant[data-blocked] {
+  color: var(--muted-foreground);
+  border-style: dashed;
+}
+.model-variant .lucide-star {
+  color: #d97706;
+}
+.model-card .info-tip-button {
+  height: 22px;
+  min-height: 0;
+}
+.settings-section .model-card {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.model-filters .offline-pack {
+  padding: 0;
+  margin-left: auto;
+  border: 0;
+}
+.offline-pack > summary {
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.offline-pack > summary:hover {
+  color: var(--foreground);
+}
+.model-filters .offline-pack[open] {
+  flex-basis: 100%;
+  padding: 12px 14px;
+  border: 1px dashed var(--border);
+}
+.model-filters .offline-pack button {
+  height: auto;
+  padding: 6px 12px;
+  color: var(--foreground);
+  background: var(--secondary);
+  border-radius: 8px;
+}
+@media (width < 640px) {
+  .settings-section .model-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-section .model-card > :not(.model-card-body) {
+    grid-column: 1;
   }
 }
 

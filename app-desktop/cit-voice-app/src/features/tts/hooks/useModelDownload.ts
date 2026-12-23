@@ -7,7 +7,7 @@ import {
   startOfflinePackInstall,
   switchModel,
 } from "../api";
-import type { DownloadState, ModelOption } from "../types";
+import type { DownloadState, ModelFamily, ModelOption } from "../types";
 
 const TRANG_THAI_RONG: DownloadState = {
   state: "idle",
@@ -28,6 +28,7 @@ const SO_LAN_IM_LANG = 3;
 let daCo: {
   apiUrl: string;
   current: string | null;
+  families: ModelFamily[];
   models: ModelOption[];
 } | null = null;
 
@@ -52,6 +53,9 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
   const [models, setModels] = useState<ModelOption[]>(() =>
     daCo?.apiUrl === apiUrl ? daCo.models : []
   );
+  const [families, setFamilies] = useState<ModelFamily[]>(() =>
+    daCo?.apiUrl === apiUrl ? daCo.families : []
+  );
   const [soLanHong, setSoLanHong] = useState(0);
   const [current, setCurrent] = useState<string | null>(() =>
     daCo?.apiUrl === apiUrl ? daCo.current : null
@@ -68,9 +72,11 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
       const res = await fetchModels(apiUrl);
       if (res.models) {
         setModels(res.models);
+        setFamilies(res.families);
         daCo = {
           apiUrl,
           current: res.current?.name ?? null,
+          families: res.families,
           models: res.models,
         };
       }
@@ -259,6 +265,7 @@ export function useModelDownload(apiUrl: string, enabled: boolean) {
   }, [status]);
 
   return {
+    families,
     models,
     /** Chưa lấy được danh sách sau vài lần hỏi (app vẫn tự hỏi lại). */
     listError: models.length === 0 && soLanHong >= SO_LAN_IM_LANG,

@@ -81,3 +81,25 @@ def test_lay_danh_sach_model_khong_chan_cac_yeu_cau_khac(ws):
     # Lần đầu phải chờ `import torch` vài giây: là hàm async thì cả máy chủ đứng theo.
     import inspect
     assert not inspect.iscoroutinefunction(ws.list_available_models)
+
+
+def test_moi_mo_hinh_nam_trong_dung_mot_nhom_giao_dien():
+    """Quên thêm mô hình mới vào MODEL_FAMILIES thì nó biến mất khỏi Cài đặt."""
+    trong_nhom = [i for f in mc.MODEL_FAMILIES for i, _ in f.variants]
+    assert sorted(trong_nhom) == sorted(s.id for s in mc.MODELS)
+    assert {f.group for f in mc.MODEL_FAMILIES} == {"vi", "foreign", "preview"}
+
+
+def test_ban_gpu_dau_tien_cua_bambu_la_ban_nhe():
+    """Giao diện đề xuất bản GPU đầu tiên, nên bản tải nhẹ phải đứng trước."""
+    ho = next(f for f in mc.MODEL_FAMILIES if f.id == "bambu")
+    gpu = [i for i, _ in ho.variants if mc.get(i).device == "cuda"]
+    assert gpu[0] == mc.BAMBU_GPU_ID
+
+
+def test_api_models_tra_ve_nhom(ws):
+    with patch.object(mc, "is_downloaded", return_value=True):
+        d = ws.list_available_models()
+    ids = {m["id"] for m in d["models"]}
+    assert all(v["id"] in ids for f in d["families"] for v in f["variants"])
+    assert d["families"][0]["variants"][0]["id"] == mc.BUNDLED_MODEL_ID

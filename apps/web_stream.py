@@ -2555,6 +2555,13 @@ def list_available_models():
             _mo_ta_model(s, has_torch=has_torch, has_cuda=has_cuda)
             for s in model_catalog.MODELS
         ],
+        # Cách gom thẻ trên giao diện; `name` và `description` được giao diện dịch.
+        "families": [
+            {"id": f.id, "name": f.name, "group": f.group, "description": f.description,
+             "supports_emotions": f.emotions,
+             "variants": [{"id": i, "name": n} for i, n in f.variants]}
+            for f in model_catalog.MODEL_FAMILIES
+        ],
     }
 
 

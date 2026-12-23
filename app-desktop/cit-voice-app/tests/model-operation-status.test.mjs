@@ -103,7 +103,7 @@ test("Hiện thông báo thành công, lỗi khôi phục từ server và nút t
   assert.match(failure, /Thử lại/);
 });
 
-test("Tin thành công gọn một dòng, tin cài từ file và lỗi giữ đủ nội dung", () => {
+test("Tin thành công gọn một dòng, lỗi giữ đủ nội dung", () => {
   const onDismiss = () => undefined;
   const ready = render(
     { state: "ready", message: "Đã áp dụng" },
@@ -114,10 +114,10 @@ test("Tin thành công gọn một dòng, tin cài từ file và lỗi giữ đ�
   assert.doesNotMatch(ready, /Đã áp dụng/);
   const pack = render(
     { state: "ready", task: "offline_pack", message: "Chọn mô hình bên dưới" },
-    { onDismiss }
+    { modelName: "Chọn mô hình bên dưới", onDismiss }
   );
-  assert.doesNotMatch(pack, /data-brief/);
-  assert.match(pack, /Chọn mô hình bên dưới/);
+  assert.match(pack, /data-brief/);
+  assert.equal(pack.match(/Chọn mô hình bên dưới/g).length, 1);
   const failure = render({ state: "error", message: "Hỏng" }, { onDismiss });
   assert.doesNotMatch(failure, /data-brief/);
   assert.match(failure, /Đóng thông báo/);

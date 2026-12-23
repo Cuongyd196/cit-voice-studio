@@ -300,10 +300,7 @@
   "Đang chuẩn bị…": "Preparing…",
   "Đang huỷ…": "Canceling…",
   "Máy này không chạy được": "Not available on this computer",
-  "Đã tải mô hình · Chưa cài bộ hỗ trợ GPU": "Model downloaded · GPU support not installed",
-  "Đã tải mô hình · Chưa cài bộ tách âm": "Model downloaded · Phonemizer not installed",
   "Đã tải": "Downloaded",
-  "Chưa tải · {0}": "Not downloaded · {0}",
   "Khuyến nghị": "Recommended",
   "Nhanh nhất": "Fastest",
   "Thử nghiệm": "Experimental",
@@ -312,7 +309,6 @@
   "Đang áp dụng…": "Applying…",
   "Đang tải…": "Downloading…",
   "Cài hỗ trợ GPU": "Install GPU support",
-  "Tải về & Áp dụng": "Download & apply",
   "Cài bộ tách âm": "Install phonemizer",
   "Áp dụng": "Apply",
   "Cài thêm bộ tách âm (khoảng 22 MB, tải từ PyPI).": "Also installs the phonemizer (about 22 MB, from PyPI).",
@@ -816,5 +812,12 @@
   "Đã chọn đoạn {0} – {1}.": "Selected {0} – {1}.",
   "Tự chọn đoạn tốt nhất": "Pick the best part",
   "Độ dài đoạn chọn: {0}. Kéo hai mép trên dạng sóng để chọn đúng phần có tiếng nói.": "Selection length: {0}. Drag the two edges on the waveform to select just the speech.",
-  "Mô hình dùng tối đa {0} giây: app tự rút ngắn khoảng lặng rồi lấy phần nhiều tiếng nói nhất trong đoạn này.": "The model uses at most {0} seconds: the app shortens pauses, then takes the part of this selection with the most speech."
+  "Mô hình dùng tối đa {0} giây: app tự rút ngắn khoảng lặng rồi lấy phần nhiều tiếng nói nhất trong đoạn này.": "The model uses at most {0} seconds: the app shortens pauses, then takes the part of this selection with the most speech.",
+  "Bản chạy của {0}": "Versions of {0}",
+  "Bản hợp với máy này": "Best for this computer",
+  "Thẻ cảm xúc": "Emotion tags",
+  "Tiếng Việt": "Vietnamese",
+  "Tiếng nước ngoài": "Other languages",
+  "Tải về · {0}": "Download · {0}",
+  "Đề xuất": "Recommended"
 }
