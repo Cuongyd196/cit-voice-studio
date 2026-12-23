@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import type React from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import env from "@/config/env";
 import { isFirstLanguageRun, t, uiLanguage } from "@/i18n";
 import {
@@ -74,6 +74,7 @@ import {
 } from "./history";
 import { LanguageSelect, ModelCapsProvider } from "./model-caps";
 import { pauseOtherAudio, toggleAudioPlayback } from "./playback";
+import { voiceFactor } from "./speech-estimate";
 import { startStartupPolling } from "./startup-polling";
 import type {
   ActiveTab,
@@ -210,6 +211,7 @@ export const TtsStudio: React.FC = () => {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   // Mục đang mở hộp thoại "Sửa từng câu".
   const [sentenceItem, setSentenceItem] = useState<HistoryEntry | null>(null);
+  const [sentenceAutoNext, setSentenceAutoNext] = useState(true);
   const closeSentenceEditor = useCallback(() => setSentenceItem(null), []);
   // Tao kem phu de .srt (doc theo tung cau de do moc thoi gian that).
   const [withSubtitles, setWithSubtitles] = useState(false);
@@ -278,11 +280,13 @@ export const TtsStudio: React.FC = () => {
           withSubtitles: savedSubtitles,
           allowSentenceEdit: savedSentenceEdit,
           stableVoice: savedStable,
+          sentenceAutoNext: savedAutoNext,
           ...rest
         } = prefs;
         setWithSubtitles(savedSubtitles ?? false);
         setAllowSentenceEdit(savedSentenceEdit ?? false);
         setStableVoice(savedStable ?? false);
+        setSentenceAutoNext(savedAutoNext ?? true);
         if (Object.keys(rest).length > 0) {
           setSettings((prev) => {
             const next = { ...prev, ...rest };
@@ -784,6 +788,11 @@ export const TtsStudio: React.FC = () => {
     return () => controller.abort();
   }, [connectionStatus, settings.apiUrl, appUpdate]);
 
+  // Ước tính thời lượng: chỉnh theo các bài đã tạo bằng chính giọng này.
+  const voicePace = useMemo(
+    () => voiceFactor(history, selectedVoiceId, engineName),
+    [history, selectedVoiceId, engineName]
+  );
   const selectedVoiceName =
     voices.find((v) => v.id === selectedVoiceId)?.name ||
     selectedVoiceId ||
@@ -973,7 +982,9 @@ export const TtsStudio: React.FC = () => {
                       disabled={isGenerating}
                       onChange={setText}
                       onOpenDictionary={() => setIsDictionaryOpen(true)}
+                      speed={speed}
                       text={text}
+                      voicePace={voicePace}
                     />
                   </div>
 
@@ -1148,6 +1159,8 @@ export const TtsStudio: React.FC = () => {
                   onAddHistory={handleAddHistory}
                   onSendToConversation={handleSendToConversationFromPdf}
                   onSendToTts={handleSendToTtsFromPdf}
+                  speed={speed}
+                  voicePace={voicePace}
                   voices={voices}
                 />
               </div>
@@ -1332,7 +1345,12 @@ export const TtsStudio: React.FC = () => {
         {sentenceItem && (
           <SentenceEditor
             apiUrl={settings.apiUrl}
+            autoNext={sentenceAutoNext}
             item={sentenceItem}
+            onAutoNextChange={(on) => {
+              setSentenceAutoNext(on);
+              persistUiPrefs({ sentenceAutoNext: on });
+            }}
             onClose={closeSentenceEditor}
             onUpdated={handleSentenceUpdated}
           />

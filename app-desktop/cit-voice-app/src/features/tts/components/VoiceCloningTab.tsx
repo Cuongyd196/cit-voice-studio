@@ -28,7 +28,7 @@ import {
 import { downloadHistoryAudio, fromServer } from "../history";
 import { useModelCaps } from "../model-caps";
 import {
-  defaultSelection,
+  bestSelection,
   encodeWav,
   REF_EDIT_MAX_SECONDS,
   REF_MIN_SECONDS,
@@ -37,6 +37,7 @@ import {
 import type { HistoryEntry } from "../types";
 import { useCaretInsert } from "../use-caret-insert";
 import { EmotionBar } from "./EmotionBar";
+import { type MicIssue, MicIssueNotice, micIssueFrom } from "./MicIssueNotice";
 import { ReferenceTrimmer } from "./ReferenceTrimmer";
 
 const errorText = (err: unknown, fallback: string) =>
@@ -58,6 +59,51 @@ interface VoiceCloningTabProps {
 const SOURCE_EXTENSIONS = [".mp3", ".wav", ".m4a"];
 const SOURCE_ACCEPT = `${SOURCE_EXTENSIONS.join(",")},audio/mpeg,audio/wav,audio/mp4`;
 const SOURCE_FORMATS = t("MP3, WAV hoặc M4A");
+const MIC_STORAGE_KEY = "cit-clone-mic";
+
+/** Danh sách micro; tên micro chỉ có sau khi người dùng cho phép dùng micro. */
+async function listMicrophones(): Promise<MediaDeviceInfo[]> {
+  if (!navigator.mediaDevices?.enumerateDevices) {
+    return [];
+  }
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  return devices.filter(
+    (d) =>
+      d.kind === "audioinput" &&
+      d.deviceId !== "" &&
+      d.deviceId !== "default" &&
+      d.deviceId !== "communications"
+  );
+}
+
+/** Cảnh báo chất lượng đoạn mẫu do máy chủ trả về (apps/ref_prep.py). */
+function refWarningText(code: string): string {
+  switch (code) {
+    case "too_short":
+      return t(
+        "Đoạn mẫu có ít hơn 3 giây tiếng nói nên giọng có thể không giống. Nên đọc liền 3–8 giây."
+      );
+    case "noisy":
+      return t(
+        "Đoạn mẫu có nhiều tiếng ồn nền. Thu lại ở nơi yên tĩnh để giọng giống hơn."
+      );
+    case "clipping":
+      return t(
+        "Đoạn mẫu bị vỡ tiếng do thu quá to. Để micro xa hơn hoặc giảm mức thu rồi thu lại."
+      );
+    case "quiet":
+      return t(
+        "Đoạn mẫu thu rất nhỏ. App đã tăng âm lượng, nhưng thu to hơn sẽ rõ giọng hơn."
+      );
+    case "no_speech":
+      return t(
+        "Không nhận ra tiếng nói trong đoạn mẫu. Hãy kiểm tra micro rồi thu lại."
+      );
+    default:
+      return code;
+  }
+}
+
 export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
   apiUrl,
   isActive,
@@ -88,6 +134,15 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Micro thu âm: "" là micro mặc định của hệ điều hành.
+  const [micDevices, setMicDevices] = useState<MediaDeviceInfo[]>([]);
+  const [micId, setMicId] = useState(() => {
+    try {
+      return localStorage.getItem(MIC_STORAGE_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  });
 
   // Bước 3: kiểm tra & lưu
   const [voiceName, setVoiceName] = useState(t("Giọng của tôi"));
@@ -95,6 +150,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedVoice, setSavedVoice] = useState<string | null>(null);
+  const [refWarnings, setRefWarnings] = useState<string[]>([]);
   const [isDiscarding, setIsDiscarding] = useState(false);
 
   // Nghe thử giọng vừa tạo
@@ -141,6 +197,68 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
     }
   }, []);
 
+  const [micIssue, setMicIssue] = useState<MicIssue | null>(null);
+  const refreshMicrophones = useCallback(async () => {
+    try {
+      setMicDevices(await listMicrophones());
+    } catch {
+      setMicDevices([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isActive) {
+      return;
+    }
+    refreshMicrophones();
+    const media = navigator.mediaDevices;
+    // Vừa cắm hay rút micro: lỗi cũ không còn đúng nữa.
+    const onDeviceChange = () => {
+      setMicIssue(null);
+      refreshMicrophones();
+    };
+    media?.addEventListener?.("devicechange", onDeviceChange);
+    return () => media?.removeEventListener?.("devicechange", onDeviceChange);
+  }, [isActive, refreshMicrophones]);
+
+  // Chưa cấp quyền micro thì chưa có danh sách: bấm vào ô chọn sẽ xin quyền
+  // (mở micro một thoáng rồi tắt ngay) để đọc tên các micro.
+  const [isListingMics, setIsListingMics] = useState(false);
+  // Bấm chuột vào ô chọn gây cả pointerdown lẫn focus: ref chặn việc hỏi quyền hai lần.
+  const listingRef = useRef(false);
+  const unlockMicrophones = async () => {
+    if (micDevices.length > 0 || listingRef.current) {
+      return;
+    }
+    listingRef.current = true;
+    setIsListingMics(true);
+    setMicIssue(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      for (const track of stream.getTracks()) {
+        track.stop();
+      }
+      await refreshMicrophones();
+    } catch (err) {
+      setMicIssue(micIssueFrom(err));
+    } finally {
+      listingRef.current = false;
+      setIsListingMics(false);
+    }
+  };
+
+  const chooseMic = (id: string) => {
+    setMicId(id);
+    try {
+      localStorage.setItem(MIC_STORAGE_KEY, id);
+    } catch {
+      // Không lưu được lựa chọn thì vẫn dùng cho lần thu này.
+    }
+  };
+
+  // Micro đã chọn bị rút ra thì quay về micro mặc định.
+  const activeMicId = micDevices.some((d) => d.deviceId === micId) ? micId : "";
+
   // Dừng micro khi rời tab (giữ bản nháp).
   useEffect(() => {
     if (!isActive) {
@@ -180,8 +298,9 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
         return;
       }
       setReference(decoded);
-      setSelection(defaultSelection(decoded.samples, decoded.sampleRate));
+      setSelection(bestSelection(decoded.samples, decoded.sampleRate));
       setSavedVoice(null);
+      setRefWarnings([]);
       setOutputUrl(null);
       setOutputEntryId(null);
       setSaveError(null);
@@ -259,8 +378,19 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
   };
 
   const startRecording = async () => {
+    setMicIssue(null);
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        // Danh sách chưa tải (chưa cấp quyền) thì vẫn ưu tiên micro đã lưu;
+        // "ideal" không báo lỗi nếu micro đó đã bị rút ra.
+        audio: activeMicId
+          ? { deviceId: { exact: activeMicId } }
+          : micId && micDevices.length === 0
+            ? { deviceId: { ideal: micId } }
+            : true,
+      });
+      // Tên micro chỉ đọc được sau khi được cấp quyền: cập nhật danh sách.
+      refreshMicrophones();
       audioChunksRef.current = [];
       const recorder = new MediaRecorder(stream);
       recorder.ondataavailable = (e) => {
@@ -288,12 +418,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
         1000
       );
     } catch (err) {
-      setErrorMessage(
-        t(
-          "Không mở được micro: {0}. Hãy cho phép ứng dụng dùng micro trong cài đặt quyền riêng tư của hệ điều hành.",
-          errorText(err, String(err))
-        )
-      );
+      setMicIssue(micIssueFrom(err));
     }
   };
 
@@ -315,6 +440,7 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
       });
       await onAddCustomVoice(saved.voice_id);
       setSavedVoice(saved.voice_id);
+      setRefWarnings(saved.reference?.warnings ?? []);
     } catch (err) {
       setSaveError(errorText(err, t("Không lưu được giọng.")));
     } finally {
@@ -557,6 +683,31 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                 <p className="text-[12px] text-muted-foreground">
                   {t("Đọc tự nhiên 3–8 giây ở nơi yên tĩnh.")}
                 </p>
+                <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
+                  <Mic aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span className="shrink-0">{t("Micro:")}</span>
+                  <select
+                    aria-label={t("Chọn micro để thu âm")}
+                    className="min-w-0 flex-1 truncate rounded-lg border border-border bg-card px-2 py-1 text-foreground text-xs"
+                    disabled={isRecording || isSaving || isPreparing}
+                    onChange={(event) => chooseMic(event.target.value)}
+                    onFocus={unlockMicrophones}
+                    onPointerDown={unlockMicrophones}
+                    value={activeMicId}
+                  >
+                    <option value="">
+                      {isListingMics
+                        ? t("Đang tìm micro…")
+                        : t("Micro mặc định của hệ thống")}
+                    </option>
+                    {micDevices.map((device, index) => (
+                      <option key={device.deviceId} value={device.deviceId}>
+                        {device.label || t("Micro {0}", String(index + 1))}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {micIssue && <MicIssueNotice issue={micIssue} />}
               </>
             )}
             {reference && selection && (
@@ -667,6 +818,13 @@ export const VoiceCloningTab: React.FC<VoiceCloningTabProps> = ({
                   )}
                   {savedVoice}”.
                 </p>
+                {refWarnings.length > 0 && (
+                  <ul className="space-y-0.5 text-[12px] text-amber-600">
+                    {refWarnings.map((code) => (
+                      <li key={code}>{refWarningText(code)}</li>
+                    ))}
+                  </ul>
+                )}
                 <button
                   className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-4 py-1.5 font-semibold text-foreground text-xs hover:bg-secondary/70 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isDiscarding || isGenerating}

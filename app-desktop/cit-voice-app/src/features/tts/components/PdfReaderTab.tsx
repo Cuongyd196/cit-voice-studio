@@ -18,6 +18,7 @@ import { extractPdfText, parseSrt, type SrtCue } from "../api";
 import { readTextFile } from "../read-text-file";
 import { cleanExtractedText, describeCleanup } from "../text-cleanup";
 import type { HistoryEntry, PdfExtractionResult, VoiceOption } from "../types";
+import { EstimatedDuration } from "./EstimatedDuration";
 import { SrtDubbing } from "./SrtDubbing";
 
 const FORMATS = ["PDF", "DOCX", "TXT", "SRT / VTT"];
@@ -112,6 +113,9 @@ interface PdfReaderTabProps {
   onAddHistory: (entry: HistoryEntry) => void;
   onSendToConversation: (text: string) => void;
   onSendToTts: (text: string) => void;
+  /** Tốc độ và nhịp của giọng đang chọn, để ước tính thời lượng. */
+  speed: number;
+  voicePace: number;
   voices: VoiceOption[];
 }
 
@@ -130,6 +134,8 @@ export const PdfReaderTab: React.FC<PdfReaderTabProps> = ({
   onAddHistory,
   onSendToTts,
   onSendToConversation,
+  speed,
+  voicePace,
   voices,
 }) => {
   const [srtFile, setSrtFile] = useState<SrtFile | null>(null);
@@ -334,8 +340,12 @@ export const PdfReaderTab: React.FC<PdfReaderTabProps> = ({
           <div className="doc-footer">
             <span className="doc-stats">
               {cleanedText.length.toLocaleString(uiLocale)} {t("ký tự ·")}{" "}
-              {wordCount.toLocaleString(uiLocale)} {t("từ · ~")}
-              {Math.ceil(wordCount / 2.5)} {t("giây audio")}
+              {wordCount.toLocaleString(uiLocale)} {t("từ ·")}{" "}
+              <EstimatedDuration
+                speed={speed}
+                text={cleanedText}
+                voicePace={voicePace}
+              />
             </span>
             <div className="doc-send">
               <button

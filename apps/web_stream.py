@@ -85,7 +85,7 @@ if os.getenv("CIT_KOKORO_SELFTEST") == "1":
     run_kokoro_selftest()
 
 from vieneu import Vieneu
-from apps import ai_label, model_catalog, model_downloader
+from apps import ai_label, hf_network, model_catalog, model_downloader
 from apps.app_version import APP_VERSION
 
 SAMPLE_RATE = 48_000
@@ -95,9 +95,9 @@ DOCS_DESCRIPTION = """
 
 CIT Voice Studio tạo giọng nói trên máy người dùng. API công khai gồm:
 - **Tạo audio WAV/MP3**, luồng WAV PCM16 và audio kèm phụ đề SRT.
-- **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), ZeroTTS (48 kHz), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
-- **Dùng giọng nhân bản đã lưu** qua `voice_id`. Tạo giọng ở tab **Nhân bản giọng** bằng micro hoặc file âm thanh kèm cam kết quyền sử dụng; giọng và cam kết chỉ lưu trên máy. Không có API nhân bản công khai từ file (`/api/tts/clone` đã bỏ). Supertonic 3, Kokoro và ZeroTTS chỉ có giọng sẵn.
-- **Cảm xúc**: VieNeu v3 Turbo dùng `[cười]`, `[hắng giọng]`, `[thở dài]`; Supertonic dùng `<laugh>`, `<breath>`, `<sigh>`; Kokoro và ZeroTTS không có thẻ cảm xúc. Thẻ nghỉ `[nghỉ 2s]` dùng với mọi mô hình.
+- **Mô hình đang chạy**: VieNeu v3 Turbo (48 kHz), v3 Nano (24 kHz), ZeroTTS (48 kHz), Bambu Breeze (24 kHz), Supertonic 3 (44,1 kHz, 31 ngôn ngữ) hoặc Kokoro (24 kHz, 8 ngôn ngữ, không có tiếng Việt). Kiểm tra `/health`, lấy giọng từ `/voices`; không gắn cứng giọng hay tần số.
+- **Dùng giọng nhân bản đã lưu** qua `voice_id`. Tạo giọng ở tab **Nhân bản giọng** bằng micro hoặc file âm thanh kèm cam kết quyền sử dụng; giọng và cam kết chỉ lưu trên máy. Không có API nhân bản công khai từ file (`/api/tts/clone` đã bỏ). Supertonic 3, Kokoro, ZeroTTS và Bambu Breeze chỉ có giọng sẵn.
+- **Cảm xúc**: VieNeu v3 Turbo dùng `[cười]`, `[hắng giọng]`, `[thở dài]`; Supertonic dùng `<laugh>`, `<breath>`, `<sigh>`; Kokoro, ZeroTTS và Bambu Breeze không có thẻ cảm xúc. Thẻ nghỉ `[nghỉ 2s]` dùng với mọi mô hình.
 - **Hội thoại & Podcast**: Ghép nối tự động các lượt thoại giữa nhiều nhân vật.
 
 Chỉ gửi yêu cầu tạo giọng khi `/health` trả `status: "ok"`. `/stream` trả dữ liệu dần; độ trễ phụ thuộc mô hình và máy, Supertonic và Kokoro trả theo đoạn. Khi đang chạy Kokoro, văn bản tiếng Việt bị từ chối (400). Các API quản lý mô hình, tạo/xoá giọng và lịch sử là API nội bộ, không cung cấp cho phần mềm bên ngoài.
@@ -340,6 +340,19 @@ def _zerotts_dirs() -> tuple:
             "Chưa tải mô hình ZeroTTS. Mở mục Mô hình và bấm Tải về (~300 MB).") from e
 
 
+def _bambu_dir(model_id: str) -> Path:
+    """Thư mục snapshot của Bambu Breeze trong cache HF. Không tự tải."""
+    from huggingface_hub import snapshot_download
+
+    try:
+        return Path(snapshot_download(
+            model_catalog.BAMBU_REPO, revision=model_catalog.BAMBU_REVISION,
+            allow_patterns=list(model_catalog.bambu_files(model_id)), local_files_only=True))
+    except Exception as e:
+        raise RuntimeError(
+            "Chưa tải mô hình Bambu Breeze. Mở mục Mô hình và bấm Tải về.") from e
+
+
 def _load_kokoro(gpu: bool = False):
     """Mô hình đa ngôn ngữ Kokoro. Bộ tách âm (có phần GPL) không nằm trong bản
     cài - phải được `kokoro_installer` cài vào máy người dùng từ trước (lúc bấm Tải về).
@@ -382,6 +395,22 @@ def _load_kokoro(gpu: bool = False):
 
 
 def load_model_instance(model_name: str = "VieNeu-TTS-v3-Turbo (int8)", device: str = "auto"):
+    """Nạp mô hình; đã tải đủ thì nạp thuần từ máy, không hỏi HuggingFace (apps/hf_network.py)."""
+    spec = model_catalog.get(model_name)
+    offline = spec is not None and model_catalog.is_downloaded(spec)
+    hf_network.set_offline(offline)
+    try:
+        _load_model_instance(model_name, device)
+    except OSError as e:
+        # `is_downloaded` chỉ xét vài file chốt: thiếu file khác thì cho tải bù như trước.
+        if not offline:
+            raise
+        print(f"⚠️ Mô hình trên máy thiếu file, thử lại qua mạng: {e}")
+        hf_network.set_offline(False)
+        _load_model_instance(model_name, device)
+
+
+def _load_model_instance(model_name: str, device: str):
     global vieneu, current_model_info
     with model_lock:
         print(f"⏳ Đang tải mô hình: {model_name} (Thiết bị: {device})...")
@@ -403,6 +432,25 @@ def load_model_instance(model_name: str = "VieNeu-TTS-v3-Turbo (int8)", device: 
                 "device": "cpu", "sample_rate": vieneu.sample_rate,
                 "supports_emotions": False,
             }
+        elif model_name in model_catalog.BAMBU_IDS:
+            # Trước nhánh "gpu" bên dưới, như Kokoro.
+            from apps.bambu_engine import BambuTTS
+            weights = model_catalog.BAMBU_WEIGHTS.get(model_name)
+            if weights and not cuda_is_available():
+                raise RuntimeError(
+                    "Không tìm thấy GPU NVIDIA dùng được. Hãy chọn bản Bambu Breeze CPU, hoặc mở "
+                    "Cài đặt và cài hỗ trợ GPU."
+                )
+            vieneu = BambuTTS(_bambu_dir(model_name), weights)
+            current_model_info = {
+                "name": model_name, "backend": vieneu.backend,
+                "precision": model_catalog.get(model_name).precision,
+                "device": vieneu.device, "sample_rate": vieneu.sample_rate,
+                "supports_emotions": False,
+                "supports_seed": False,  # ngữ điệu tất định, như Kokoro
+            }
+            if weights:
+                current_model_info["gpu_name"] = gpu_name()
         elif model_catalog.is_kokoro(model_name):
             # Trước nhánh "gpu" bên dưới: id Kokoro GPU cũng chứa chữ "GPU".
             gpu = model_name == model_catalog.KOKORO_GPU_ID
@@ -1558,6 +1606,7 @@ def _generate_to_history(req: TtsToHistoryReq, cancelled: Optional[threading.Eve
                 "voice_id": req.voice_id or None, "speed": req.speed, "temperature": req.temperature,
                 "language": req.language, "use_dict": req.use_pronunciation_dict, "segments": segments,
             } if segments else None,
+            speed=req.speed, model=_model_info().get("name"),
         )
     except (HTTPException, _ClientGone):
         _remove_quietly(wav_path)
@@ -1611,7 +1660,8 @@ def history_segments(entry_id: str):
         # Kokoro đọc lần nào cũng y hệt: đọc lại mà không sửa chữ là vô ích.
         "can_vary": current_model_info.get("supports_seed") is not False,
         "segments": [
-            {"index": i, "text": s["text"], "start": round(s["start"] / sr, 3), "end": round(s["end"] / sr, 3)}
+            {"index": i, "text": s["text"], "start": round(s["start"] / sr, 3), "end": round(s["end"] / sr, 3),
+             "can_undo": history_store.can_undo(s)}
             for i, s in enumerate(meta["segments"])
         ],
     }
@@ -1675,6 +1725,12 @@ def history_segment_apply(entry_id: str, index: int, req: SegmentApplyReq):
     _, meta = history_store.read_segments(entry_id)
     text = _segment_text(meta, index, req.text)
     return {"entry": history_store.replace_segment(entry_id, index, req.preview_id, text)}
+
+
+@app.post("/api/history/{entry_id}/segments/{index}/undo", include_in_schema=False)
+def history_segment_undo(entry_id: str, index: int):
+    """Trả câu về bản trước lần "Dùng bản này" gần nhất (không cần mô hình)."""
+    return {"entry": history_store.undo_segment(entry_id, index)}
 
 
 class SrtParseReq(BaseModel):
@@ -1922,6 +1978,28 @@ def _normalize_ref_audio(file_bytes: bytes, original_filename: str = "sample.wav
 MAX_REF_SECONDS = 15.5
 
 
+def _prepare_clone_reference(wav_path: str) -> Optional[dict]:
+    """Chọn đoạn mẫu tốt nhất ngay trong file (apps/ref_prep.py) và trả thông tin + cảnh
+    báo chất lượng cho giao diện. Lỗi gì cũng giữ nguyên file: nhân bản vẫn chạy như cũ.
+
+    v3 Turbo / d3 chỉ dùng 8 giây đầu và trước đây cắt cứng ở đó (thường giữa một tiếng);
+    ở đây chọn cửa sổ <= 7,8 giây cắt ở chỗ ngắt hơi. Nano dùng tới 30 giây nên không chọn
+    cửa sổ, chỉ rút khoảng lặng và chuẩn hoá âm lượng."""
+    from apps.ref_prep import prepare_reference
+    try:
+        wav, sr = sf.read(wav_path, dtype="float32")
+        window = None if "Nano" in str(current_model_info.get("name", "")) else 7.8
+        out, info = prepare_reference(wav, sr, max_seconds=window)
+        if "no_speech" not in info.warnings and len(out) >= int(1.0 * sr):
+            sf.write(wav_path, out, sr, format="WAV", subtype="PCM_16")
+        print(f"🎙️ Mẫu nhân bản: {info.input_seconds:.1f}s -> {info.output_seconds:.1f}s, "
+              f"SNR {info.snr_db:.0f} dB, cảnh báo {info.warnings or 'không'}")
+        return info.as_dict()
+    except Exception as e:
+        print(f"⚠️ Không chuẩn bị được đoạn mẫu, dùng nguyên file: {e}")
+        return None
+
+
 def _duration_seconds(wav_path: str) -> float:
     try:
         return sf.info(wav_path).duration
@@ -1939,6 +2017,7 @@ async def add_custom_voice(
     rights_version: str = Form(""),
 ):
     """Nhân giọng từ âm thanh mẫu và lưu lại vĩnh viễn dưới `name` để chọn dùng sau này."""
+    from starlette.concurrency import run_in_threadpool
     require_model()
     ten = (name or "").strip()
     if not ten:
@@ -1964,6 +2043,7 @@ async def add_custom_voice(
         duration = _duration_seconds(tmp_ref_path)
         if not 3 <= duration <= MAX_REF_SECONDS:
             raise HTTPException(status_code=400, detail="Đoạn mẫu cần dài 3–15 giây. Nên đọc tự nhiên khoảng 3–8 giây, không nhạc nền.")
+        reference = _prepare_clone_reference(tmp_ref_path)
         # Cam kết và dữ liệu giọng được lưu nguyên tử trong cùng một file; xoá
         # giọng sẽ xoá luôn cam kết. Không lưu file gốc, IP hoặc danh tính người dùng.
         authorization = {
@@ -1974,13 +2054,21 @@ async def add_custom_voice(
             "input_source": input_source,
             "verification": "user_declaration",
         }
-        with full_speed(), model_lock:
-            if ten in getattr(vieneu, "_preset_voices", {}):
-                raise HTTPException(status_code=409, detail="Tên giọng đã tồn tại. Vui lòng chọn tên khác.")
-            voice_id = vieneu.add_voice(
-                ten, tmp_ref_path, denoise=denoise, save=True, save_path=_custom_voices_path(),
-                authorization=authorization,
-            )
+
+        def enroll():
+            # _inference_lock: trên card NVIDIA, tính giọng mẫu đúng lúc bài khác đang
+            # dựng CUDA graph có thể làm mọi lần đọc sau đều lỗi tới khi mở lại app.
+            # Đợi xong lượt đọc đang chạy (một câu/một lô), không đợi hết cả bài.
+            with full_speed(), model_lock, _inference_lock:
+                if ten in getattr(vieneu, "_preset_voices", {}):
+                    raise HTTPException(status_code=409, detail="Tên giọng đã tồn tại. Vui lòng chọn tên khác.")
+                return vieneu.add_voice(
+                    ten, tmp_ref_path, denoise=denoise, save=True, save_path=_custom_voices_path(),
+                    authorization=authorization,
+                )
+
+        # Chạy ở luồng riêng: lúc chờ, app vẫn trả lời các yêu cầu khác.
+        voice_id = await run_in_threadpool(enroll)
     except HTTPException:
         raise
     except Exception as e:
@@ -1988,7 +2076,7 @@ async def add_custom_voice(
     finally:
         _remove_quietly(tmp_ref_path)
 
-    return {"status": "ok", "voice_id": voice_id, "name": ten}
+    return {"status": "ok", "voice_id": voice_id, "name": ten, "reference": reference}
 
 
 @app.get("/api/voices/consent", include_in_schema=False)
@@ -2447,13 +2535,16 @@ def _mo_ta_model(spec, *, has_torch: bool, has_cuda: bool) -> Dict[str, Any]:
 
 
 @app.get("/api/models", include_in_schema=False)
-async def list_available_models():
+def list_available_models():
     """Liệt kê mô hình kèm hai cờ tách bạch: máy chạy được, và đã tải về chưa.
 
     Gộp hai thứ đó làm một là lý do người dùng chọn FP32 rồi ngồi nhìn spinner
     vài phút mà không biết đang tải 453MB. `has_cuda` dùng bản dò "hiệu dụng":
     coi có GPU nếu torch báo có, HOẶC máy có GPU vật lý dù torch chưa cài - để
     nút tải mô hình GPU không bị làm mờ oan trên bản .exe chưa cài torch.
+
+    Hàm thường (không ``async``): lần gọi đầu phải chờ ``import torch`` vài giây, chạy
+    trong luồng riêng thì các yêu cầu khác của giao diện không bị đứng theo.
     """
     has_cuda = _effective_has_cuda()
     has_torch = _torch_installed()
@@ -2463,6 +2554,13 @@ async def list_available_models():
         "models": [
             _mo_ta_model(s, has_torch=has_torch, has_cuda=has_cuda)
             for s in model_catalog.MODELS
+        ],
+        # Cách gom thẻ trên giao diện; `name` và `description` được giao diện dịch.
+        "families": [
+            {"id": f.id, "name": f.name, "group": f.group, "description": f.description,
+             "supports_emotions": f.emotions,
+             "variants": [{"id": i, "name": n} for i, n in f.variants]}
+            for f in model_catalog.MODEL_FAMILIES
         ],
     }
 
@@ -2514,6 +2612,21 @@ async def start_model_download(req: DownloadReq):
     if not ok:
         raise HTTPException(status_code=409, detail=ly_do)
     return {"status": "accepted", "model_id": req.model_id}
+
+
+class OfflinePackReq(BaseModel):
+    path: str
+
+
+@app.post("/api/models/install-pack", status_code=202, include_in_schema=False,
+          dependencies=_THIS_MACHINE)
+async def install_offline_pack(req: OfflinePackReq):
+    """Cài mô hình hoặc bộ hỗ trợ GPU từ file zip/thư mục trên máy này. Tiến trình và huỷ dùng chung
+    `/api/models/download`."""
+    ok, ly_do = model_downloader.start_offline_pack(req.path)
+    if not ok:
+        raise HTTPException(status_code=409, detail=ly_do)
+    return {"status": "accepted"}
 
 
 @app.get("/api/models/download", include_in_schema=False)

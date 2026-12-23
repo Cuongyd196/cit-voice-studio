@@ -45,6 +45,8 @@ _FIELDS = {
     "withSubtitles": lambda v: isinstance(v, bool),
     "allowSentenceEdit": lambda v: isinstance(v, bool),
     "stableVoice": lambda v: isinstance(v, bool),
+    # Hộp "Sửa từng câu": nghe hết câu thì phát luôn câu sau (thiếu = bật).
+    "sentenceAutoNext": lambda v: isinstance(v, bool),
     "playbackSpeed": _is_number(0.25, 4.0),
     "silenceDuration": _is_number(0.0, 10.0),
     # Rỗng = dùng giọng mặc định của mô hình.

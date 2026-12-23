@@ -17,6 +17,12 @@ export interface SavedFile {
 }
 
 interface DesktopApi {
+  choose_offline_pack: (folder: boolean) => Promise<{
+    cancelled?: boolean;
+    error?: string;
+    path?: string;
+    success: boolean;
+  }>;
   choose_save_folder: () => Promise<{
     cancelled?: boolean;
     error?: string;
@@ -24,6 +30,9 @@ interface DesktopApi {
     success: boolean;
   }>;
   get_save_settings: () => Promise<SaveSettings>;
+  open_mic_settings?: (
+    page: "privacy" | "sound"
+  ) => Promise<{ error?: string; success: boolean }>;
   open_saved: (
     path: string,
     reveal: boolean

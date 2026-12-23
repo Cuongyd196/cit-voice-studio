@@ -42,8 +42,11 @@ export interface HistoryEntry {
   format?: "wav" | "mp3";
   id: string;
   mode?: "tts" | "clone" | "conversation" | "pdf";
+  /** Mô hình và tốc độ lúc tạo; bài tạo từ bản cũ không có. */
+  model?: string;
   /** Id cua muc tren server (lich su luu tren dia); chua co khi dang luu / luu loi. */
   serverId?: string;
+  speed?: number;
   /** Noi dung phu de SRT (khi tao kem phu de). */
   subtitles?: string;
   /** URL tai phu de cua muc da luu tren server. */
@@ -99,6 +102,16 @@ export interface ModelOption {
   unavailable_reason?: string | null;
 }
 
+/** Một thẻ trong Cài đặt: cùng một mô hình, nhiều bản chạy (CPU, GPU…). */
+export interface ModelFamily {
+  description: string;
+  group: "vi" | "foreign" | "preview";
+  id: string;
+  name: string;
+  supports_emotions: boolean;
+  variants: { id: string; name: string }[];
+}
+
 export interface PdfExtractionResult {
   filename: string;
   page_count: number;
@@ -123,7 +136,9 @@ export interface DownloadState {
   /** Gói ngôn ngữ đang tải ("ja"/"zh"); null = tải cả mô hình. */
   pack?: string | null;
   percent: number;
-  phase?: "model" | "gpu_setup" | "addon_setup";
+  phase?: "model" | "pack_check" | "gpu_download" | "gpu_setup" | "addon_setup";
   state: "idle" | "downloading" | "applying" | "ready" | "error" | "cancelled";
+  /** "offline_pack" = đang cài từ file có sẵn, không ra mạng. */
+  task?: "model" | "offline_pack";
   total_bytes: number;
 }

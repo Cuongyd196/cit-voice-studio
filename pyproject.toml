@@ -61,7 +61,7 @@ requires-python = ">=3.10"
 # Lõi KHÔNG cần torch: v3 Turbo / Nano chạy trên CPU qua ONNX Runtime.
 # GPU NVIDIA cài thêm nhóm `gpu-app` (torch + transformers).
 dependencies = [
-    "sea-g2p>=0.9.0", # phonemizer (Rust, torch-free) — cần hàm punc_norm() (>=0.7.11)
+    "sea-g2p>=0.13.0", # phonemizer (Rust, torch-free) — từ 0.11 bỏ ký hiệu Markdown, 0.12 đọc đúng dấu trừ dài
     "onnxruntime>=1.20.0", # runs the v3 transformers + MOSS codec
     "numpy",
     "soundfile", # audio I/O

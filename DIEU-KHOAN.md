@@ -16,6 +16,8 @@ giọng nói. Ứng dụng dùng các mô hình giọng nói của bên thứ ba
   Việt, chỉ tải về khi bạn chọn;
 - **ZeroTTS** (ZeroWeight AI, giấy phép MIT) cho thêm giọng tiếng Việt, chỉ tải về khi bạn
   chọn;
+- **Bambu Breeze** (Biubiu82, giấy phép Apache-2.0) cho thêm giọng tiếng Việt, chỉ tải về
+  khi bạn chọn;
 - **Supertonic 3** (Supertone Inc., giấy phép OpenRAIL-M) cho giọng nước ngoài, chỉ tải về
   khi bạn chọn;
 - **Kokoro-82M** (hexgrad, giấy phép Apache-2.0) cho giọng bản xứ nước ngoài, chỉ tải về

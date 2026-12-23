@@ -14,6 +14,7 @@ import { useModelCaps } from "../model-caps";
 import { cleanMarkdown } from "../text-tools";
 import { useCaretInsert } from "../use-caret-insert";
 import { EmotionBar } from "./EmotionBar";
+import { EstimatedDuration } from "./EstimatedDuration";
 
 /** Thời gian hiện dòng thông báo cạnh nút Làm sạch. */
 const NOTICE_MS = 3000;
@@ -23,7 +24,10 @@ interface TextEditorProps {
   onChange: (val: string) => void;
   /** Mở từ điển phát âm (KTX → ký túc xá...). */
   onOpenDictionary?: () => void;
+  /** Tốc độ đang chọn, để ước tính thời lượng. */
+  speed: number;
   text: string;
+  voicePace: number;
 }
 
 const PRESET_SAMPLES = [
@@ -89,6 +93,8 @@ export const TextEditor: React.FC<TextEditorProps> = ({
   onChange,
   onOpenDictionary,
   disabled,
+  speed,
+  voicePace,
 }) => {
   const { languages, readsVietnamese } = useModelCaps();
   const multilingual = languages.length > 0;
@@ -162,8 +168,8 @@ export const TextEditor: React.FC<TextEditorProps> = ({
         <h2>{t("Đọc văn bản")}</h2>
         <span className="studio-editor-stats">
           {charCount.toLocaleString(uiLocale)} {t("ký tự ·")} {wordCount}{" "}
-          {t("từ ·")} {sentenceCount} {t("câu · ~")}
-          {Math.ceil(wordCount / 2.5)} {t("giây")}
+          {t("từ ·")} {sentenceCount} {t("câu ·")}{" "}
+          <EstimatedDuration speed={speed} text={text} voicePace={voicePace} />
         </span>
       </div>
       <div className="studio-editor-toolbar">

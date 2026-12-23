@@ -36,6 +36,12 @@ def test_bo_khoa_la_va_gia_tri_sai_kieu():
     assert out == {}
 
 
+def test_tu_phat_cau_tiep_theo_luu_duoc():
+    ui_prefs.update({"sentenceAutoNext": False})
+    assert ui_prefs.load() == {"sentenceAutoNext": False}
+    assert ui_prefs.update({"sentenceAutoNext": "tắt"}) == {"sentenceAutoNext": False}
+
+
 def test_giong_mo_san_luu_va_bo_chon_duoc():
     ui_prefs.update({"defaultVoiceId": "Trúc Ly"})
     assert ui_prefs.load() == {"defaultVoiceId": "Trúc Ly"}

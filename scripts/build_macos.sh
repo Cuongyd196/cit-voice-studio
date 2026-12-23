@@ -91,6 +91,7 @@ uv run pyinstaller --clean --noconfirm --onedir --windowed \
     --add-data "docs/cit-voice-studio.en.md:." \
     --add-data "DIEU-KHOAN.md:." \
     --add-data "TERMS.en.md:." \
+    --add-data "apps/offline_pack_lock.json:apps" \
     --add-data "app-desktop/cit-voice-app/dist:app-desktop/cit-voice-app/dist" \
     --collect-all onnxruntime --collect-all sea_g2p --collect-all soundfile \
     --collect-all tokenizers --collect-all vieneu --collect-all vieneu_utils \

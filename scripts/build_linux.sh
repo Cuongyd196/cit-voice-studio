@@ -78,6 +78,7 @@ uv run pyinstaller --clean --noconfirm --onedir \
     --add-data "docs/cit-voice-studio.en.md:." \
     --add-data "DIEU-KHOAN.md:." \
     --add-data "TERMS.en.md:." \
+    --add-data "apps/offline_pack_lock.json:apps" \
     --add-data "app-desktop/cit-voice-app/dist:app-desktop/cit-voice-app/dist" \
     --add-binary "${UV_BIN}:tools" \
     --collect-all onnxruntime --collect-all sea_g2p --collect-all soundfile \

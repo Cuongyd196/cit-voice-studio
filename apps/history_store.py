@@ -192,6 +192,19 @@ def _when_released(path: Path, action, timeout: float):
 
 
 def _remove_files(entry: dict) -> None:
+    if entry.get("editable"):
+        # Bản cũ của các câu đã thay (để hoàn tác) nằm ở file tạm: xoá mục thì xoá luôn.
+        try:
+            segs = json.loads(_segments_path(entry).read_text(encoding="utf-8"))["segments"]
+            old_ids = [old["id"] for seg in segs for old in seg.get("undo") or []]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            old_ids = []
+        for old_id in old_ids:
+            if _PREVIEW_RE.match(str(old_id)):
+                try:
+                    (history_dir() / f"{_TEMP_PREFIX}{old_id}.wav").unlink(missing_ok=True)
+                except OSError:
+                    pass  # đang phát dở: file tạm tự dọn sau 1 ngày
     for p in _files_of(entry):
         try:
             _when_released(p, lambda p=p: p.unlink(missing_ok=True), timeout=1.0)
@@ -358,14 +371,18 @@ def new_temp_path(suffix: str = ".wav") -> Path:
 
 def add_file(src: Path, *, text: str, voice_id: str = "", voice_name: str = "",
              duration_seconds: float = 0.0, fmt: str = "wav", mode: str = "tts",
-             subtitles: Optional[str] = None, segments: Optional[dict] = None) -> dict:
+             subtitles: Optional[str] = None, segments: Optional[dict] = None,
+             speed: Optional[float] = None, model: Optional[str] = None) -> dict:
     """Như ``POST /api/history`` nhưng nhận file audio đã có trên đĩa (backend vừa
     tạo) và CHUYỂN nó vào lịch sử - không đọc vào RAM, không giới hạn 300 MB.
 
-    ``segments``: vị trí từng câu (xem ``replace_segment``); có thì mục sửa được từng câu."""
+    ``segments``: vị trí từng câu (xem ``replace_segment``); có thì mục sửa được từng câu.
+    ``speed``, ``model``: giao diện dựa vào đó để biết giọng này đọc nhanh hay chậm."""
     src = Path(src)
     entry = _new_entry(text, voice_id, voice_name, duration_seconds, fmt, mode, subtitles,
                        src.stat().st_size)
+    if speed is not None and model:
+        entry.update(speed=float(speed), model=str(model)[:200])
     return _store(entry, lambda target: os.replace(src, target), subtitles, segments)
 
 
@@ -419,7 +436,31 @@ def _segment_srt(segments: list, sr: int) -> str:
     return to_srt(cues)
 
 
-def replace_segment(entry_id: str, index: int, preview_id: str, text: str) -> dict:
+# Hoàn tác: câu bị thay được cất thành file tạm (tự dọn sau 1 ngày như bản nghe thử),
+# ghi trong segments[i]["undo"] = [{"id", "text"}], mới nhất ở cuối.
+_UNDO_MAX = 10
+
+
+def can_undo(seg: dict) -> bool:
+    try:
+        return preview_path(seg["undo"][-1]["id"]).exists()
+    except (KeyError, IndexError, TypeError, HTTPException):
+        return False
+
+
+def undo_segment(entry_id: str, index: int) -> dict:
+    """Trả câu ``index`` về bản ngay trước lần thay gần nhất."""
+    _, meta = read_segments(entry_id)
+    segs = meta["segments"]
+    if not 0 <= index < len(segs):
+        raise HTTPException(status_code=404, detail="Không có câu này trong bản đã tạo.")
+    if not can_undo(segs[index]):
+        raise HTTPException(status_code=409, detail="Bản cũ của câu này không còn để hoàn tác.")
+    old = segs[index]["undo"][-1]
+    return replace_segment(entry_id, index, old["id"], old["text"], undo=True)
+
+
+def replace_segment(entry_id: str, index: int, preview_id: str, text: str, undo: bool = False) -> dict:
     """Thay câu ``index`` bằng audio nghe thử ``preview_id``; trả mục đã cập nhật.
 
     Chép file theo từng đoạn ở dạng PCM 16-bit (không đổi mẫu nào ngoài câu được
@@ -441,6 +482,9 @@ def replace_segment(entry_id: str, index: int, preview_id: str, text: str) -> di
             raise HTTPException(status_code=404, detail="File audio của mục này đã bị xoá.")
         start, end = int(segs[index]["start"]), int(segs[index]["end"])
         tmp = history_dir() / f"{_TEMP_PREFIX}{uuid.uuid4().hex}.wav"
+        undo_id = uuid.uuid4().hex
+        replaced = False
+        backup = history_dir() / f"{_TEMP_PREFIX}{undo_id}.wav"
         try:
             with sf.SoundFile(str(audio)) as fin, sf.SoundFile(str(src_preview)) as fnew:
                 sr = fin.samplerate
@@ -453,21 +497,27 @@ def replace_segment(entry_id: str, index: int, preview_id: str, text: str) -> di
                     ai_label.label(fout)
                     block = sr * 30
 
-                    def copy(f, frames):
+                    def copy(f, frames, out=fout):
                         while frames > 0:
                             data = f.read(min(block, frames), dtype="int16")
                             if len(data) == 0:
                                 break
-                            fout.write(data)
+                            out.write(data)
                             frames -= len(data)
 
                     copy(fin, start)
+                    if not undo:
+                        with sf.SoundFile(str(backup), "w", samplerate=sr, channels=fin.channels,
+                                          format="WAV", subtype="PCM_16") as fold:
+                            ai_label.label(fold)
+                            copy(fin, end - start, fold)
                     new_len = fnew.frames
                     copy(fnew, new_len)
                     fin.seek(end)
                     copy(fin, fin.frames - end)
                     total = fout.frames
             _when_released(audio, lambda: os.replace(tmp, audio), timeout=5.0)
+            replaced = True
         except HTTPException:
             raise
         except PermissionError as e:
@@ -476,10 +526,15 @@ def replace_segment(entry_id: str, index: int, preview_id: str, text: str) -> di
             raise HTTPException(status_code=500, detail="Không ghép được câu mới vào bài. Hãy kiểm tra dung lượng ổ đĩa.") from e
         finally:
             tmp.unlink(missing_ok=True)
+            if not replaced:
+                backup.unlink(missing_ok=True)
 
         delta = new_len - (end - start)
         entry["text"] = _replace_text(entry["text"], segs, index, text)
-        segs[index] = {"text": text, "start": start, "end": start + new_len}
+        old = segs[index]
+        history = old.get("undo") or []
+        history = history[:-1] if undo else [*history, {"id": undo_id, "text": old["text"]}][-_UNDO_MAX:]
+        segs[index] = {"text": text, "start": start, "end": start + new_len, "undo": history}
         for seg in segs[index + 1:]:
             seg["start"] += delta
             seg["end"] += delta

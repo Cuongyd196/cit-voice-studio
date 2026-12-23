@@ -1,4 +1,4 @@
-import { CheckCircle2, FileAudio, FolderOpen, X } from "lucide-react";
+import { CheckCircle2, ExternalLink, FolderOpen, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { t, tServer } from "@/i18n";
 import { desktopApi, onSaved, type SavedFile } from "../desktop-files";
@@ -7,7 +7,8 @@ const VISIBLE_MS = 8000;
 
 /** Thông báo "Đã lưu" sau mỗi lần lưu trong app desktop, có nút mở file và mở
  *  thư mục. Gắn một lần ở TtsStudio; mọi nút lưu đi qua downloadBlobAsFile /
- *  downloadHistoryAudio nên không phải sửa từng nơi. */
+ *  downloadHistoryAudio nên không phải sửa từng nơi. Nằm trên các hộp thoại (z 60):
+ *  trước đây lưu file từ hộp Từ điển thì thông báo bị che mất. */
 export function SavedFileToast() {
   const [file, setFile] = useState<SavedFile | null>(null);
   const [error, setError] = useState("");
@@ -42,7 +43,7 @@ export function SavedFileToast() {
   return (
     <div
       aria-live="polite"
-      className="fade-in-50 slide-in-from-bottom-2 fixed right-4 bottom-28 z-50 w-[360px] max-w-[calc(100vw-2rem)] animate-in rounded-xl border border-brand-500/40 bg-card p-3 text-sm shadow-lg"
+      className="fade-in-50 slide-in-from-bottom-2 fixed right-4 bottom-28 z-[65] w-[360px] max-w-[calc(100vw-2rem)] animate-in rounded-xl border border-brand-500/40 bg-card p-3 text-sm shadow-lg"
       role="status"
     >
       <div className="flex items-start gap-2">
@@ -74,7 +75,7 @@ export function SavedFileToast() {
             onClick={() => open(false)}
             type="button"
           >
-            <FileAudio className="h-3.5 w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5" />
             {t("Mở file")}
           </button>
         )}

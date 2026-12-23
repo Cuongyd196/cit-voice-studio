@@ -5,43 +5,45 @@ export const MAX_WORD_LEN = 64;
 export const MAX_READING_LEN = 200;
 export const MAX_ENTRIES = 2000;
 
-const HEADER = ["Từ gốc", "Cách đọc", "Phân biệt hoa thường"];
-
 // Cột thứ ba: bỏ trống = có phân biệt (giống nút "Thêm từ").
 const YES = new Set(["có", "co", "c", "x", "1", "true", "yes", "y", "bật"]);
 const NO = new Set(["không", "khong", "k", "0", "false", "no", "n", "tắt"]);
 
-/** File mẫu: mỗi dòng minh hoạ một cách dùng; cột ba bỏ trống = "có". */
-export const SAMPLE_DICTIONARY_ROWS: string[][] = [
-  HEADER,
-  ["KTX", "ký túc xá", "có"],
-  ["SGK", "sách giáo khoa", "có"],
-  ["AI", "ây ai", "có"],
-  ["Facebook", "phây búc", "không"],
-  ["UBND", "ủy ban nhân dân", ""],
+/** File mẫu: mỗi dòng minh hoạ một cách dùng. */
+export const SAMPLE_ENTRIES: PronunciationEntry[] = [
+  { word: "KTX", reading: "ký túc xá", match_case: true },
+  { word: "SGK", reading: "sách giáo khoa", match_case: true },
+  { word: "AI", reading: "ây ai", match_case: true },
+  { word: "Facebook", reading: "phây búc", match_case: false },
+  { word: "UBND", reading: "ủy ban nhân dân", match_case: true },
+];
+
+/** Bộ từ có sẵn, bấm một nút là thêm; giống docs/tu-dien/tu-dien-viet-tat-va-cong-nghe.csv. */
+export const STARTER_ENTRIES: PronunciationEntry[] = [
+  { word: "UBND", reading: "ủy ban nhân dân", match_case: true },
+  { word: "TP.HCM", reading: "thành phố Hồ Chí Minh", match_case: true },
+  { word: "CSGT", reading: "cảnh sát giao thông", match_case: true },
+  { word: "THPT", reading: "trung học phổ thông", match_case: true },
+  { word: "VNĐ", reading: "việt nam đồng", match_case: true },
+  { word: "KTX", reading: "ký túc xá", match_case: true },
+  { word: "Zalo", reading: "da lô", match_case: false },
+  { word: "ChatGPT", reading: "chát gi pi ti", match_case: false },
+  { word: "TikTok", reading: "tích tốc", match_case: false },
+  { word: "ZeroTTS", reading: "di rô ti ti ét", match_case: false },
+  { word: "Turbo", reading: "tua bô", match_case: false },
+  { word: "MB", reading: "mê ga bai", match_case: true },
+  { word: "GB", reading: "gi ga bai", match_case: true },
+  { word: "CPU", reading: "xi pi diu", match_case: true },
+  { word: "GPU", reading: "gi pi diu", match_case: true },
+  { word: "USB", reading: "diu ét bi", match_case: true },
+  { word: "PDF", reading: "pi đi ép", match_case: true },
+  { word: "MP3", reading: "em pi ba", match_case: true },
 ];
 
 // BOM viết bằng mã để không thành ký tự vô hình trong mã nguồn.
 const BOM = String.fromCharCode(0xfe_ff);
-const NEEDS_QUOTE = /[",\r\n;]/;
-const QUOTE = /"/g;
 const LINE_BREAK = /\r?\n/;
 const SPACES = /\s+/g;
-
-const escapeCell = (value: string) =>
-  NEEDS_QUOTE.test(value) ? `"${value.replace(QUOTE, '""')}"` : value;
-
-/** CSV có BOM + CRLF để Excel mở đúng tiếng Việt. */
-export function toCsv(rows: string[][]): string {
-  return `${BOM}${rows.map((r) => r.map(escapeCell).join(",")).join("\r\n")}\r\n`;
-}
-
-export function dictionaryToCsv(entries: PronunciationEntry[]): string {
-  return toCsv([
-    HEADER,
-    ...entries.map((e) => [e.word, e.reading, e.match_case ? "có" : "không"]),
-  ]);
-}
 
 /** Excel bản tiếng Việt/châu Âu lưu CSV bằng dấu chấm phẩy; đoán theo dòng đầu. */
 function detectDelimiter(text: string): string {
@@ -114,17 +116,16 @@ const isHeader = (cells: string[]) => {
   return first === "từ gốc" || first === "tu goc" || first === "word";
 };
 
-export interface CsvImportResult {
+export interface DictionaryImport {
   entries: PronunciationEntry[];
   /** Số dòng (đánh số như Excel) bị bỏ qua và lý do. */
   skipped: { line: number; reason: string }[];
 }
 
-/** Đọc từ điển từ CSV. Trùng từ trong cùng file thì dòng sau thắng. */
-export function parseDictionaryCsv(text: string): CsvImportResult {
-  const rows = parseCsv(text);
+/** Đọc từ điển từ các dòng của file Excel/CSV. Trùng từ thì dòng sau thắng. */
+export function parseDictionaryRows(rows: string[][]): DictionaryImport {
   const byWord = new Map<string, PronunciationEntry>();
-  const skipped: CsvImportResult["skipped"] = [];
+  const skipped: DictionaryImport["skipped"] = [];
   rows.forEach((cells, index) => {
     const line = index + 1;
     if (index === 0 && isHeader(cells)) {

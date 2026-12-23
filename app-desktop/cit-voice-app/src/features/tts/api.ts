@@ -1,6 +1,7 @@
 import { localize, t, type UiLanguage, uiLanguage } from "@/i18n";
 import type {
   DownloadState,
+  ModelFamily,
   ModelOption,
   PdfExtractionResult,
   VoiceOption,
@@ -165,6 +166,8 @@ export interface UiPrefs {
   /** Ngôn ngữ giao diện; thiếu = chưa chọn, giao diện tự nhận theo máy. */
   language?: UiLanguage;
   playbackSpeed?: number;
+  /** Hộp "Sửa từng câu": tự phát câu tiếp theo; thiếu = bật. */
+  sentenceAutoNext?: boolean;
   silenceDuration?: number;
   /** Công tắc "Ổn định". */
   stableVoice?: boolean;
@@ -240,6 +243,40 @@ export function savePronunciations(
     method: "PUT",
     body: JSON.stringify({ entries }),
   });
+}
+
+/** File Excel của danh sách từ, kèm trang hướng dẫn điền. */
+export async function dictionaryToXlsx(
+  apiUrl: string,
+  entries: PronunciationEntry[]
+): Promise<Blob> {
+  const res = await fetch(`${clean(apiUrl)}/api/pronunciations/export-xlsx`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ entries }),
+  });
+  if (!res.ok) {
+    throw new Error(res.statusText);
+  }
+  return res.blob();
+}
+
+/** Các dòng của file Excel, chưa kiểm tra nội dung. */
+export async function readDictionaryXlsx(
+  apiUrl: string,
+  file: File
+): Promise<string[][]> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${clean(apiUrl)}/api/pronunciations/read-xlsx`, {
+    method: "POST",
+    body: form,
+  });
+  const body = localize(await res.json().catch(() => null));
+  if (!res.ok) {
+    throw new Error(body?.detail || res.statusText);
+  }
+  return body.rows;
 }
 
 /** Văn bản sau khi thay theo `entries` (bản nháp chưa lưu). */
@@ -387,7 +424,11 @@ export async function addCustomVoice(
     rightsConfirmed: boolean;
     rightsVersion: string;
   }
-): Promise<{ voice_id: string }> {
+): Promise<{
+  voice_id: string;
+  /** Đoạn mẫu máy chủ đã chọn (apps/ref_prep.py); null nếu không chuẩn bị được. */
+  reference?: { warnings: string[]; output_seconds: number } | null;
+}> {
   const cleanUrl = clean(apiUrl);
   const formData = new FormData();
   formData.append("name", params.name);
@@ -548,9 +589,11 @@ export async function convertToMp3(
   return await response.blob();
 }
 
-export async function fetchModels(
-  apiUrl: string
-): Promise<{ current: any; models: ModelOption[] }> {
+export async function fetchModels(apiUrl: string): Promise<{
+  current: any;
+  families: ModelFamily[];
+  models: ModelOption[];
+}> {
   const cleanUrl = clean(apiUrl);
   const response = await fetch(`${cleanUrl}/api/models`, { method: "GET" });
   if (!response.ok) {
@@ -596,6 +639,22 @@ export async function startModelDownload(
     // 409 = đã có việc tải khác đang chạy; backend gửi kèm câu tiếng Việt.
     const err = localize(await response.json().catch(() => null));
     throw new Error(err?.detail || t("Không bắt đầu được việc tải mô hình."));
+  }
+}
+
+/** Cài mô hình hoặc bộ hỗ trợ GPU từ file zip/thư mục trên máy này. */
+export async function startOfflinePackInstall(
+  apiUrl: string,
+  path: string
+): Promise<void> {
+  const response = await fetch(`${clean(apiUrl)}/api/models/install-pack`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path }),
+  });
+  if (!response.ok) {
+    const err = localize(await response.json().catch(() => null));
+    throw new Error(err?.detail || t("Không bắt đầu được việc cài."));
   }
 }
 
@@ -837,6 +896,8 @@ export interface HistoryApiEntry {
   has_subtitles: boolean;
   id: string;
   mode: string;
+  model?: string;
+  speed?: number;
   subtitles_url?: string;
   text: string;
   timestamp: number;
@@ -1179,6 +1240,8 @@ export async function acceptTerms(apiUrl: string): Promise<void> {
 // Sửa từng câu trong "Bản đã tạo" (apps/web_stream.py, apps/history_store.py)
 // ---------------------------------------------------------------------------
 export interface HistorySegment {
+  /** Còn giữ bản trước lần thay gần nhất. */
+  can_undo?: boolean;
   end: number;
   index: number;
   start: number;
@@ -1235,6 +1298,23 @@ export async function previewHistorySegment(
     throw new Error(await detailOf(response, t("Không đọc lại được câu này.")));
   }
   return localize(await response.json());
+}
+
+export async function undoHistorySegment(
+  apiUrl: string,
+  entryId: string,
+  index: number
+): Promise<HistoryApiEntry> {
+  const response = await fetch(
+    `${clean(apiUrl)}/api/history/${encodeURIComponent(entryId)}/segments/${index}/undo`,
+    { method: "POST" }
+  );
+  if (!response.ok) {
+    throw new Error(
+      await detailOf(response, t("Không hoàn tác được câu này."))
+    );
+  }
+  return localize(await response.json()).entry;
 }
 
 export async function applyHistorySegment(

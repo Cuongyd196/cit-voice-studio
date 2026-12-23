@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 from fnmatch import fnmatch
 
-from apps import model_catalog
+from apps import hf_network, model_catalog
 
 # Trạng thái công việc tải. Một job tại một thời điểm.
 _state_lock = threading.Lock()
@@ -25,6 +25,7 @@ _thread: Optional[threading.Thread] = None
 _STATE_RONG: Dict[str, Any] = {
     "state": "idle",          # idle | downloading | applying | ready | error | cancelled
     "model_id": None,
+    "task": "model",          # model | offline_pack (cài từ file có sẵn)
     "pack": None,             # gói ngôn ngữ Kokoro đang tải ("ja"/"zh"), None = cả mô hình
     "percent": 0.0,
     "done_bytes": 0,
@@ -172,6 +173,8 @@ apply_error_formatter = str
 def _chuoi_loi_mang(e: BaseException) -> str:
     """Đổi lỗi kỹ thuật của huggingface_hub sang câu người dùng làm theo được."""
     ten = type(e).__name__
+    if ten == "DownloadError":  # apps/resumable_download.py: câu đã viết cho người dùng
+        return str(e)
     nhan_dang_mang = (
         "ConnectionError", "LocalEntryNotFoundError", "HfHubHTTPError",
         "ReadTimeout", "ConnectTimeout", "Timeout", "SSLError", "ProxyError",
@@ -194,7 +197,8 @@ def _chuoi_loi_mang(e: BaseException) -> str:
 def _model_info(repo: str, revision: Optional[str] = None):
     from huggingface_hub import HfApi
 
-    return HfApi().model_info(repo, revision=revision, files_metadata=True)
+    with hf_network.online():
+        return HfApi().model_info(repo, revision=revision, files_metadata=True)
 
 
 def _prime_symlink_check(repo: str) -> None:
@@ -229,7 +233,8 @@ def _snapshot_download(set_main_ref: bool = True, **kwargs):
     from huggingface_hub import snapshot_download
 
     _prime_symlink_check(kwargs["repo_id"])
-    result = snapshot_download(**kwargs)
+    with hf_network.online():
+        result = snapshot_download(**kwargs)
     if set_main_ref and kwargs.get("revision"):
         _write_main_ref(kwargs["repo_id"], kwargs["revision"])
     return result
@@ -287,6 +292,19 @@ def _can_tu_cai_gpu_deps(spec) -> bool:
     return "torch" in spec.requires and model_catalog.frozen_gpu_autoinstall_possible()
 
 
+# Các bước cài GPU đo được bằng byte; những bước còn lại chỉ biết là đang chạy.
+_GPU_PHASES = (("Đang tải bộ hỗ trợ GPU", "gpu_download"), ("Đang kiểm tra gói", "pack_check"))
+
+
+def _bao_buoc_gpu(message: str) -> None:
+    phase = next((p for dau, p in _GPU_PHASES if message.startswith(dau)), "gpu_setup")
+    _set_state(current_file=message, message=message, phase=phase)
+
+
+def _bao_byte(done: int, total: int, name: str) -> None:
+    _set_state(done_bytes=done, total_bytes=total, current_file=name)
+
+
 def _chay(spec, auto_apply: bool, apply_fn) -> None:
     """Thân worker. Chạy đồng bộ - `start()` mới là cái ném nó sang thread nền.
 
@@ -300,9 +318,12 @@ def _chay(spec, auto_apply: bool, apply_fn) -> None:
 
     try:
         # 1. Ghim sha + đo tổng byte thật. Mạng hỏng ở đây thì cache chưa bị đụng.
+        #    Đã đủ mô hình (vd. cài từ file) thì chỉ còn thiếu thư viện: không hỏi
+        #    HuggingFace nữa, kẻo HuggingFace bị chặn là không cài nổi bộ GPU.
         ke_hoach = []
         tong = 0
-        for src in spec.sources:
+        da_du = model_catalog.is_downloaded(spec)
+        for src in () if da_du else spec.sources:
             info = _model_info(src.repo, src.revision)
             byte_repo = sum(
                 getattr(s, "size", 0) or 0
@@ -312,7 +333,7 @@ def _chay(spec, auto_apply: bool, apply_fn) -> None:
             tong += byte_repo
             ke_hoach.append((src, src.revision or info.sha, byte_repo))
 
-        if tong <= 0:
+        if tong <= 0 and not da_du:
             tong = spec.approx_bytes  # metadata không có size thì dùng con số ước lượng
             # Không đo được từng nguồn thì chia đều, để thanh tiến trình vẫn nhúc nhích.
             deu = tong // max(len(ke_hoach), 1)
@@ -356,8 +377,7 @@ def _chay(spec, auto_apply: bool, apply_fn) -> None:
                 if _cancel.is_set():
                     raise Cancelled()
             gpu_installer.install_gpu_deps(
-                on_progress=lambda m: _set_state(current_file=m, message=m),
-                check_cancel=check_cancel,
+                on_progress=_bao_buoc_gpu, check_cancel=check_cancel, on_bytes=_bao_byte,
             )
             check_cancel()
 
@@ -482,6 +502,61 @@ def _chay_pack(spec, pack, auto_apply: bool, apply_fn) -> None:
         _cancel.clear()
 
 
+def _chay_goi(source: Path) -> None:
+    """Cài các gói đã tải sẵn (apps/offline_pack.py). Không ra mạng, không đổi mô hình."""
+    from apps import offline_pack
+
+    def check_cancel():
+        if _cancel.is_set():
+            raise Cancelled()
+
+    try:
+        da_cai = []
+        for goi in offline_pack.find(source):
+            _set_state(phase="pack_check", message="", done_bytes=0, total_bytes=0, current_file="")
+            if goi.lock["kind"] == "gpu":
+                from apps import gpu_installer
+
+                if not model_catalog.check_has_physical_nvidia_gpu():
+                    raise offline_pack.PackError(
+                        "Gói này dành cho card NVIDIA, nhưng máy không có card NVIDIA hoặc chưa cài driver.")
+                gpu_installer.install_gpu_deps(on_progress=_bao_buoc_gpu, check_cancel=check_cancel,
+                                               pack=goi, on_bytes=_bao_byte)
+                da_cai.append("Bộ hỗ trợ GPU")
+            else:
+                from huggingface_hub import constants
+
+                spec = model_catalog.get(goi.lock["model_id"])
+                du, ly_do = _du_cho_trong_o(sum(f["size"] for f in goi.lock["files"]))
+                if not du:
+                    raise offline_pack.PackError(ly_do)
+                offline_pack.install_model(goi, Path(constants.HF_HUB_CACHE), check_cancel, _bao_byte)
+                da_cai.append(spec.name)
+        _set_state(state="ready", current_file="",
+                   message=f"Đã cài: {', '.join(da_cai)}. Chọn mô hình bên dưới để dùng.")
+    except Cancelled:
+        _set_state(state="cancelled", current_file="", message="Đã huỷ cài từ file.")
+    except Exception as e:  # noqa: BLE001 - câu lỗi của hai bộ cài đã viết cho người dùng
+        _set_state(state="error", current_file="", message=str(e))
+    finally:
+        _cancel.clear()
+
+
+def start_offline_pack(source: str) -> tuple[bool, str]:
+    """Nhận việc cài từ file có sẵn. Dùng chung một chỗ chạy với `start`."""
+    global _thread
+
+    if get_state()["state"] in ("downloading", "applying"):
+        return False, "Đang tải hoặc cài mô hình, huỷ việc đó trước đã."
+    _cancel.clear()
+    _set_state(task="offline_pack", state="downloading", model_id=None, pack=None, done_bytes=0,
+               total_bytes=0, current_file="", message="", phase="pack_check")
+    _thread = threading.Thread(target=_chay_goi, args=(Path(source),),
+                               name="offline-pack-installer", daemon=True)
+    _thread.start()
+    return True, ""
+
+
 def start(model_id: str, auto_apply: bool = True, apply_fn=None,
           pack: Optional[str] = None) -> tuple[bool, str]:
     """Nhận việc tải. Trả `(True, "")` nếu đã ném sang thread nền.
@@ -508,7 +583,7 @@ def start(model_id: str, auto_apply: bool = True, apply_fn=None,
         target, args = _chay_pack, (spec, goi, auto_apply, apply_fn)
     else:
         target, args = _chay, (spec, auto_apply, apply_fn)
-    _set_state(pack=pack)
+    _set_state(task="model", pack=pack)
     _thread = threading.Thread(target=target, args=args, name="model-downloader", daemon=True)
     _thread.start()
     return True, ""

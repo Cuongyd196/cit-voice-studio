@@ -181,7 +181,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({
         </ul>
         <p className="mt-3 border-amber-500/30 border-t pt-2 text-muted-foreground text-xs leading-relaxed">
           {t(
-            "Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, Blaze AI, ZeroWeight AI, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích."
+            "Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, Blaze AI, ZeroWeight AI, Bambu Breeze, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích."
           )}
         </p>
       </div>
@@ -194,14 +194,15 @@ export const AboutTab: React.FC<AboutTabProps> = ({
           <strong>VieNeu-TTS</strong> {t("của tác giả")}{" "}
           <strong>{t("Phạm Nguyễn Ngọc Bảo")}</strong>{" "}
           {t("(giọng tiếng Việt). Bản cải tiến")} <strong>VieNeu-TTS d3</strong>{" "}
-          {t("của")} <strong>Blaze AI</strong> {t("và")}{" "}
-          <strong>ZeroTTS</strong> {t("của")} <strong>ZeroWeight AI</strong>{" "}
+          {t("của")} <strong>Blaze AI</strong>, <strong>ZeroTTS</strong>{" "}
+          {t("của")} <strong>ZeroWeight AI</strong> {t("và")}{" "}
+          <strong>Bambu Breeze</strong> {t("của")} <strong>Biubiu82</strong>{" "}
           {t("là mô hình tải thêm tuỳ chọn. Giọng nước ngoài dùng")}{" "}
           <strong>Supertonic 3</strong> {t("của")}{" "}
           <strong>Supertone Inc.</strong> {t("và")} <strong>Kokoro-82M</strong>{" "}
           {t("của")} <strong>hexgrad</strong>
           {t(
-            ", tải riêng khi bạn chọn. Ứng dụng độc lập, không phải sản phẩm chính thức của VieNeu-TTS, Blaze AI, ZeroWeight AI, Supertone hay Kokoro."
+            ", tải riêng khi bạn chọn. Ứng dụng độc lập, không phải sản phẩm chính thức của VieNeu-TTS, Blaze AI, ZeroWeight AI, Bambu Breeze, Supertone hay Kokoro."
           )}
         </p>
 
@@ -299,6 +300,31 @@ export const AboutTab: React.FC<AboutTabProps> = ({
 
           <div className="flex flex-wrap items-baseline gap-2 text-xs">
             <span className="w-28 shrink-0 text-muted-foreground">
+              Bambu Breeze
+            </span>
+            <a
+              className="inline-flex items-center gap-1 font-bold text-brand-600 hover:underline dark:text-brand-400"
+              href="https://github.com/Biubiu82/bambu-breeze"
+              rel="noreferrer"
+              target="_blank"
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              <span>Biubiu82/bambu-breeze</span>
+              <ExternalLink className="h-3 w-3 opacity-70" />
+            </a>
+            <a
+              className="inline-flex items-center gap-1 font-bold text-amber-600 hover:underline dark:text-amber-400"
+              href="https://huggingface.co/Achilles822/bambu-breeze"
+              rel="noreferrer"
+              target="_blank"
+            >
+              <span>Hugging Face</span>
+              <ExternalLink className="h-3 w-3 opacity-70" />
+            </a>
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-2 text-xs">
+            <span className="w-28 shrink-0 text-muted-foreground">
               Supertonic 3
             </span>
             <a
@@ -352,7 +378,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({
             + NOTICE di kem bo cai), khong buoc hien thi day du trong giao dien. */}
         <p className="border-border/50 border-t pt-1 text-[12px] text-muted-foreground">
           {t(
-            "Ứng dụng: mã nguồn mở, Apache 2.0 · VieNeu-TTS: Apache 2.0 · VieNeu d3 (Blaze AI): Apache 2.0, phân phối lại với sự cho phép của tác giả · ZeroTTS (ZeroWeight AI): MIT · Supertonic 3: OpenRAIL-M (cấm mạo danh, lừa đảo, đăng nội dung AI không ghi rõ) · Kokoro-82M: Apache 2.0 (bộ tách âm tải thêm có phần GPL-3.0, không nằm trong bộ cài)."
+            "Ứng dụng: mã nguồn mở, Apache 2.0 · VieNeu-TTS: Apache 2.0 · VieNeu d3 (Blaze AI): Apache 2.0, phân phối lại với sự cho phép của tác giả · ZeroTTS (ZeroWeight AI): MIT · Bambu Breeze (Biubiu82): Apache 2.0 · Supertonic 3: OpenRAIL-M (cấm mạo danh, lừa đảo, đăng nội dung AI không ghi rõ) · Kokoro-82M: Apache 2.0 (bộ tách âm tải thêm có phần GPL-3.0, không nằm trong bộ cài)."
           )}
         </p>
       </div>

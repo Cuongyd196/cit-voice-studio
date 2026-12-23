@@ -20,6 +20,8 @@ It uses third-party voice models:
   Vietnamese, downloaded only when you choose it;
 - **ZeroTTS** (ZeroWeight AI, MIT license) for more Vietnamese voices, downloaded only
   when you choose it;
+- **Bambu Breeze** (Biubiu82, Apache-2.0 license) for more Vietnamese voices, downloaded
+  only when you choose it;
 - **Supertonic 3** (Supertone Inc., OpenRAIL-M license) for other languages, downloaded
   only when you choose it;
 - **Kokoro-82M** (hexgrad, Apache-2.0 license) for native voices in other languages,

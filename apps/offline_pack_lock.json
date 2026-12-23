@@ -1,0 +1,1328 @@
+[
+  {
+    "kind": "gpu",
+    "id": "gpu-cu128-torch2.8.0-py3.12-win-x64",
+    "platform": "win32-amd64",
+    "runtime": "3.12",
+    "python_version": "3.12.16",
+    "files": [
+      {
+        "path": "cpython-3.12.16+20261026-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.12.16%2B20261026-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+        "size": 22014416,
+        "sha256": "1f2ab53880fc67ea323398c6388e05af28addc99a8e389209f08a51fdff4b149"
+      },
+      {
+        "path": "certifi-2026.11.20-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+        "size": 127913,
+        "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+      },
+      {
+        "path": "charset_normalizer-3.5.3-cp312-cp312-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/82/78/7913aa5816c1606298274f47caf208efdd4245a0da1e309a13e518cc007b/charset_normalizer-3.5.3-cp312-cp312-win_amd64.whl",
+        "size": 214472,
+        "sha256": "40b2ba91f0851aa864994b3c7022e4d96d09026717e6a72e44410d6fb3a74a13"
+      },
+      {
+        "path": "colorama-0.4.6-py2.py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+        "size": 25335,
+        "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+      },
+      {
+        "path": "filelock-4.2.4-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/e0/1b/5e74289a1878e666bb4b65fe5805a04cafcac2aa5f519ef1ead67ef91c56/filelock-4.2.4-py3-none-any.whl",
+        "size": 162475,
+        "sha256": "301241438c57936ef93f4243a94f2559022268bfcf9b375a9a72eb0f8db8358e"
+      },
+      {
+        "path": "fsspec-2026.9.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl",
+        "size": 221738,
+        "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
+      },
+      {
+        "path": "huggingface_hub-0.36.2-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/a8/af/48ac8483240de756d2438c380746e7130d1c6f75802ef22f3c6d49982787/huggingface_hub-0.36.2-py3-none-any.whl",
+        "size": 566395,
+        "sha256": "48f0c8eac16145dfce371e9d2d7772854a4f591bcb56c9cf548accf531d54270"
+      },
+      {
+        "path": "idna-3.20-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+        "size": 69583,
+        "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+      },
+      {
+        "path": "jinja2-3.1.6-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+        "size": 134899,
+        "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"
+      },
+      {
+        "path": "markupsafe-3.0.3-cp312-cp312-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/aa/5b/bec5aa9bbbb2c946ca2733ef9c4ca91c91b6a24580193e891b5f7dbe8e1e/markupsafe-3.0.3-cp312-cp312-win_amd64.whl",
+        "size": 15105,
+        "sha256": "26a5784ded40c9e318cfc2bdb30fe164bdb8665ded9cd64d500a34fb42067b1c"
+      },
+      {
+        "path": "mpmath-1.3.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl",
+        "size": 536198,
+        "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"
+      },
+      {
+        "path": "networkx-3.7-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl",
+        "size": 2142205,
+        "sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0"
+      },
+      {
+        "path": "numpy-2.5.5-cp312-cp312-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/d1/71/b1ce51834c21020d189332979d38ba7350eb6cd7ca8c8ec424a663b0ca6f/numpy-2.5.5-cp312-cp312-win_amd64.whl",
+        "size": 12580189,
+        "sha256": "919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30"
+      },
+      {
+        "path": "packaging-26.4-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+        "size": 140049,
+        "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+      },
+      {
+        "path": "pyyaml-6.0.4-cp312-cp312-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/a3/95/307a6ceafbad9a08300743d19329c31726224e583e05c4fe5358522ba283/pyyaml-6.0.4-cp312-cp312-win_amd64.whl",
+        "size": 154452,
+        "sha256": "131d11bd9b60d705a6388366d77ed67850995a4d2be85fe149785a257c17e531"
+      },
+      {
+        "path": "regex-2026.11.24-cp312-cp312-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/99/59/108649b133bdefd33e0e53a3dd3a8e9ee5153c86bbc418334b25f40532b8/regex-2026.11.24-cp312-cp312-win_amd64.whl",
+        "size": 280826,
+        "sha256": "4ee28b825b3544872b1c42914709a45ddd378154c7e58df1cf8a732134e315b2"
+      },
+      {
+        "path": "requests-2.34.2-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl",
+        "size": 73075,
+        "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+      },
+      {
+        "path": "safetensors-0.8.0-cp310-abi3-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/1b/6d/3fba214c1e5e0f69991677ec3bc17023f0421776975e1de0c682dca475e2/safetensors-0.8.0-cp310-abi3-win_amd64.whl",
+        "size": 355540,
+        "sha256": "096ec1a98435df7beb08853bb5aa9081a84f23d0adc67ed1a0a10550f608373f"
+      },
+      {
+        "path": "setuptools-78.1.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/54/21/f43f0a1fa8b06b32812e0975981f4677d28e0f3271601dc88ac5a5b83220/setuptools-78.1.0-py3-none-any.whl",
+        "size": 1256108,
+        "sha256": "3e386e96793c8702ae83d17b853fb93d3e09ef82ec62722e61da5cd22376dcd8"
+      },
+      {
+        "path": "sympy-1.14.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl",
+        "size": 6299353,
+        "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+      },
+      {
+        "path": "tokenizers-0.22.2-cp39-abi3-win_amd64.whl",
+        "url": "https://files.pythonhosted.org/packages/65/71/0670843133a43d43070abeb1949abfdef12a86d490bea9cd9e18e37c5ff7/tokenizers-0.22.2-cp39-abi3-win_amd64.whl",
+        "size": 2747786,
+        "sha256": "c9ea31edff2968b44a88f97d784c2f16dc0729b8b143ed004699ebca91f05c48"
+      },
+      {
+        "path": "torch-2.8.0+cu128-cp312-cp312-win_amd64.whl",
+        "url": "https://download.pytorch.org/whl/cu128/torch-2.8.0%2Bcu128-cp312-cp312-win_amd64.whl",
+        "size": 3461384651,
+        "sha256": "0ad925202387f4e7314302a1b4f8860fa824357f9b1466d7992bf276370ebcff"
+      },
+      {
+        "path": "torchaudio-2.8.0+cu128-cp312-cp312-win_amd64.whl",
+        "url": "https://download.pytorch.org/whl/cu128/torchaudio-2.8.0%2Bcu128-cp312-cp312-win_amd64.whl",
+        "size": 4673203,
+        "sha256": "cce3a60cd9a97f7360c8f95504ac349311fb7d6b9b826135936764f4de5f782d"
+      },
+      {
+        "path": "tqdm-4.70.1-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl",
+        "size": 80199,
+        "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"
+      },
+      {
+        "path": "transformers-4.57.6-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/03/b8/e484ef633af3887baeeb4b6ad12743363af7cce68ae51e938e00aaa0529d/transformers-4.57.6-py3-none-any.whl",
+        "size": 11993498,
+        "sha256": "4c9e9de11333ddfe5114bc872c9f370509198acf0b87a832a0ab9458e2bd0550"
+      },
+      {
+        "path": "typing_extensions-4.16.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "size": 45571,
+        "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+      },
+      {
+        "path": "urllib3-2.8.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+        "size": 135717,
+        "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "vieneu-gpu",
+    "model_id": "VieNeu-TTS-v3-Turbo (GPU)",
+    "repos": {
+      "models--pnnbao-ump--VieNeu-TTS-v3-Turbo": {
+        "repo": "pnnbao-ump/VieNeu-TTS-v3-Turbo",
+        "sha": "b5daee790bf7f94da74232259b4d8388dd2b80a7",
+        "pinned": false
+      },
+      "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano": {
+        "repo": "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano",
+        "sha": "6aa02b01e445cc585582cf0ba480bc3ea6c8dd68",
+        "pinned": false
+      }
+    },
+    "files": [
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/__init__.py",
+        "size": 52,
+        "sha256": "ed0b4910a5e53b1dfc3234cfcf96e2c6890d339f9134a3dfed8481d01b3768fd",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/__init__.py"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/config.json",
+        "size": 7385,
+        "sha256": "b38892f8ba00efc18af2ad9eca999c7603f871548c2e7f99258cb1cefc70ee06",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/config.json"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/configuration_moss_audio_tokenizer.py",
+        "size": 19249,
+        "sha256": "b2d67dc4581e70f4b69b2d7eccefe32581d0c5192fe4d97fe1830e94a255b8aa",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/configuration_moss_audio_tokenizer.py"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/model-00001-of-00001.safetensors",
+        "size": 87922568,
+        "sha256": "34d9880d805eecb21bde975202b1c256dbd0eb98c8680b9d3aeffd2bc6ac2f67",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/model-00001-of-00001.safetensors"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/model.safetensors.index.json",
+        "size": 34346,
+        "sha256": "2bf639e2c37c8502b1d0d92bf616b8108cb9975d42f587487a103682575b1d6d",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/model.safetensors.index.json"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/modeling_moss_audio_tokenizer.py",
+        "size": 138814,
+        "sha256": "b14af7c188944da5101adbd4aaa9c3617d66b83507f0efbd6eb416381a105930",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/modeling_moss_audio_tokenizer.py"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/LICENSE",
+        "size": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/LICENSE"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/config.json",
+        "size": 1553,
+        "sha256": "eee8e032cb936a60312f594a8156c086173a9c0255a545bd11a448f22a7c77ae",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/config.json"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/denoiser.onnx",
+        "size": 42661414,
+        "sha256": "b7621953291cfe05e695a9c0ff4255aa2f93239fc17c26627e18b7b6b8f72f0b",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/denoiser.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx/vieneu_acoustic_cached.onnx",
+        "size": 14305779,
+        "sha256": "df1995fea3831125e68f36491f0011e8975477446b3901a5d05b2d0bbf502132",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx/vieneu_acoustic_cached.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx/vieneu_decode_step.onnx",
+        "size": 306134,
+        "sha256": "bedc379cea61ea5d616312750d95ad3924e055856662d19187a889a5edc24ceb",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx/vieneu_decode_step.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx/vieneu_prefill.onnx",
+        "size": 324499,
+        "sha256": "27f8b064f6b57b5448e95d095f1959588c005d614678045c2b97ecccf3b7a0f7",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx/vieneu_prefill.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_int8/vieneu_acoustic_cached.onnx",
+        "size": 7207223,
+        "sha256": "f631e3387c788c3d8b9a5ac5df94952af5bc4c4d1049ff8a751e76a246fff2d4",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/vieneu_acoustic_cached.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_int8/vieneu_decode_step.onnx",
+        "size": 1062040,
+        "sha256": "2c5b30bd8ccb751c58d651f44c074df10c4113efd08719adaa8e3dec6a6ce2ca",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/vieneu_decode_step.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_int8/vieneu_prefill.onnx",
+        "size": 1090823,
+        "sha256": "c6a80dabf67c820de798f8deb7d4e0f37d81b5d76e33fbe20ab5a67f2d371f4e",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/vieneu_prefill.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/vieneu_acoustic_cached.onnx",
+        "size": 7207223,
+        "sha256": "f631e3387c788c3d8b9a5ac5df94952af5bc4c4d1049ff8a751e76a246fff2d4",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/vieneu_acoustic_cached.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/vieneu_decode_step.onnx",
+        "size": 306134,
+        "sha256": "bedc379cea61ea5d616312750d95ad3924e055856662d19187a889a5edc24ceb",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/vieneu_decode_step.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/vieneu_prefill.onnx",
+        "size": 324499,
+        "sha256": "27f8b064f6b57b5448e95d095f1959588c005d614678045c2b97ecccf3b7a0f7",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/vieneu_prefill.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/speaker_encoder.onnx",
+        "size": 28303423,
+        "sha256": "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/speaker_encoder.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/update/config.json",
+        "size": 2152,
+        "sha256": "a9f8d9c4b4736448ab355d1a98cfe48f5e39aecf2916c37b0806c228612e9a2d",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/update/config.json"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/update/model.safetensors",
+        "size": 247974928,
+        "sha256": "119003a9e121760d1c3b9b50bd675bfde8d5f3de2b12641cf97a17d3883a5da7",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/update/model.safetensors"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/update/special_tokens_map.json",
+        "size": 1108,
+        "sha256": "e7ad7c838b1e3c669a85e7caf940c01267e4d2448c99a14228e6d1708d7e99e6",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/update/special_tokens_map.json"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/update/tokenizer.json",
+        "size": 22320,
+        "sha256": "6cc6bcbe380b8c37bd9f2514e37c5dfa3e00e122c6e3125dae5c4afe48e39158",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/update/tokenizer.json"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/update/tokenizer_config.json",
+        "size": 8617,
+        "sha256": "92275a9c86820184aef42a27439b1aab4605d96a694a1cc6e23970c6152c3fa6",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/update/tokenizer_config.json"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "vieneu-fp32",
+    "model_id": "VieNeu-TTS-v3-Turbo (fp32)",
+    "repos": {
+      "models--pnnbao-ump--VieNeu-TTS-v3-Turbo": {
+        "repo": "pnnbao-ump/VieNeu-TTS-v3-Turbo",
+        "sha": "b5daee790bf7f94da74232259b4d8388dd2b80a7",
+        "pinned": false
+      },
+      "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX": {
+        "repo": "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX",
+        "sha": "ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae",
+        "pinned": false
+      }
+    },
+    "files": [
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/codec_browser_onnx_meta.json",
+        "size": 17036,
+        "sha256": "3e291c883bb7d11ff2fe8e964e3e495519760358859f35c951254c7741592731",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/codec_browser_onnx_meta.json"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_decode_full.onnx",
+        "size": 681902,
+        "sha256": "0fbbafe3fd4afa2a019af5c5ced204af6e2d1db044fa40f021525d2aee95b4ac",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_full.onnx"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_decode_shared.data",
+        "size": 44198912,
+        "sha256": "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_shared.data"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_decode_step.onnx",
+        "size": 351400,
+        "sha256": "9527c86a29e1837edec1f74db57d5eeaadb3a715af3382703566460afed25855",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_step.onnx"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_encode.data",
+        "size": 44507136,
+        "sha256": "aa751265b2bab2887eac224484546b194875aa7494b607115439b3dc6b228a2c",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.data"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_encode.onnx",
+        "size": 815775,
+        "sha256": "eadea4a645abdcf98714c7aead122ee2ce7da6e080f9f80b977cd1ca8e19473a",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/LICENSE",
+        "size": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/LICENSE"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/config.json",
+        "size": 1553,
+        "sha256": "eee8e032cb936a60312f594a8156c086173a9c0255a545bd11a448f22a7c77ae",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/config.json"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/denoiser.onnx",
+        "size": 42661414,
+        "sha256": "b7621953291cfe05e695a9c0ff4255aa2f93239fc17c26627e18b7b6b8f72f0b",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/denoiser.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/config.json",
+        "size": 2152,
+        "sha256": "17d89d414ee302a82db7b330bf57b4cdf8541569392119c81f552178cafcb79b",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/config.json"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/tokenizer.json",
+        "size": 22320,
+        "sha256": "6cc6bcbe380b8c37bd9f2514e37c5dfa3e00e122c6e3125dae5c4afe48e39158",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/tokenizer.json"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/vieneu_acoustic_cached.onnx",
+        "size": 7207223,
+        "sha256": "f631e3387c788c3d8b9a5ac5df94952af5bc4c4d1049ff8a751e76a246fff2d4",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/vieneu_acoustic_cached.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/vieneu_backbone_shared.data",
+        "size": 415319040,
+        "sha256": "c7c072193db33d0542457e2612c7272c44c4279d1cafaf0aa4c379964911db2f",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/vieneu_backbone_shared.data"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/vieneu_decode_step.onnx",
+        "size": 306134,
+        "sha256": "bedc379cea61ea5d616312750d95ad3924e055856662d19187a889a5edc24ceb",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/vieneu_decode_step.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/vieneu_prefill.onnx",
+        "size": 324499,
+        "sha256": "27f8b064f6b57b5448e95d095f1959588c005d614678045c2b97ecccf3b7a0f7",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/vieneu_prefill.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/onnx_update/vieneu_v3_heads.npz",
+        "size": 52219622,
+        "sha256": "fb22484baa424bbb775133a6e5f0d00d6299b2b256fbe3312a864b85b9aed01e",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_update/vieneu_v3_heads.npz"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Turbo/speaker_encoder.onnx",
+        "size": 28303423,
+        "sha256": "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/speaker_encoder.onnx"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "d3-cpu",
+    "model_id": "VieNeu-TTS-v3-Turbo d3 (fp32)",
+    "repos": {
+      "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3": {
+        "repo": "cuongyd196/VieNeu-TTS-v3-Turbo-d3",
+        "sha": "f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4",
+        "pinned": false
+      },
+      "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX": {
+        "repo": "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX",
+        "sha": "ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae",
+        "pinned": false
+      }
+    },
+    "files": [
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/codec_browser_onnx_meta.json",
+        "size": 17036,
+        "sha256": "3e291c883bb7d11ff2fe8e964e3e495519760358859f35c951254c7741592731",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/codec_browser_onnx_meta.json"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_decode_full.onnx",
+        "size": 681902,
+        "sha256": "0fbbafe3fd4afa2a019af5c5ced204af6e2d1db044fa40f021525d2aee95b4ac",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_full.onnx"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_decode_shared.data",
+        "size": 44198912,
+        "sha256": "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_shared.data"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_decode_step.onnx",
+        "size": 351400,
+        "sha256": "9527c86a29e1837edec1f74db57d5eeaadb3a715af3382703566460afed25855",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_step.onnx"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_encode.data",
+        "size": 44507136,
+        "sha256": "aa751265b2bab2887eac224484546b194875aa7494b607115439b3dc6b228a2c",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.data"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_encode.onnx",
+        "size": 815775,
+        "sha256": "eadea4a645abdcf98714c7aead122ee2ce7da6e080f9f80b977cd1ca8e19473a",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/LICENSE",
+        "size": 11558,
+        "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/LICENSE"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/config.json",
+        "size": 1553,
+        "sha256": "eee8e032cb936a60312f594a8156c086173a9c0255a545bd11a448f22a7c77ae",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/config.json"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/denoiser.onnx",
+        "size": 42661414,
+        "sha256": "b7621953291cfe05e695a9c0ff4255aa2f93239fc17c26627e18b7b6b8f72f0b",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/denoiser.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/config.json",
+        "size": 2152,
+        "sha256": "17d89d414ee302a82db7b330bf57b4cdf8541569392119c81f552178cafcb79b",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/config.json"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/tokenizer.json",
+        "size": 22320,
+        "sha256": "6cc6bcbe380b8c37bd9f2514e37c5dfa3e00e122c6e3125dae5c4afe48e39158",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/tokenizer.json"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/vieneu_acoustic_cached.onnx",
+        "size": 7207223,
+        "sha256": "3a66ebb6ba1f61c46ea58ba332b732b94a3047abbe78b0d25a03ac761d83a5ea",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/vieneu_acoustic_cached.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/vieneu_backbone_shared.data",
+        "size": 415319040,
+        "sha256": "7fbba1180b60474e44d7eccc7707ba81b1d1aeb205665a7abc9dd96afd90600d",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/vieneu_backbone_shared.data"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/vieneu_decode_step.onnx",
+        "size": 306134,
+        "sha256": "bedc379cea61ea5d616312750d95ad3924e055856662d19187a889a5edc24ceb",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/vieneu_decode_step.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/vieneu_prefill.onnx",
+        "size": 324499,
+        "sha256": "27f8b064f6b57b5448e95d095f1959588c005d614678045c2b97ecccf3b7a0f7",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/vieneu_prefill.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/vieneu_v3_heads.npz",
+        "size": 52219622,
+        "sha256": "fb22484baa424bbb775133a6e5f0d00d6299b2b256fbe3312a864b85b9aed01e",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/vieneu_v3_heads.npz"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/speaker_encoder.onnx",
+        "size": 28303423,
+        "sha256": "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/speaker_encoder.onnx"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "d3-gpu",
+    "model_id": "VieNeu-TTS-v3-Turbo d3 (GPU)",
+    "repos": {
+      "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3": {
+        "repo": "cuongyd196/VieNeu-TTS-v3-Turbo-d3",
+        "sha": "f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4",
+        "pinned": false
+      },
+      "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano": {
+        "repo": "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano",
+        "sha": "6aa02b01e445cc585582cf0ba480bc3ea6c8dd68",
+        "pinned": false
+      }
+    },
+    "files": [
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/__init__.py",
+        "size": 52,
+        "sha256": "ed0b4910a5e53b1dfc3234cfcf96e2c6890d339f9134a3dfed8481d01b3768fd",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/__init__.py"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/config.json",
+        "size": 7385,
+        "sha256": "b38892f8ba00efc18af2ad9eca999c7603f871548c2e7f99258cb1cefc70ee06",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/config.json"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/configuration_moss_audio_tokenizer.py",
+        "size": 19249,
+        "sha256": "b2d67dc4581e70f4b69b2d7eccefe32581d0c5192fe4d97fe1830e94a255b8aa",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/configuration_moss_audio_tokenizer.py"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/model-00001-of-00001.safetensors",
+        "size": 87922568,
+        "sha256": "34d9880d805eecb21bde975202b1c256dbd0eb98c8680b9d3aeffd2bc6ac2f67",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/model-00001-of-00001.safetensors"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/model.safetensors.index.json",
+        "size": 34346,
+        "sha256": "2bf639e2c37c8502b1d0d92bf616b8108cb9975d42f587487a103682575b1d6d",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/model.safetensors.index.json"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano/modeling_moss_audio_tokenizer.py",
+        "size": 138814,
+        "sha256": "b14af7c188944da5101adbd4aaa9c3617d66b83507f0efbd6eb416381a105930",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano/resolve/6aa02b01e445cc585582cf0ba480bc3ea6c8dd68/modeling_moss_audio_tokenizer.py"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/LICENSE",
+        "size": 11558,
+        "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/LICENSE"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/config.json",
+        "size": 1553,
+        "sha256": "eee8e032cb936a60312f594a8156c086173a9c0255a545bd11a448f22a7c77ae",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/config.json"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/denoiser.onnx",
+        "size": 42661414,
+        "sha256": "b7621953291cfe05e695a9c0ff4255aa2f93239fc17c26627e18b7b6b8f72f0b",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/denoiser.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/vieneu_acoustic_cached.onnx",
+        "size": 7207223,
+        "sha256": "3a66ebb6ba1f61c46ea58ba332b732b94a3047abbe78b0d25a03ac761d83a5ea",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/vieneu_acoustic_cached.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/vieneu_decode_step.onnx",
+        "size": 306134,
+        "sha256": "bedc379cea61ea5d616312750d95ad3924e055856662d19187a889a5edc24ceb",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/vieneu_decode_step.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/onnx_update/vieneu_prefill.onnx",
+        "size": 324499,
+        "sha256": "27f8b064f6b57b5448e95d095f1959588c005d614678045c2b97ecccf3b7a0f7",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/onnx_update/vieneu_prefill.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/speaker_encoder.onnx",
+        "size": 28303423,
+        "sha256": "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/speaker_encoder.onnx"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/update/config.json",
+        "size": 2152,
+        "sha256": "df29a6dfe87058607a124f6a8769e174f743fb676ded737889eec5de55bbbf0d",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/update/config.json"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/update/model.safetensors",
+        "size": 495930160,
+        "sha256": "4c18863ed0e9a51f83d54b31d45ab9071dd3b77a20343201d8ab87c84e7aa26a",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/update/model.safetensors"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/update/special_tokens_map.json",
+        "size": 1108,
+        "sha256": "e7ad7c838b1e3c669a85e7caf940c01267e4d2448c99a14228e6d1708d7e99e6",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/update/special_tokens_map.json"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/update/tokenizer.json",
+        "size": 22320,
+        "sha256": "6cc6bcbe380b8c37bd9f2514e37c5dfa3e00e122c6e3125dae5c4afe48e39158",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/update/tokenizer.json"
+      },
+      {
+        "path": "models--cuongyd196--VieNeu-TTS-v3-Turbo-d3/update/tokenizer_config.json",
+        "size": 8617,
+        "sha256": "92275a9c86820184aef42a27439b1aab4605d96a694a1cc6e23970c6152c3fa6",
+        "url": "https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3/resolve/f4054dc4db4d3fe9a0e3451ac113e96bdc7ae5f4/update/tokenizer_config.json"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "zerotts",
+    "model_id": "ZeroTTS (int8)",
+    "repos": {
+      "models--cuongyd196--ZeroTTS-int8": {
+        "repo": "cuongyd196/ZeroTTS-int8",
+        "sha": "6859efd3f14ad759bb1048b9fb5f9c4fea70b113",
+        "pinned": true
+      },
+      "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX": {
+        "repo": "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX",
+        "sha": "ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae",
+        "pinned": false
+      }
+    },
+    "files": [
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/codec_browser_onnx_meta.json",
+        "size": 17036,
+        "sha256": "3e291c883bb7d11ff2fe8e964e3e495519760358859f35c951254c7741592731",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/codec_browser_onnx_meta.json"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_decode_shared.data",
+        "size": 44198912,
+        "sha256": "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_shared.data"
+      },
+      {
+        "path": "models--OpenMOSS-Team--MOSS-Audio-Tokenizer-Nano-ONNX/moss_audio_tokenizer_decode_step.onnx",
+        "size": 351400,
+        "sha256": "9527c86a29e1837edec1f74db57d5eeaadb3a715af3382703566460afed25855",
+        "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_step.onnx"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/LICENSE",
+        "size": 1091,
+        "sha256": "1b7a4bb52d63c40e935f60bb9fa28b494f7b9498fc12068266b993d7e4cf7749",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/LICENSE"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/README.md",
+        "size": 1766,
+        "sha256": "32202ea912c5793d2c5713b703975b378cad309d19112bbbb08c8e771b710305",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/README.md"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/config.json",
+        "size": 378,
+        "sha256": "3676da6a9f4dba7a8f2d106d5c1fb02c491391dc19c91dae893133a7e219d666",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/config.json"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/onnx/local_frame_decode.onnx",
+        "size": 83087317,
+        "sha256": "0348d1b75d9e3383b27af5b4e9772dedc03a60bcc3f029c8df88505352710340",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/onnx/local_frame_decode.onnx"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/onnx/prefix_step.onnx",
+        "size": 125373723,
+        "sha256": "b15b9abccf6226eef5b41d6effee2e4ca36155d63b883a149021da1bd6c8e48f",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/onnx/prefix_step.onnx"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/onnx/text_encoder.onnx",
+        "size": 100154855,
+        "sha256": "6bb80d08a436f451f57d3500e0586ba4fd2d2651097dcde5e59ca900272ccf1f",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/onnx/text_encoder.onnx"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/tokenizer.json",
+        "size": 191542,
+        "sha256": "4fd646e8a1fd6694cb9c876c914a516ef8dd84b4f84db2605be1a7388885ae91",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/tokenizer.json"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/baotrang/voice.npz",
+        "size": 31262,
+        "sha256": "abbc5807cc4767e7c62cc59f7b7cd04b4b7e0dba176086447a0c114578cf695a",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/baotrang/voice.npz"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/giahuy/voice.npz",
+        "size": 31262,
+        "sha256": "3979a8369000eaaee1130801c1cacdadddc12e8d9a4a604be7430c4bcc6df32e",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/giahuy/voice.npz"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/hamy/voice.npz",
+        "size": 31262,
+        "sha256": "a864c127386f74976154c840875f6ad615d74c377768bc6edcb75e3278f228b7",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/hamy/voice.npz"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/huuduc/voice.npz",
+        "size": 31262,
+        "sha256": "d7a6370180263093eb9dd009661ba24b5309f0ba94ec18d8ff2323c80616a7eb",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/huuduc/voice.npz"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/index.json",
+        "size": 3348,
+        "sha256": "13637f10cb361ee90d67ef0932126e8bf835b4b1ee6e038b9a769d62284456db",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/index.json"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/kimoanh/voice.npz",
+        "size": 31262,
+        "sha256": "0aee413f25eae30123f930bd525d31a3b5a20c0803b4899305c2ff4a69466946",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/kimoanh/voice.npz"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/maichi/voice.npz",
+        "size": 31222,
+        "sha256": "d49e0a406d3a005e95f0a19476426973946c4a97e0087eefd638de222913ae3c",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/maichi/voice.npz"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/quangminh/voice.npz",
+        "size": 31262,
+        "sha256": "4d2acb18f831ade23ed2d02e7b749fa745c95e9ee305795c5ddeb75f93d35fdb",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/quangminh/voice.npz"
+      },
+      {
+        "path": "models--cuongyd196--ZeroTTS-int8/voices/tiendat/voice.npz",
+        "size": 31262,
+        "sha256": "a076fe7b938ad057652ffc4614678395edad90ab5cdc74546f3977636de15d0a",
+        "url": "https://huggingface.co/cuongyd196/ZeroTTS-int8/resolve/6859efd3f14ad759bb1048b9fb5f9c4fea70b113/voices/tiendat/voice.npz"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "bambu",
+    "model_id": "Bambu Breeze",
+    "repos": {
+      "models--Achilles822--bambu-breeze": {
+        "repo": "Achilles822/bambu-breeze",
+        "sha": "53ef1c1b81d01ba277741dbb8bfc3ab4ab722548",
+        "pinned": true
+      }
+    },
+    "files": [
+      {
+        "path": "models--Achilles822--bambu-breeze/README.md",
+        "size": 13544,
+        "sha256": "fc5955e96f6a6cd3653f6756a5357eb473677016f55235255d9048a11480cbe3",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/README.md"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/onnx/bambu_bert.onnx",
+        "size": 23083902,
+        "sha256": "3ff4915c23214f70a25fdf16f0f14ea0c0f2049510ea9cda80788dcf68f4d009",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/onnx/bambu_bert.onnx"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/onnx/bambu_synth.onnx",
+        "size": 302127276,
+        "sha256": "5150e76b5edaa0f5971c63276b802137078302e81c31f65ee3e88e09c132e09c",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/onnx/bambu_synth.onnx"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam10_bac.npy",
+        "size": 1152,
+        "sha256": "10decd7dd1c7dd416f067026a87fcc886749c3cc6a267c5e65a9294df6c0b054",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam10_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam1_bac.npy",
+        "size": 1152,
+        "sha256": "f46bdd1dfd339eb05e7db3cc0f9e0dc8f40a7e1067b7f32193966687c0aa9d80",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam2_bac.npy",
+        "size": 1152,
+        "sha256": "1435a154b1d2ee535614f51a31e392a5b9f1888c7bd285e183b8590a2ce4959f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam4_bac.npy",
+        "size": 1152,
+        "sha256": "a446fdbae96b63ed6d0ce3d248995abc8806aedc8b4cc2c83f265bd92df4692f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam7_nam.npy",
+        "size": 1152,
+        "sha256": "19da4b82d6b290b7612bb4746539d9f571dcb05af102b85f200c1081bd0aa405",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam7_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam8_nam.npy",
+        "size": 1152,
+        "sha256": "88f7b2a6655ffdf5d60fbc1513d088b0be7bebe2c822ccff3f6a679c3d3acee6",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam8_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu1_bac.npy",
+        "size": 1152,
+        "sha256": "d0d3d87ae8713fcf08f4c0941e1c57911f45da90bb939d4eb26cc99506afca52",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu2_bac.npy",
+        "size": 1152,
+        "sha256": "1248e0013810582de9f5ae4bce8133a029e70391769146746e8f2f174b098795",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu4_bac.npy",
+        "size": 1152,
+        "sha256": "e61c18d1b9f93901e03c991426b98407e1c49faac7e12d95c6f4389b4ce6aaed",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu6_nam.npy",
+        "size": 1152,
+        "sha256": "11bcd76c84e83b0018bdc573fa5c81796f9f1b01c9619ff303f66639480cb2af",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu6_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/voices.json",
+        "size": 1212,
+        "sha256": "17859400a579b2ed0df0428bbdc742365150e0ca6a494aba014423de5d8beaee",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/voices.json"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "bambu-gpu",
+    "model_id": "Bambu Breeze (GPU fp16)",
+    "repos": {
+      "models--Achilles822--bambu-breeze": {
+        "repo": "Achilles822/bambu-breeze",
+        "sha": "53ef1c1b81d01ba277741dbb8bfc3ab4ab722548",
+        "pinned": true
+      }
+    },
+    "files": [
+      {
+        "path": "models--Achilles822--bambu-breeze/README.md",
+        "size": 13544,
+        "sha256": "fc5955e96f6a6cd3653f6756a5357eb473677016f55235255d9048a11480cbe3",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/README.md"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam10_bac.npy",
+        "size": 1152,
+        "sha256": "10decd7dd1c7dd416f067026a87fcc886749c3cc6a267c5e65a9294df6c0b054",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam10_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam1_bac.npy",
+        "size": 1152,
+        "sha256": "f46bdd1dfd339eb05e7db3cc0f9e0dc8f40a7e1067b7f32193966687c0aa9d80",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam2_bac.npy",
+        "size": 1152,
+        "sha256": "1435a154b1d2ee535614f51a31e392a5b9f1888c7bd285e183b8590a2ce4959f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam4_bac.npy",
+        "size": 1152,
+        "sha256": "a446fdbae96b63ed6d0ce3d248995abc8806aedc8b4cc2c83f265bd92df4692f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam7_nam.npy",
+        "size": 1152,
+        "sha256": "19da4b82d6b290b7612bb4746539d9f571dcb05af102b85f200c1081bd0aa405",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam7_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam8_nam.npy",
+        "size": 1152,
+        "sha256": "88f7b2a6655ffdf5d60fbc1513d088b0be7bebe2c822ccff3f6a679c3d3acee6",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam8_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu1_bac.npy",
+        "size": 1152,
+        "sha256": "d0d3d87ae8713fcf08f4c0941e1c57911f45da90bb939d4eb26cc99506afca52",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu2_bac.npy",
+        "size": 1152,
+        "sha256": "1248e0013810582de9f5ae4bce8133a029e70391769146746e8f2f174b098795",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu4_bac.npy",
+        "size": 1152,
+        "sha256": "e61c18d1b9f93901e03c991426b98407e1c49faac7e12d95c6f4389b4ce6aaed",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu6_nam.npy",
+        "size": 1152,
+        "sha256": "11bcd76c84e83b0018bdc573fa5c81796f9f1b01c9619ff303f66639480cb2af",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu6_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/voices.json",
+        "size": 1212,
+        "sha256": "17859400a579b2ed0df0428bbdc742365150e0ca6a494aba014423de5d8beaee",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/voices.json"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/weights/bambu-breeze-v1-fp16.safetensors",
+        "size": 163587972,
+        "sha256": "78c4818c409559af4de774464a5c1e21e4afb2e7309fb04cd2246bd1cdd352bb",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/weights/bambu-breeze-v1-fp16.safetensors"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "bambu-full",
+    "model_id": "Bambu Breeze (GPU)",
+    "repos": {
+      "models--Achilles822--bambu-breeze": {
+        "repo": "Achilles822/bambu-breeze",
+        "sha": "53ef1c1b81d01ba277741dbb8bfc3ab4ab722548",
+        "pinned": true
+      }
+    },
+    "files": [
+      {
+        "path": "models--Achilles822--bambu-breeze/README.md",
+        "size": 13544,
+        "sha256": "fc5955e96f6a6cd3653f6756a5357eb473677016f55235255d9048a11480cbe3",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/README.md"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam10_bac.npy",
+        "size": 1152,
+        "sha256": "10decd7dd1c7dd416f067026a87fcc886749c3cc6a267c5e65a9294df6c0b054",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam10_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam1_bac.npy",
+        "size": 1152,
+        "sha256": "f46bdd1dfd339eb05e7db3cc0f9e0dc8f40a7e1067b7f32193966687c0aa9d80",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam2_bac.npy",
+        "size": 1152,
+        "sha256": "1435a154b1d2ee535614f51a31e392a5b9f1888c7bd285e183b8590a2ce4959f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam4_bac.npy",
+        "size": 1152,
+        "sha256": "a446fdbae96b63ed6d0ce3d248995abc8806aedc8b4cc2c83f265bd92df4692f",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam7_nam.npy",
+        "size": 1152,
+        "sha256": "19da4b82d6b290b7612bb4746539d9f571dcb05af102b85f200c1081bd0aa405",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam7_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nam8_nam.npy",
+        "size": 1152,
+        "sha256": "88f7b2a6655ffdf5d60fbc1513d088b0be7bebe2c822ccff3f6a679c3d3acee6",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nam8_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu1_bac.npy",
+        "size": 1152,
+        "sha256": "d0d3d87ae8713fcf08f4c0941e1c57911f45da90bb939d4eb26cc99506afca52",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu1_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu2_bac.npy",
+        "size": 1152,
+        "sha256": "1248e0013810582de9f5ae4bce8133a029e70391769146746e8f2f174b098795",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu2_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu4_bac.npy",
+        "size": 1152,
+        "sha256": "e61c18d1b9f93901e03c991426b98407e1c49faac7e12d95c6f4389b4ce6aaed",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu4_bac.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/vi_nu6_nam.npy",
+        "size": 1152,
+        "sha256": "11bcd76c84e83b0018bdc573fa5c81796f9f1b01c9619ff303f66639480cb2af",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/vi_nu6_nam.npy"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/voices/voices.json",
+        "size": 1212,
+        "sha256": "17859400a579b2ed0df0428bbdc742365150e0ca6a494aba014423de5d8beaee",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/voices/voices.json"
+      },
+      {
+        "path": "models--Achilles822--bambu-breeze/weights/bambu.pth",
+        "size": 762470783,
+        "sha256": "81d1a7ad7864552559b4f1253f1c20d7d9c77e6bdc9fccf5a514bc4ec6321aa5",
+        "url": "https://huggingface.co/Achilles822/bambu-breeze/resolve/53ef1c1b81d01ba277741dbb8bfc3ab4ab722548/weights/bambu.pth"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "supertonic",
+    "model_id": "Supertonic 3 (31 ng\u00f4n ng\u1eef)",
+    "repos": {
+      "models--supertone-oss-archive--supertonic-3": {
+        "repo": "supertone-oss-archive/supertonic-3",
+        "sha": "aafc6e32416a594460b32413efc49d7fe4ce6d46",
+        "pinned": true
+      }
+    },
+    "files": [
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/LICENSE",
+        "size": 15007,
+        "sha256": "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/LICENSE"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/README.md",
+        "size": 9189,
+        "sha256": "d414e4b085fb9989ebfd2b64f868ff861694022b4bdb805b09e702386dbdc7d5",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/README.md"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/config.json",
+        "size": 174,
+        "sha256": "4099082b107a9d4029849ac76b89eca65e03732660969c2babe5bf308c7357f2",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/config.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/onnx/duration_predictor.onnx",
+        "size": 3700147,
+        "sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/onnx/duration_predictor.onnx"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/onnx/text_encoder.onnx",
+        "size": 36416150,
+        "sha256": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/onnx/text_encoder.onnx"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/onnx/tts.json",
+        "size": 8253,
+        "sha256": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/onnx/tts.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/onnx/unicode_indexer.json",
+        "size": 277676,
+        "sha256": "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/onnx/unicode_indexer.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/onnx/vector_estimator.onnx",
+        "size": 256534781,
+        "sha256": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/onnx/vector_estimator.onnx"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/onnx/vocoder.onnx",
+        "size": 101424195,
+        "sha256": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/onnx/vocoder.onnx"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/F1.json",
+        "size": 292046,
+        "sha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/F1.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/F2.json",
+        "size": 292423,
+        "sha256": "7c722c6a72707b1a77f035d67f0d1351ba187738e06f7683e8c72b1df3477fc6",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/F2.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/F3.json",
+        "size": 290794,
+        "sha256": "12f6ef2573baa2defa1128069cb59f203e3ab67c92af77b42df8a0e3a2f7c6ab",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/F3.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/F4.json",
+        "size": 291808,
+        "sha256": "c2fa764c1225a76dfc3e2c73e8aa4f70d9ee48793860eb34c295fff01c2e032b",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/F4.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/F5.json",
+        "size": 291479,
+        "sha256": "45966e73316415626cf41a7d1c6f3b4c70dbc1ba2bee5c1978ef0ce33244fc8d",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/F5.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/M1.json",
+        "size": 291748,
+        "sha256": "e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/M1.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/M2.json",
+        "size": 292055,
+        "sha256": "b76cbf62bac707c710cf0ae5aba5e31eea1a6339a9734bfae33ab98499534a50",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/M2.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/M3.json",
+        "size": 290198,
+        "sha256": "ea1ac35ccb91b0d7ecad533a2fbd0eec10c91513d8951e3b25fbba99954e159b",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/M3.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/M4.json",
+        "size": 291522,
+        "sha256": "ca8eefad4fcd989c9379032ff3e50738adc547eeb5e221b82593a6d7b3bac303",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/M4.json"
+      },
+      {
+        "path": "models--supertone-oss-archive--supertonic-3/voice_styles/M5.json",
+        "size": 291469,
+        "sha256": "dd22b92740314321f8ae11c5e87f8dd60d060f15dd3a632b5adf77f471f77af2",
+        "url": "https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/voice_styles/M5.json"
+      }
+    ]
+  },
+  {
+    "kind": "model",
+    "id": "vieneu-nano",
+    "model_id": "VieNeu-TTS-v3-Nano (preview)",
+    "repos": {
+      "models--pnnbao-ump--VieNeu-TTS-v3-Nano": {
+        "repo": "pnnbao-ump/VieNeu-TTS-v3-Nano",
+        "sha": "58743fbdfbc6675cfdbe7b6f6d75489660cb16d9",
+        "pinned": false
+      }
+    },
+    "files": [
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/LICENSE",
+        "size": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/LICENSE"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/codec_decoder.onnx",
+        "size": 99319941,
+        "sha256": "b0ab15e7828a39d53679e25b1ba4ba415a61311307202a6323130b9e1cc3029d",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/codec_decoder.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/codec_encoder.onnx",
+        "size": 56419417,
+        "sha256": "195418031f190bf1c72dbfbed8490574754b346769180209a423a96c45caab98",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/codec_encoder.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/config.json",
+        "size": 2927,
+        "sha256": "3762f1716fd8d7a1451ddf2e051c03b0a341e8adda4f1dbd0db0ae9777514e56",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/config.json"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/constants.npz",
+        "size": 53448,
+        "sha256": "7c011938effe41687a9af85107a31a040dfcf0fb3d0f048ec10f4fb65c1a8829",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/constants.npz"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/denoiser.onnx",
+        "size": 42661414,
+        "sha256": "b7621953291cfe05e695a9c0ff4255aa2f93239fc17c26627e18b7b6b8f72f0b",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/denoiser.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/duration_predictor.onnx",
+        "size": 727809,
+        "sha256": "20fd7fa60006d0a48ee82e0451b3f920d2052588c083c756cce669f3947c0a68",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/duration_predictor.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/reference_encoder.onnx",
+        "size": 10778145,
+        "sha256": "6746906bfe857969a2b1b6e9091f1d4a19d9f04af4e187844021272dad4dcd3a",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/reference_encoder.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/speaker_encoder.onnx",
+        "size": 28303423,
+        "sha256": "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/speaker_encoder.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/text_encoder.onnx",
+        "size": 26519943,
+        "sha256": "204f02cccae1f16ccb2d3840f05721a37fe250b82cbd456337a0ccb49615e4bf",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/text_encoder.onnx"
+      },
+      {
+        "path": "models--pnnbao-ump--VieNeu-TTS-v3-Nano/vector_estimator.onnx",
+        "size": 155132418,
+        "sha256": "c6c1d4398ca35d3ad1bd3f0459413d1b975d09e7f2f3a2b4493a7b92bbf6ce93",
+        "url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/resolve/58743fbdfbc6675cfdbe7b6f6d75489660cb16d9/vector_estimator.onnx"
+      }
+    ]
+  }
+]

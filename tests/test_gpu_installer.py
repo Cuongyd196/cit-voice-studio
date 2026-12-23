@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from apps import gpu_installer as gi, model_catalog as mc
+from apps import gpu_installer as gi, model_catalog as mc, offline_pack
 
 
 PATCH = f"{gi._runtime_tag()}.{sys.version_info.micro}"
@@ -48,6 +48,8 @@ def setup_env(monkeypatch, tmp_path):
     venv = tmp_path / "gpu" / gi._runtime_tag()
     monkeypatch.setattr(gi, "gpu_venv_dir", lambda: venv)
     monkeypatch.setattr(gi, "find_uv", lambda: "bundled-uv")
+    # Đường cài thẳng bằng uv (Linux); đường tải theo khoá: test_resumable_download.py.
+    monkeypatch.setattr(offline_pack, "locks", lambda: [])
     monkeypatch.setattr(gi, "activate_gpu_venv", lambda: True)
     monkeypatch.setattr(gi.shutil, "disk_usage", lambda _: SimpleNamespace(free=20 * 1024**3))
     monkeypatch.setattr(gi, "_verify_cuda", Mock(side_effect=[ImportError("torch"), None]))

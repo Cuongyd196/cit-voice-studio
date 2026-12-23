@@ -143,8 +143,8 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 - **Thẻ cảm xúc** chèn ngay trong câu: `[cười]`, `[thở dài]`, `[hắng giọng]`.
 - **Thẻ nghỉ** tạo khoảng lặng dài đúng như ý: `[nghỉ 2s]`, `[nghỉ 500ms]` (tối đa 10 giây mỗi thẻ).
 - **Từ điển phát âm**: tự đặt cách đọc cho từ viết tắt hay tên riêng mà máy đọc sai, ví dụ `KTX` → "ký túc xá", `SGK` → "sách giáo khoa". Mở bằng nút **Từ điển** trên khung soạn thảo; từ điển được lưu lại và dùng cho mọi lần tạo giọng.
-- Từ 1.0.4: **nhập/xuất từ điển bằng file CSV** (mở được bằng Excel, có file mẫu để tải về) và chia trang khi từ điển dài.
-- **Bộ từ điển soạn sẵn** (tuỳ chọn): [tu-dien-viet-tat-va-cong-nghe.csv](docs/tu-dien/tu-dien-viet-tat-va-cong-nghe.csv) gồm 18 từ viết tắt và từ công nghệ hay bị đọc sai (UBND, TP.HCM, CSGT, VNĐ, Zalo, ChatGPT, GB, CPU, PDF…). Tải file về rồi bấm **Từ điển** → **Nhập CSV**; từ đã có sẽ được cập nhật. Sửa cách đọc trong file theo ý mình trước khi nhập cũng được.
+- **Nhập/xuất từ điển bằng file Excel**: có file mẫu kèm hướng dẫn điền (bấm **File mẫu** trong hộp Từ điển); vẫn nhập được file CSV.
+- **Bộ từ có sẵn** (tuỳ chọn): bấm **Từ điển** → **Bộ từ có sẵn** để thêm ngay 18 từ viết tắt và từ công nghệ hay bị đọc sai (UBND, TP.HCM, CSGT, VNĐ, Zalo, ChatGPT, GB, CPU, PDF…). Từ bạn đã tự đặt cách đọc thì giữ nguyên. Bản 1.1.0 trở về trước chưa có nút này: tải [file CSV](docs/tu-dien/tu-dien-viet-tat-va-cong-nghe.csv) rồi bấm **Nhập CSV**.
 
 ### Giọng nước ngoài (mới ở 1.0.3)
 - Tải thêm mô hình **Supertonic 3** (~400 MB) trong **Cài đặt → Mô hình AI** để đọc **31 ngôn ngữ**: Anh, Nhật, Hàn, Pháp, Đức, Tây Ban Nha, Nga, Ả Rập… (chưa có tiếng Trung) với 10 giọng nam nữ.
@@ -179,10 +179,11 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 
 ### Nhân bản giọng nói
 - Chọn **Thu micro** (đọc nội dung bất kỳ bằng giọng tự nhiên khoảng 3–8 giây) hoặc **Nhập file âm thanh** (MP3, WAV hoặc M4A; WAV và M4A có từ 1.0.4) có giọng nói rõ, một người nói, không nhạc nền. Không cần đọc câu cam kết.
-- **Chọn đoạn mẫu** trên dạng sóng: mặc định là 8 giây từ tiếng nói đầu tiên; file dài (hiện 2 phút đầu) thì bấm vào dạng sóng hoặc kéo thanh trượt để chọn đoạn nói rõ nhất, dài 3–15 giây, nghe lại trước khi tạo. Turbo chỉ dùng 8 giây đầu của đoạn chọn.
+- **Chọn đoạn mẫu** trên dạng sóng: app chọn sẵn đoạn nói rõ nhất, khoảng 8 giây; file dài (hiện 2 phút đầu) thì kéo hai mép trên dạng sóng hoặc thanh trượt để chọn đoạn khác, dài 3–15 giây, nghe lại trước khi tạo. Turbo dùng tối đa 8 giây, app tự rút khoảng lặng và cắt ở chỗ ngắt hơi.
 - **Tạo giọng & nghe thử**: tạo xong đọc thử ngay trong tab; không ưng thì bấm **Bỏ giọng này** để xoá (cùng cam kết) rồi chọn lại đoạn mẫu, không phải sang danh sách giọng để xoá.
 - Chỉ dùng giọng của bạn hoặc giọng đã được chủ giọng cho phép nhân bản và sử dụng. Phải xác nhận quyền sử dụng trước khi lưu; đây là cam kết, không phải xác minh danh tính.
 - Giọng và cam kết lưu trên máy, xoá cùng nhau; không gửi về tác giả, không tự sao chép file âm thanh gốc. Cả micro và file âm thanh không cần bộ nhận dạng câu đồng ý.
+- Chọn micro để thu. App tự tìm đoạn nói rõ nhất trong bản thu hoặc file (tối đa 2 phút đầu), tránh chỗ ồn, nhạc và vỡ tiếng; muốn đoạn khác thì kéo hai mép trên dạng sóng.
 - Lưu giọng đã nhân bản để dùng lại, và xoá khi không cần nữa.
 
 ### Hội thoại / Podcast
@@ -206,12 +207,14 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 
 1. Trong tab **Đọc văn bản**, mở **Tuỳ chọn nâng cao**, bật **Cho phép sửa từng câu** rồi tạo giọng như bình thường.
 2. Mở **Bản đã tạo**, bấm nút **Sửa từng câu** ở bài đó.
-3. Tìm câu bị sai, bấm **Sửa chữ** để đổi chữ rồi **Đọc lại**, hoặc bấm **Tạo lại** để lấy một cách đọc khác.
-4. Nghe bản mới. Ưng thì bấm **Dùng bản này**, không thì **Giữ bản cũ**. File audio và phụ đề .srt (nếu có) được cập nhật theo.
+3. Bấm **Nghe từ đầu** để nghe lần lượt, câu đang đọc được tô sáng. Muốn nghe riêng từng câu thì tắt **Tự phát câu tiếp theo**.
+4. Gặp câu bị sai, bấm **Sửa chữ** để đổi chữ rồi **Đọc lại**, hoặc bấm **Tạo lại** để lấy một cách đọc khác.
+5. Nghe bản mới. Ưng thì bấm **Dùng bản này**, không thì **Giữ bản cũ**. File audio và phụ đề .srt (nếu có) được cập nhật theo.
 
 - Phải bật **trước khi tạo**; bài tạo lúc tắt công tắc thì không sửa từng câu được.
 - Khi bật, ứng dụng đọc từng câu rồi ghép lại nên nhịp đọc có thể hơi khác. Khi tắt (mặc định), cách đọc như các bản trước.
-- Cần dùng đúng mô hình đã tạo bài đó. Bấm **Dùng bản này** rồi thì không quay lại bản cũ được.
+- Cần dùng đúng mô hình đã tạo bài đó. Lỡ bấm **Dùng bản này** thì bấm **Hoàn tác** ở câu đó để lấy lại bản cũ (giữ được khoảng 1 ngày).
+- Phím tắt: **Space** phát/dừng, **↑ ↓** chuyển câu, **R** tạo lại, **E** sửa chữ, **Enter** dùng bản mới.
 - Giọng Kokoro đọc lần nào cũng như nhau nên không có nút **Tạo lại**, chỉ sửa chữ.
 
 ### Lồng tiếng theo phụ đề (mới ở 1.0.2)
@@ -244,7 +247,7 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 
 ## Chọn mô hình theo máy
 
-Đổi mô hình trong **Cài đặt → Mô hình AI**. Mô hình nào máy không chạy được sẽ bị làm mờ, di chuột vào để xem lý do. Từ 1.0.3, ứng dụng nhớ mô hình bạn chọn: lần mở sau dùng lại đúng mô hình đó (nếu mô hình bị xoá hoặc lỗi thì quay về mô hình mặc định).
+Đổi mô hình trong **Cài đặt → Mô hình AI**. Mỗi mô hình là một thẻ, trong thẻ chọn bản CPU hoặc GPU; dấu ★ là bản hợp với máy bạn. Bản nào máy không chạy được sẽ bị làm mờ, bấm vào để xem lý do. Từ 1.0.3, ứng dụng nhớ mô hình bạn chọn: lần mở sau dùng lại đúng mô hình đó (nếu mô hình bị xoá hoặc lỗi thì quay về mô hình mặc định).
 
 | Máy của bạn | Nên dùng | Ghi chú |
 |---|---|---|
@@ -252,6 +255,7 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 | Máy có **card NVIDIA** (Windows, Linux) | **v3 Turbo GPU NVIDIA** | Bấm **Cài hỗ trợ GPU** ngay tại mô hình đó |
 | Muốn thử bản tinh chỉnh của Blaze AI | **v3 Turbo d3 - by Blaze AI** | Mô hình blaze-voice-ai/vienue-v3-turbo-enhanced. Tải thêm ~520 MB (CPU) hoặc ~625 MB (GPU NVIDIA), tốc độ như FP32. Thông tin: [trang của Blaze AI](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) |
 | Muốn thêm giọng tiếng Việt khác | **ZeroTTS** | Tải thêm ~300 MB, chạy CPU, 8 giọng, âm thanh 48 kHz. Chậm hơn Turbo INT8 một chút; không nhân bản giọng, không có thẻ cảm xúc |
+| Muốn thêm giọng tiếng Việt, có giọng miền Nam | **Bambu Breeze** | Tải thêm ~310 MB (CPU), ~160 MB (GPU NVIDIA, fp16) hoặc ~730 MB (GPU NVIDIA, bản đầy đủ, giọng đọc như fp16); 10 giọng (7 miền Bắc, 3 miền Nam), âm thanh 24 kHz; không nhân bản giọng, không có thẻ cảm xúc |
 | Muốn thử mô hình nhỏ | v3 Nano (thử nghiệm) | Tải thêm ~400 MB, âm thanh 24 kHz, đọc tiếng Anh kém hơn |
 | Đọc văn bản **tiếng nước ngoài** bằng giọng bản xứ | **Kokoro** | Tải thêm ~350 MB; Anh, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi, thêm Nhật/Trung. Không đọc tiếng Việt; chưa có trên macOS |
 | Cần ngôn ngữ Kokoro không có (Hàn, Đức, Nga…) | **Supertonic 3** | Tải thêm ~400 MB, 31 ngôn ngữ, 10 giọng dùng chung |
@@ -492,7 +496,7 @@ Windows 11 có sẵn. Windows 10 thường có nếu đã cài Edge bản mới;
 Bộ cài chỉ kèm mô hình INT8. FP32 phải tải thêm khoảng 453 MB, nên lần chọn đầu tiên cần Internet.
 
 **Mục chọn mô hình bị làm mờ**
-Máy không chạy được mô hình đó. Di chuột vào để xem lý do.
+Máy không chạy được bản đó. Bấm vào để xem lý do.
 
 **Tải Kokoro báo lỗi**
 Lần đầu, ứng dụng tải mô hình từ Hugging Face rồi tải bộ tách âm từ PyPI, nên cần Internet và không bị chặn hai trang đó (mạng công ty, proxy). Phần mềm diệt virus đôi khi khoá file vừa tải: bấm Tải về lần nữa là được, phần đã tải xong không phải tải lại.
@@ -532,12 +536,13 @@ CIT Voice Studio do **Cường IT** phát triển. Ứng dụng dùng các mô h
 - **VieNeu-TTS** của tác giả **Phạm Nguyễn Ngọc Bảo** - giọng tiếng Việt, nhân bản giọng; kèm sẵn trong bộ cài. Đây là nền tảng của CIT Voice Studio.
 - **blaze-voice-ai/vienue-v3-turbo-enhanced** của **Blaze AI** (Apache-2.0), trong ứng dụng tên VieNeu-TTS v3 Turbo d3 - bản tinh chỉnh từ VieNeu-TTS v3 Turbo; chỉ tải khi bạn chọn. Ứng dụng tải từ bản sao trên Hugging Face, được Blaze AI cho phép phân phối lại.
 - **ZeroTTS** của **ZeroWeight AI** (MIT) - 8 giọng tiếng Việt; chỉ tải khi bạn chọn. Ứng dụng tải bản nén int8 làm từ trọng số gốc.
+- **Bambu Breeze** của **Biubiu82** (Apache-2.0) - 10 giọng tiếng Việt, tinh chỉnh từ Kokoro-82M; chỉ tải khi bạn chọn.
 - **Supertonic 3** của **Supertone Inc.** - giọng nước ngoài 31 ngôn ngữ; chỉ tải khi bạn chọn (từ 1.0.3).
 - **Kokoro-82M** của **hexgrad** (Apache-2.0) - giọng bản xứ 8 ngôn ngữ; chỉ tải khi bạn chọn.
 
 Các mô hình giọng nói là của tác giả của chúng. Phần Cường IT làm là ứng dụng: giao diện, bổ sung một số tính năng và bộ cài cho Windows, Linux và macOS.
 
-Xin cảm ơn tác giả Phạm Nguyễn Ngọc Bảo đã xây dựng và chia sẻ VieNeu-TTS, Blaze AI đã chia sẻ bản cải tiến d3, ZeroWeight AI đã công bố ZeroTTS, Supertone đã công bố Supertonic, và hexgrad đã công bố Kokoro.
+Xin cảm ơn tác giả Phạm Nguyễn Ngọc Bảo đã xây dựng và chia sẻ VieNeu-TTS, Blaze AI đã chia sẻ bản cải tiến d3, ZeroWeight AI đã công bố ZeroTTS, Biubiu82 đã công bố Bambu Breeze, Supertone đã công bố Supertonic, và hexgrad đã công bố Kokoro.
 
 | | |
 |---|---|
@@ -545,6 +550,7 @@ Xin cảm ơn tác giả Phạm Nguyễn Ngọc Bảo đã xây dựng và chia 
 | VieNeu-TTS trên Hugging Face | [pnnbao-ump/VieNeu-TTS](https://huggingface.co/pnnbao-ump/VieNeu-TTS) |
 | VieNeu-TTS d3 (Blaze AI) trên Hugging Face | [blaze-voice-ai/vienue-v3-turbo-enhanced](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced) (bản sao ứng dụng tải: [cuongyd196/VieNeu-TTS-v3-Turbo-d3](https://huggingface.co/cuongyd196/VieNeu-TTS-v3-Turbo-d3)) |
 | ZeroTTS (ZeroWeight AI) | [zeroweight-ai/ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS) · [Hugging Face](https://huggingface.co/zeroweight-ai/ZeroTTS) (bản nén ứng dụng tải: [cuongyd196/ZeroTTS-int8](https://huggingface.co/cuongyd196/ZeroTTS-int8)) |
+| Bambu Breeze (Biubiu82) | [Biubiu82/bambu-breeze](https://github.com/Biubiu82/bambu-breeze) · [Hugging Face](https://huggingface.co/Achilles822/bambu-breeze) |
 | Supertonic (mã nguồn) | [supertone-oss-archive/supertonic](https://github.com/supertone-oss-archive/supertonic) |
 | Supertonic 3 trên Hugging Face | [supertone-oss-archive/supertonic-3](https://huggingface.co/supertone-oss-archive/supertonic-3) |
 | Kokoro (mã nguồn) | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) |
@@ -560,9 +566,9 @@ Xin cảm ơn tác giả Phạm Nguyễn Ngọc Bảo đã xây dựng và chia 
 - **Tôn trọng bản quyền:** văn bản (sách, truyện, báo) phải là của bạn hoặc đã được phép sử dụng.
 - Khi đăng tải công khai nội dung mô phỏng giọng người thật, **phải ghi rõ "giọng đọc được tạo bằng AI"**.
 
-Khi cài và mở ứng dụng lần đầu, bạn cần đồng ý [Điều khoản sử dụng](DIEU-KHOAN.md). Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, ZeroTTS, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích.
+Khi cài và mở ứng dụng lần đầu, bạn cần đồng ý [Điều khoản sử dụng](DIEU-KHOAN.md). Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio, VieNeu-TTS, ZeroTTS, Bambu Breeze, Supertone và Kokoro không chịu trách nhiệm với việc sử dụng sai mục đích.
 
-CIT Voice Studio là ứng dụng độc lập, **không phải sản phẩm chính thức của VieNeu-TTS, ZeroTTS, Supertone hay Kokoro**.
+CIT Voice Studio là ứng dụng độc lập, **không phải sản phẩm chính thức của VieNeu-TTS, ZeroTTS, Bambu Breeze, Supertone hay Kokoro**.
 
 ---
 
@@ -593,6 +599,8 @@ Mô hình Supertonic 3 © Supertone Inc., giấy phép **OpenRAIL-M**: được 
 Mô hình VieNeu-TTS d3 © Blaze AI, giấy phép [Apache-2.0](https://huggingface.co/blaze-voice-ai/vienue-v3-turbo-enhanced), dựa trên VieNeu-TTS v3 Turbo © Phạm Nguyễn Ngọc Bảo. Mô hình không nằm trong bộ cài, chỉ tải khi bạn chọn.
 
 Mô hình ZeroTTS © ZeroWeight AI, giấy phép [MIT](https://github.com/zeroweight-ai/ZeroTTS/blob/main/LICENSE). Mô hình không nằm trong bộ cài, chỉ tải khi bạn chọn.
+
+Mô hình Bambu Breeze © Biubiu82, giấy phép [Apache-2.0](https://huggingface.co/Achilles822/bambu-breeze), tinh chỉnh từ Kokoro-82M © hexgrad. Mô hình không nằm trong bộ cài, chỉ tải khi bạn chọn; phần đổi chữ thành âm trong ứng dụng chép từ mã nguồn của tác giả (Apache-2.0).
 
 Mô hình Kokoro-82M © hexgrad, giấy phép [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M); mã chạy bản GPU chép từ hexgrad/kokoro (Apache-2.0). Bộ tách âm của Kokoro có phần theo giấy phép **GPL-3.0** (phonemizer, espeak-ng): phần này không nằm trong bộ cài, máy bạn tự tải từ PyPI khi bấm Tải về.
 

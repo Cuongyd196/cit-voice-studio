@@ -12,9 +12,10 @@ import threading
 from pathlib import Path
 from typing import List
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 
+from apps import dictionary_xlsx
 from vieneu_utils.pronunciation import (
     DEFAULT_ENTRIES,
     MAX_ENTRIES,
@@ -155,3 +156,22 @@ def preview_pronunciations(req: PreviewReq):
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e)) from e
     return {"text": d.apply(req.text)}
+
+
+@router.post("/api/pronunciations/export-xlsx", tags=["Pronunciation"])
+def export_pronunciations(req: EntriesReq):
+    """Bản nháp trên giao diện -> file Excel (cũng dùng để tạo file mẫu)."""
+    data = dictionary_xlsx.write_xlsx(e.model_dump() for e in req.entries)
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+@router.post("/api/pronunciations/read-xlsx", tags=["Pronunciation"])
+def read_pronunciations_file(file: UploadFile = File(...)):
+    """Các dòng của file Excel. Giao diện kiểm từng dòng như với CSV rồi mới nhập."""
+    data = file.file.read(dictionary_xlsx.MAX_FILE_BYTES + 1)
+    if len(data) > dictionary_xlsx.MAX_FILE_BYTES:
+        raise HTTPException(status_code=413, detail="File Excel quá lớn. Hãy chỉ giữ trang từ điển rồi thử lại.")
+    try:
+        return {"rows": dictionary_xlsx.read_xlsx(data)}
+    except dictionary_xlsx.XlsxError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
