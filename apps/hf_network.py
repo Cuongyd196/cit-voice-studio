@@ -20,12 +20,15 @@ _online_jobs = 0
 
 
 def _apply() -> None:
-    from huggingface_hub import constants
-    from huggingface_hub.utils import reset_sessions
+    from huggingface_hub import constants, utils
 
     value = bool(os.environ.get("HF_HUB_OFFLINE")) or (_offline and _online_jobs == 0)
     constants.HF_HUB_OFFLINE = value
-    reset_sessions()  # session đã tạo giữ nguyên chế độ lúc nó được tạo
+    # 0.x (Windows, Linux): session đã tạo giữ nguyên chế độ lúc nó được tạo, phải tạo
+    # lại. 1.x (macOS, xem uv.lock) bỏ hàm này và tự xem cờ ở từng yêu cầu.
+    reset_sessions = getattr(utils, "reset_sessions", None)
+    if reset_sessions is not None:
+        reset_sessions()
     hub = sys.modules.get("transformers.utils.hub")
     if hub is not None and hasattr(hub, "_is_offline_mode"):
         hub._is_offline_mode = value  # transformers chép cờ này lúc import
