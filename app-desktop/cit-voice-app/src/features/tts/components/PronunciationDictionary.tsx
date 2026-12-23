@@ -31,6 +31,7 @@ import {
   synthesizeSpeech,
 } from "../api";
 import { downloadBlobAsFile } from "../audio-engine";
+import { claimPlayback } from "../playback";
 import {
   MAX_ENTRIES,
   parseCsv,
@@ -884,10 +885,14 @@ export const PronunciationDictionaryModal: React.FC<
       const url = URL.createObjectURL(res.blob);
       const audio = new Audio(url);
       audioRef.current = audio;
-      audio.onended = () => {
+      // onpause: bộ phát khác vừa giành tiếng thì nút ở đây cũng về trạng thái dừng.
+      const finish = () => {
         URL.revokeObjectURL(url);
         setPlaying(null);
       };
+      audio.onended = finish;
+      audio.onpause = finish;
+      claimPlayback(audio);
       await audio.play();
     } catch (e) {
       setPlaying(null);

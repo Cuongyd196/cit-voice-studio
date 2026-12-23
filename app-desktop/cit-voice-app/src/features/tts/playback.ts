@@ -36,6 +36,37 @@ export function pauseOtherAudio(
   }
 }
 
+// Bộ phát tạo bằng new Audio() (nghe thử giọng, từ điển, sửa từng câu) không nằm
+// trong trang nên querySelectorAll không thấy; nhớ cái phát gần nhất ở đây.
+let detachedPlayer: HTMLAudioElement | null = null;
+
+/** Gọi khi một <audio> trong trang bắt đầu phát: dừng mọi tiếng khác. */
+export function pageAudioStarted(
+  active: HTMLAudioElement,
+  pagePlayers: Iterable<HTMLAudioElement>
+): void {
+  pauseOtherAudio(
+    active,
+    detachedPlayer ? [...pagePlayers, detachedPlayer] : pagePlayers
+  );
+}
+
+/** Gọi ngay trước khi phát một bộ phát new Audio(): dừng mọi tiếng khác. */
+export function claimPlayback(
+  active: HTMLAudioElement,
+  pagePlayers: Iterable<HTMLAudioElement> = document.querySelectorAll("audio")
+): void {
+  for (const player of pagePlayers) {
+    if (player !== active) {
+      player.pause();
+    }
+  }
+  if (detachedPlayer !== active) {
+    detachedPlayer?.pause();
+  }
+  detachedPlayer = active;
+}
+
 /** Câu phát kế tiếp trong danh sách đang hiện (đã lọc); hết thì trả null. */
 export function nextSentence<T extends { index: number }>(
   sentences: readonly T[],

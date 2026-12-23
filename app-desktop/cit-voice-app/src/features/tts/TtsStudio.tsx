@@ -73,7 +73,7 @@ import {
   srtBlob,
 } from "./history";
 import { LanguageSelect, ModelCapsProvider } from "./model-caps";
-import { pauseOtherAudio, toggleAudioPlayback } from "./playback";
+import { pageAudioStarted, toggleAudioPlayback } from "./playback";
 import { voiceFactor } from "./speech-estimate";
 import { startStartupPolling } from "./startup-polling";
 import type {
@@ -811,7 +811,7 @@ export const TtsStudio: React.FC = () => {
         className="flex h-screen select-none flex-col overflow-hidden bg-background font-sans text-foreground"
         onPlayCapture={(event) => {
           if (event.target instanceof HTMLAudioElement) {
-            pauseOtherAudio(
+            pageAudioStarted(
               event.target,
               event.currentTarget.querySelectorAll("audio")
             );

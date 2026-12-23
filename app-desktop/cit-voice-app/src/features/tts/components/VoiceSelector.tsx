@@ -11,6 +11,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { t, uiLocale } from "@/i18n";
 import { fetchVoicePreview } from "../api";
 import { describeVoice, useModelCaps } from "../model-caps";
+import { claimPlayback } from "../playback";
 import type { VoiceOption } from "../types";
 import { voiceDetail } from "../voice-label";
 
@@ -251,11 +252,15 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
       const audio = new Audio(url);
       previewUrlRef.current = url;
       previewAudioRef.current = audio;
-      audio.onended = () => {
+      // onpause: bộ phát khác vừa giành tiếng thì nút ở đây cũng về trạng thái dừng.
+      const finish = () => {
         if (previewAudioRef.current === audio) {
           stopPreview();
         }
       };
+      audio.onended = finish;
+      audio.onpause = finish;
+      claimPlayback(audio);
       await audio.play();
       setPreviewState("playing");
     } catch (e) {
