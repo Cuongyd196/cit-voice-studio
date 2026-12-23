@@ -37,6 +37,16 @@ Không cần tài khoản · Không cần Internet sau khi cài · Văn bản v�
 | 🎧 **Podcast, hội thoại** | 🎬 **Lồng tiếng theo phụ đề** | 🔌 **API cho phần mềm khác** |
 | Mỗi nhân vật một giọng, ghép thành một file audio. | Thả file `.srt`, giọng đọc khớp đúng mốc thời gian của video. | Gọi từ script, phần mềm khác hay AI Agent qua `http://127.0.0.1:8001`. |
 
+### Có gì mới ở 1.1.1
+
+- **Cài khi mạng chậm**: tải sẵn gói mô hình hoặc bộ hỗ trợ GPU bằng trình duyệt, rồi chọn file zip hoặc thư mục trong **Cài đặt → Mô hình AI**. Trên Windows, tải bộ hỗ trợ GPU trong ứng dụng bị đứt mạng thì lần sau tải tiếp.
+- **Thêm 10 giọng tiếng Việt**: mô hình **Bambu Breeze** của Biubiu82 (7 giọng Bắc, 3 giọng Nam), tải thêm khi cần, chạy bằng CPU hoặc card NVIDIA. Không nhân bản giọng, xem [Chọn mô hình theo máy](#chọn-mô-hình-theo-máy).
+- **Nhân bản giọng dễ hơn**: chọn micro, tự tìm đoạn rõ nhất trong bản thu, kéo hai mép trên dạng sóng để chỉnh.
+- **Sửa từng câu**: nghe hết một câu thì tự chuyển sang câu tiếp (tắt được), có hoàn tác và phím tắt.
+- **Từ điển bằng Excel**: có file mẫu, và nút nạp sẵn 18 từ hay bị đọc sai.
+- **Màn hình Mô hình AI gọn hơn**: mỗi mô hình một thẻ, đánh dấu ★ bản hợp với máy.
+- **Sửa lỗi hai tiếng phát chồng nhau** khi nghe từng câu, nghe thử giọng hoặc nghe thử từ điển lúc bài đang phát.
+
 ### Có gì mới ở 1.1.0
 
 - **Thêm 8 giọng tiếng Việt**: mô hình **ZeroTTS** của ZeroWeight AI, tải một lần (~300 MB) trong **Cài đặt → Mô hình AI**, chạy bằng CPU. Không nhân bản giọng và không có thẻ cảm xúc, xem [Chọn mô hình theo máy](#chọn-mô-hình-theo-máy).
@@ -46,13 +56,6 @@ Không cần tài khoản · Không cần Internet sau khi cài · Văn bản v�
 - **Dọn file tạm** còn sót khi mở ứng dụng, **cảnh báo khi ổ đĩa gần đầy**, và không chạy những bài chắc chắn không đủ chỗ lưu.
 - Đổi mô hình giữa chừng không còn làm một bài bị lẫn hai mô hình: bài đang chạy giữ mô hình cũ, bài sau mới dùng mô hình mới.
 - Windows: mở ứng dụng lần nữa thì hiện lại cửa sổ đang chạy, không mở thêm bản thứ hai.
-
-### Có gì mới ở 1.0.9
-
-- **Sửa từng câu**: bài dài có một câu đọc sai thì chỉ đọc lại câu đó, không phải tạo lại cả bài. Bật **Cho phép sửa từng câu** trước khi tạo, xem [hướng dẫn](#sửa-từng-câu).
-- **Giao diện tiếng Anh**: đổi trong **Cài đặt → Ngôn ngữ**. Bộ cài Windows và tài liệu API cũng có tiếng Anh. Nâng cấp từ bản cũ vẫn giữ tiếng Việt.
-- **Nhớ các công tắc** Kèm phụ đề, Cho phép sửa từng câu và Ổn định: tắt ứng dụng mở lại vẫn giữ nguyên.
-- Sửa lỗi trên Windows: xoá một bản đang phát thì file âm thanh vẫn nằm lại trên ổ đĩa.
 
 Chi tiết từng phiên bản: [trang Releases](../../releases).
 
@@ -64,10 +67,10 @@ Chi tiết từng phiên bản: [trang Releases](../../releases).
 
 | Máy của bạn | File tải | Dung lượng |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.1.0-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.1.0-amd64.deb` | ~456 MB |
-| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.1.0-macos-arm64.dmg` | ~425 MB |
-| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.1.0-macos-x86_64.dmg` | ~442 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.1.1-win-x86_64.exe` | ~361 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.1.1-amd64.deb` | ~456 MB |
+| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.1.1-macos-arm64.dmg` | ~425 MB |
+| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.1.1-macos-x86_64.dmg` | ~442 MB |
 
 Mọi bản đều kèm sẵn mô hình giọng nói: cài xong dùng được ngay, không cần Internet, dữ liệu lưu trực tiếp trên máy bạn.
 
@@ -98,7 +101,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 
 ### Windows
 
-1. Tải file `CIT-Voice-Studio-v1.1.0-win-x86_64.exe`.
+1. Tải file `CIT-Voice-Studio-v1.1.1-win-x86_64.exe`.
 2. Bấm đúp và làm theo hướng dẫn. Bộ cài không đòi quyền quản trị (Administrator).
 3. Mở ứng dụng từ biểu tượng ngoài Desktop hoặc trong Start Menu.
 
@@ -111,7 +114,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 Cài file `.deb` (Ubuntu, Debian, Linux Mint và các bản dựa trên Debian):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.1.0-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.1.1-amd64.deb
 ```
 
 Mở bằng mục **CIT Voice Studio** trong menu ứng dụng, hoặc gõ `cit-voice-studio` trong Terminal. Gỡ: `sudo apt remove cit-voice-studio`.

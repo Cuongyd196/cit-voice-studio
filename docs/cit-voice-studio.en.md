@@ -1,6 +1,6 @@
 # CIT Voice Studio - API & AI Agent Integration Guide
 
-> **App version**: `1.1.0` (OpenAPI uses the same version as the app)
+> **App version**: `1.1.1` (OpenAPI uses the same version as the app)
 > **Default address**: `http://127.0.0.1:8001` (or `http://localhost:8001`)  
 > **Vietnamese version**: `/cit-voice-studio.md`  
 > **Purpose**: A complete API reference with sample code, so an **AI agent** (Cursor, Claude, ChatGPT, LangChain, AutoGen, CrewAI, Open WebUI, Dify...) or a developer can integrate without any other documentation.
@@ -538,4 +538,4 @@ A JSON Schema tool definition for large language models (the wrapper differs by 
 
 ---
 
-*Written for CIT Voice Studio 1.1.0. Check `/openapi.en.json` of the running app for its version and parameters.*
+*Written for CIT Voice Studio 1.1.1. Check `/openapi.en.json` of the running app for its version and parameters.*
