@@ -113,8 +113,8 @@ export const ConversationTab: React.FC<ConversationTabProps> = ({
   onAddHistory,
   restoredScript,
 }) => {
-  const multilingual = useModelCaps().languages.length > 0;
-  const samples = multilingual ? SAMPLE_SCRIPTS_FOREIGN : SAMPLE_SCRIPTS;
+  const { foreignFirst } = useModelCaps();
+  const samples = foreignFirst ? SAMPLE_SCRIPTS_FOREIGN : SAMPLE_SCRIPTS;
   const [script, setScript] = useState<string>(SAMPLE_SCRIPTS[0].script);
 
   // Doi mo hinh thi doi kich ban mau mac dinh theo, nhung chi khi nguoi dung chua sua.

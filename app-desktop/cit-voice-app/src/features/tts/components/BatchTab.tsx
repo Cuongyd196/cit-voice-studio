@@ -152,7 +152,7 @@ export const BatchTab: React.FC<BatchTabProps> = ({
   voices,
   defaultVoiceId,
 }) => {
-  const sample = useModelCaps().languages.length > 0 ? SAMPLE_FOREIGN : SAMPLE;
+  const sample = useModelCaps().foreignFirst ? SAMPLE_FOREIGN : SAMPLE;
   const [script, setScript] = useState("");
   const [voiceId, setVoiceId] = useState(defaultVoiceId);
   const [format, setFormat] = useState<Format>("wav");

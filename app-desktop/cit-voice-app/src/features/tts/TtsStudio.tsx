@@ -186,6 +186,7 @@ export const TtsStudio: React.FC = () => {
   const [voices, setVoices] = useState<VoiceOption[]>([]);
   // Kha nang cua mo hinh dang chay (tu /health): ngon ngu doc duoc, co nhan ban khong.
   const [modelLanguages, setModelLanguages] = useState<LanguageOption[]>([]);
+  const [primaryLanguage, setPrimaryLanguage] = useState<string | null>(null);
   const [supportsCloning, setSupportsCloning] = useState(true);
   const [supportsEmotions, setSupportsEmotions] = useState(true);
   const [selectedVoiceId, setSelectedVoiceId] = useState<string>("");
@@ -495,8 +496,11 @@ export const TtsStudio: React.FC = () => {
         }
         audioEngineRef.current.setSampleRate(health.sample_rate || 48_000);
         setModelLanguages(health.languages ?? []);
+        setPrimaryLanguage(health.primary_language ?? null);
         // Doi doan mau theo mo hinh, chi khi nguoi dung chua sua doan mau.
-        const foreign = (health.languages ?? []).length > 0;
+        const foreign =
+          (health.languages ?? []).length > 0 &&
+          health.primary_language !== "vi";
         setText((current) => {
           if (foreign && current === DEFAULT_TEXT) {
             return DEFAULT_TEXT_FOREIGN;
@@ -804,6 +808,7 @@ export const TtsStudio: React.FC = () => {
   return (
     <ModelCapsProvider
       languages={modelLanguages}
+      primaryLanguage={primaryLanguage}
       supportsCloning={supportsCloning}
       supportsEmotions={supportsEmotions}
     >

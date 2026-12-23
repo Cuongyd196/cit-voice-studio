@@ -52,10 +52,9 @@ export const EmotionBar: React.FC<EmotionBarProps> = ({
   disabled,
 }) => {
   // Mo hinh doc nhieu ngon ngu (Supertonic) dung the rieng <laugh> <breath> <sigh>.
-  const { languages, supportsEmotions } = useModelCaps();
-  const multilingual = languages.length > 0;
+  const { foreignFirst, supportsEmotions } = useModelCaps();
   // Kokoro khong co the cam xuc: chi con nut chen the nghi.
-  let emotions = multilingual ? SUPERTONIC_EMOTIONS : EMOTIONS;
+  let emotions = foreignFirst ? SUPERTONIC_EMOTIONS : EMOTIONS;
   if (!supportsEmotions) {
     emotions = [];
   }

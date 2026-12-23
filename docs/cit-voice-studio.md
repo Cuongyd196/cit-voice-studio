@@ -68,9 +68,9 @@ Tên cũ vẫn gọi được và tự chuyển sang giọng mới: `Minh Quân`
 
 `Quang Minh` *(mặc định)*, `Gia Huy`, `Hữu Đức`, `Tiến Đạt` (nam) · `Mai Chi`, `Bảo Trang`, `Kim Oanh`, `Hà My` (nữ). Model tải thêm trong ứng dụng. Không nhân bản giọng, không có thẻ cảm xúc (thẻ bị bỏ qua, không đọc thành tiếng).
 
-### Model Bambu Breeze (24 kHz, tiếng Việt) - 10 giọng
+### Model Bambu Breeze (24 kHz, tiếng Việt và 8 tiếng khác) - 10 giọng
 
-`An Nhiên` *(mặc định)*, `Bảo Ngọc`, `Khánh Linh` (nữ, miền Bắc) · `Tường Vy` (nữ, miền Nam) · `Nhật Minh`, `Hoàng Long`, `Gia Huy`, `Thanh Phong` (nam, miền Bắc) · `Anh Khoa`, `Tuấn Kiệt` (nam, miền Nam). `voice_id` cũng nhận mã gốc (`vi_nu2_bac`). Model tải thêm trong ứng dụng. Không nhân bản giọng, không có thẻ cảm xúc (thẻ bị bỏ qua, không đọc thành tiếng). Cùng văn bản và giọng thì kết quả luôn giống nhau, `seed` không có tác dụng.
+`An Nhiên` *(mặc định)*, `Bảo Ngọc`, `Khánh Linh` (nữ, miền Bắc) · `Tường Vy` (nữ, miền Nam) · `Nhật Minh`, `Hoàng Long`, `Gia Huy`, `Thanh Phong` (nam, miền Bắc) · `Anh Khoa`, `Tuấn Kiệt` (nam, miền Nam). `voice_id` cũng nhận mã gốc (`vi_nu2_bac`). Model tải thêm trong ứng dụng. Giọng nào cũng đọc được tiếng Việt, tiếng Anh, và Trung, Nhật, Tây Ban Nha, Pháp, Ý, Bồ Đào Nha, Hindi nếu người dùng đã thêm gói ngôn ngữ; tiếng nước ngoài nghe còn giọng Việt. Không nhân bản giọng, không có thẻ cảm xúc (thẻ bị bỏ qua, không đọc thành tiếng). Cùng văn bản và giọng thì kết quả luôn giống nhau, `seed` không có tác dụng.
 
 ### Model Supertonic 3 (44,1 kHz, giọng nước ngoài) - 10 giọng
 
@@ -95,6 +95,7 @@ Bỏ trống `voice_id` thì máy chủ dùng giọng mặc định của model 
 Các endpoint đọc văn bản (`/stream`, `/api/tts/generate`, `/api/tts/generate-with-subtitles`, `/api/tts/conversation`) nhận thêm `language` *(string, tuỳ chọn)*: mã ngôn ngữ như `"en"`, `"ja"`, `"ko"`, `"fr"`, `"de"`, `"vi"`… Danh sách mã của model đang chạy nằm trong `languages` của `GET /health` (rỗng với VieNeu).
 
 - Bỏ trống: Supertonic tự nhận theo chữ - có dấu tiếng Việt → `vi`, chữ Nhật → `ja`, chữ Hàn → `ko`, còn lại `en`.
+- Bambu Breeze bỏ trống thì tự nhận từng câu: tiếng Việt, tiếng Anh, chữ Trung, Nhật, Hindi. Với `es`, `fr`, `it`, `pt` thì **phải gửi `language`**. Văn bản chủ yếu viết bằng chữ Trung, Nhật hoặc Hindi mà máy chưa thêm gói → lỗi `400`; vài chữ lẻ trong câu tiếng Việt thì bị bỏ qua.
 - Kokoro **luôn** đọc theo tiếng của giọng và bỏ qua `language` (mục 2); mã gửi lên vẫn phải có trong `/health`.
 - Model VieNeu (chỉ tiếng Việt xen tiếng Anh) **bỏ qua** tham số này, nên phần mềm luôn gửi `language` vẫn chạy bình thường khi người dùng đổi model.
 - Mã không có trong danh sách của model đang chạy → lỗi `400`.
@@ -176,7 +177,7 @@ Kiểm tra kết nối, trạng thái tải mô hình, thiết bị phần cứn
 }
 ```
 
-`languages`: các mã dùng được cho tham số `language` (vd. `[{"code": "en", "name": "Tiếng Anh"}, …]` khi đang chạy Supertonic 3 hoặc Kokoro), rỗng với VieNeu. Danh sách có `vi` thì model đọc được tiếng Việt; Kokoro không có. `supports_emotions`: model có hiểu thẻ cảm xúc không (Kokoro: `false`). `supports_cloning`: mô hình có khả năng tạo giọng trong ứng dụng; **không có nghĩa là có API nhận file mẫu**. Chỉ sử dụng thông tin mô hình khi `status` là `ok`; trong lúc tải, thông tin có thể chưa phản ánh mô hình mới.
+`languages`: các mã dùng được cho tham số `language` (vd. `[{"code": "en", "name": "Tiếng Anh"}, …]` khi đang chạy Supertonic 3, Kokoro hoặc Bambu Breeze), rỗng với VieNeu. `primary_language`: `"vi"` với Bambu Breeze (model tiếng Việt đọc thêm được tiếng khác), còn lại là `null`. Danh sách có `vi` thì model đọc được tiếng Việt; Kokoro không có. `supports_emotions`: model có hiểu thẻ cảm xúc không (Kokoro: `false`). `supports_cloning`: mô hình có khả năng tạo giọng trong ứng dụng; **không có nghĩa là có API nhận file mẫu**. Chỉ sử dụng thông tin mô hình khi `status` là `ok`; trong lúc tải, thông tin có thể chưa phản ánh mô hình mới.
 
 ---
 
@@ -212,7 +213,7 @@ Trả về luồng âm thanh dạng **WAV chunked**: 44 bytes đầu tiên là W
 - **Query Parameters**:
   - `text` *(string, bắt buộc)*: Nội dung cần đọc.
   - `voice_id` *(string, tuỳ chọn)*: Tên giọng (bỏ trống = giọng mặc định của model, xem mục 2).
-  - `language` *(string, tuỳ chọn)*: Mã từ `/health` cho Supertonic, ví dụ `en`, `ja`; Kokoro đọc theo tiếng của giọng, VieNeu bỏ qua.
+  - `language` *(string, tuỳ chọn)*: Mã từ `/health` cho Supertonic và Bambu Breeze, ví dụ `en`, `ja`; Kokoro đọc theo tiếng của giọng, VieNeu bỏ qua.
 - **Response**: `audio/wav` (Streaming chunks)
 
 #### B. Gọi qua `POST`:

@@ -22,10 +22,10 @@ export const AdvancedGeneration: React.FC<AdvancedGenerationProps> = ({
   onChangeTemperature,
   temperature,
 }) => {
-  const multilingual = useModelCaps().languages.length > 0;
+  const { foreignFirst } = useModelCaps();
   // TTS Studio và Hội thoại cùng nằm trong DOM: id cố định sẽ bị trùng.
   const inputId = useId();
-  if (multilingual) {
+  if (foreignFirst) {
     return null;
   }
   return (

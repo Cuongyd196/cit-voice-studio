@@ -780,7 +780,7 @@ def test_tai_goi_khi_chua_co_kokoro_bao_loi():
     with patch.object(mc, "is_downloaded", return_value=False):
         md._chay_pack(mc.get(KOKORO_ID), mc.kokoro_pack("zh"), True, None)
     st = md.get_state()
-    assert st["state"] == "error" and "Kokoro trước" in st["message"]
+    assert st["state"] == "error" and "mô hình trước" in st["message"]
 
 
 def test_mo_ta_model_kokoro_liet_ke_goi_ngon_ngu(ws):
@@ -804,10 +804,10 @@ def test_cai_goi_xong_chi_nap_lai_khi_dang_dung_kokoro(ws, monkeypatch):
     goi = []
     monkeypatch.setattr(ws, "load_model_instance", lambda name, *a: goi.append(name))
     monkeypatch.setattr(ws, "current_model_info", {"name": "VieNeu-TTS-v3-Turbo (int8)"})
-    ws._reload_kokoro_if_current(KOKORO_ID)
+    ws._reload_after_pack(KOKORO_ID)
     assert goi == []   # đang dùng VieNeu: không tự đổi mô hình của người dùng
     monkeypatch.setattr(ws, "current_model_info", {"name": KOKORO_ID})
-    ws._reload_kokoro_if_current(KOKORO_ID)
+    ws._reload_after_pack(KOKORO_ID)
     assert goi == [KOKORO_ID]
 
 
@@ -976,7 +976,7 @@ def test_goi_ngon_ngu_dung_duoc_cho_kokoro_gpu(ws, monkeypatch):
     goi = []
     monkeypatch.setattr(ws, "load_model_instance", lambda name, *a: goi.append(name))
     monkeypatch.setattr(ws, "current_model_info", {"name": mc.KOKORO_GPU_ID})
-    ws._reload_kokoro_if_current(mc.KOKORO_GPU_ID)
+    ws._reload_after_pack(mc.KOKORO_GPU_ID)
     assert goi == [mc.KOKORO_GPU_ID]
 
 

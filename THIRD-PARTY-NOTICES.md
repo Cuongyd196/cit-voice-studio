@@ -42,7 +42,8 @@ Mã chạy Kokoro trên GPU (`apps/_kokoro_torch`) chép từ hexgrad/kokoro 0.9
 Apache-2.0, kèm file LICENSE gốc. Bộ tách âm của Kokoro **không nằm trong bộ cài**: khi
 bạn bấm Tải về, máy bạn tự tải nó từ PyPI vào một thư mục riêng (`addons/`). Trong đó
 có `phonemizer` (GPL-3.0-or-later) và espeak-ng qua `espeakng-loader` (GPL-3.0); danh
-sách đầy đủ và giấy phép từng gói ghi trong `NOTICE`.
+sách đầy đủ và giấy phép từng gói ghi trong `NOTICE`. Các ngôn ngữ thêm của Bambu Breeze dùng
+chung bộ này và cũng chỉ tải khi bạn bấm thêm.
 
 ## Các thư viện khác
 

@@ -819,5 +819,10 @@
   "Tiếng Việt": "Vietnamese",
   "Tiếng nước ngoài": "Other languages",
   "Tải về · {0}": "Download · {0}",
-  "Đề xuất": "Recommended"
+  "tiếng Hindi": "Hindi",
+  "tiếng Nhật": "Japanese",
+  "tiếng Trung": "Chinese",
+  "Đề xuất": "Recommended",
+  "Mô hình đang dùng chưa đọc được {0}. Thêm ngôn ngữ trong Cài đặt, mục Mô hình AI.": "The current model cannot read {0} yet. Add languages in Settings, AI models.",
+  "Tự nhận được tiếng Việt, tiếng Anh, chữ Trung, Nhật và Hindi. Tiếng Tây Ban Nha, Pháp, Ý, Bồ Đào Nha thì chọn ở đây. Thêm ngôn ngữ trong Cài đặt, mục Mô hình AI.": "Vietnamese, English, Chinese, Japanese and Hindi are detected automatically. For Spanish, French, Italian or Portuguese, choose the language here. Add languages in Settings, AI models."
 }

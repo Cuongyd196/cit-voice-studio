@@ -63,12 +63,23 @@ PACK_PACKAGES = {
            "jaconv==0.5.0", "mojimoji==0.0.13"),
     "zh": ("misaki==0.9.4", "addict==2.4.0", "ordered-set==4.1.0", "jieba==0.42.1",
            "pypinyin==0.55.0", "cn2an==0.5.24", "proces==0.1.7"),
+    # Bambu Breeze (apps/bambu_text/languages.py) học theo bộ tách âm khác: tiếng Nhật của
+    # pyopenjtalk, tiếng Trung thêm từ điển lớn của pypinyin. Cố ý thiếu `sudachidict_core`
+    # (193 MB trên đĩa, chỉ sửa vài chữ đa âm) và `pydantic` (app đã có).
+    "bambu-ja": ("pyopenjtalk-plus==0.4.1.post11", "sudachipy==0.7.0"),
+    "bambu-zh": ("misaki==0.9.4", "addict==2.4.0", "ordered-set==4.1.0", "jieba==0.42.1",
+                 "pypinyin==0.55.0", "pypinyin-dict==0.9.0", "cn2an==0.5.24", "proces==0.1.7"),
 }
-_PACK_LABEL = {"ja": "tiếng Nhật", "zh": "tiếng Trung"}
+_PACK_LABEL = {"ja": "tiếng Nhật", "zh": "tiếng Trung",
+               "bambu-ja": "tiếng Nhật", "bambu-zh": "tiếng Trung"}
 # Câu thử viết bằng \u để dòng lệnh trên Windows không phụ thuộc bảng mã.
 _PACK_PROBE = {
     "ja": ("from misaki import ja", "ja.JAG2P()('\\u3053\\u3093\\u306b\\u3061\\u306f')[0]"),
     "zh": ("from misaki import zh", "zh.ZHG2P()('\\u4f60\\u597d')[0]"),
+    # Chỉ xem file đã đủ: hai gói này cần numpy và pydantic của app, venv riêng không có.
+    "bambu-ja": ("from importlib.util import find_spec",
+                 "find_spec('pyopenjtalk') and find_spec('sudachipy')"),
+    "bambu-zh": ("import jieba, cn2an, pypinyin_dict", "jieba.lcut('\\u4f60\\u597d')"),
 }
 _PYOPENJTALK_STUB = ("import sys, types; "
                      "sys.modules.setdefault('pyopenjtalk', types.ModuleType('pyopenjtalk')); ")
@@ -138,7 +149,14 @@ def ready_languages() -> set[str]:
     """Ngôn ngữ đọc được với bộ tách âm đang có trên máy."""
     if not deps_ready():
         return set()
-    return set(BASE_LANGUAGES) | {c for c in PACK_PACKAGES if pack_ready(c)}
+    return set(BASE_LANGUAGES) | {c for c in ("ja", "zh") if pack_ready(c)}
+
+
+def bambu_languages() -> set[str]:
+    """Ngôn ngữ Bambu Breeze đọc được trên máy này; tiếng Việt và tiếng Anh có sẵn trong app."""
+    if not deps_ready():
+        return {"vi", "en"}
+    return {"vi"} | set(BASE_LANGUAGES) | {c for c in ("ja", "zh") if pack_ready(f"bambu-{c}")}
 
 
 def available() -> bool:
@@ -177,7 +195,12 @@ def _verify_in_process() -> None:
 def _verify_pack_in_process(code: str) -> None:
     from apps.kokoro_engine import _ensure_pyopenjtalk_importable
 
-    if code == "ja":
+    if code.startswith("bambu-"):
+        from apps.bambu_text.languages import encode
+
+        lang = code.removeprefix("bambu-")
+        ok = encode({"ja": "こんにちは", "zh": "你好"}[lang], lang, (lang,))
+    elif code == "ja":
         _ensure_pyopenjtalk_importable()
         from misaki import ja
 
@@ -208,6 +231,10 @@ def run_selftest() -> Path:
         mods += ["fugashi", "unidic_lite"]
     if "zh" in packs:
         mods += ["jieba", "pypinyin", "cn2an", "misaki.zh"]
+    if "bambu-ja" in packs:
+        mods += ["sudachipy", "pyopenjtalk"]
+    if "bambu-zh" in packs:
+        mods += ["pypinyin_dict", "misaki.zh_frontend"]
     # Kokoro GPU: torch + transformers từ venv GPU, mã mô hình đóng gói trong app.
     from apps import gpu_installer as _gpu
 
@@ -328,7 +355,7 @@ def install_deps(on_progress: Optional[Callable[[str], None]] = None,
 
 def install_pack(code: str, on_progress: Optional[Callable[[str], None]] = None,
                  check_cancel: Optional[Callable[[], None]] = None) -> None:
-    """Cài bộ tách âm của một gói ngôn ngữ ("ja"/"zh") vào cùng venv. Cần bộ cơ
+    """Cài bộ tách âm của một gói ngôn ngữ (khoá của PACK_PACKAGES) vào cùng venv. Cần bộ cơ
     bản - thiếu thì cài luôn. Đã cài và nạp được thì không làm gì."""
     if code not in PACK_PACKAGES:
         raise ValueError(f"Không có gói ngôn ngữ «{code}».")
@@ -362,7 +389,8 @@ def install_pack(code: str, on_progress: Optional[Callable[[str], None]] = None,
 
     report(f"Đang kiểm tra bộ tách âm {ten}...")
     imp, probe = _PACK_PROBE[code]
-    run([py, "-c", f"{_PYOPENJTALK_STUB}{imp}; assert {probe}"], timeout=300)
+    stub = "" if code.startswith("bambu-") else _PYOPENJTALK_STUB
+    run([py, "-c", f"{stub}{imp}; assert {probe}"], timeout=300)
     check()
     _pack_marker(code).write_text(_pack_marker_value(code), encoding="utf-8")
 

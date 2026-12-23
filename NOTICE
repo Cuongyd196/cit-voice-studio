@@ -37,11 +37,17 @@ ZeroTTS integration:
 Bambu Breeze integration:
     apps/bambu_engine.py, apps/bambu_text/
     Copyright (c) 2026 the Bambu Breeze authors, Biubiu82/bambu-breeze (Apache-2.0).
-    vi_rules.py and vi_syllable.py are copied unchanged; the Vietnamese part of the
-    text frontend is condensed into frontend.py; sentence splitting, edge cleanup and
+    vi_rules.py and vi_syllable.py are copied unchanged; the text frontend is condensed
+    into frontend.py (Vietnamese) and languages.py (other languages); sentence splitting, edge cleanup and
     the inference loop are adapted in bambu_engine.py; the GPU builds reuse
     apps/_kokoro_torch/. The model weights (Apache-2.0,
     fine-tuned from hexgrad/Kokoro-82M) are not shipped; they are downloaded on request.
+    When the user adds a language, the application installs on the user's own machine,
+    from PyPI, the phonemizer listed under Kokoro below, and for Japanese:
+    pyopenjtalk-plus (MIT; Open JTalk BSD-3-Clause, NAIST dictionary BSD-3-Clause),
+    SudachiPy (Apache-2.0); for Chinese: misaki, jieba, pypinyin, pypinyin-dict (MIT),
+    cn2an, proces, addict, ordered-set. None of these packages are distributed with
+    CIT Voice Studio.
 
 Kokoro multilingual model (optional, downloaded on demand - not included in the installer):
     Model weights and voices: hexgrad/Kokoro-82M (Apache-2.0), ONNX export

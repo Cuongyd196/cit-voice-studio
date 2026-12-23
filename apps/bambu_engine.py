@@ -2,9 +2,12 @@
 Bambu Breeze (Biubiu82, Apache-2.0): 10 giọng tiếng Việt 24 kHz, chạy ONNX trên CPU
 hoặc PyTorch trên GPU NVIDIA.
 
+Đọc 9 thứ tiếng bằng cùng 10 giọng (`apps/bambu_text/languages.py`). Tiếng Việt và tiếng Anh
+có sẵn; bảy tiếng còn lại cần bộ tách âm cài thêm và nghe còn giọng Việt.
+
 Fine-tune từ Kokoro-82M nên cách dùng giống `apps/kokoro_engine.py`: mỗi giọng là một véc-tơ
 256 số, đọc cả câu một lần, cùng chữ thì luôn ra cùng một kết quả. Khác Kokoro ở phần tách âm:
-Bambu dùng `sea-g2p` có sẵn trong app (`apps/bambu_text`), không cần cài thêm gì.
+Bambu dùng `sea-g2p` có sẵn trong app (`apps/bambu_text`).
 
 CPU: hai mạng nối nhau, `bambu_bert` hiểu câu, `bambu_synth` ra sóng âm kèm độ dài từng âm. Bỏ
 `bambu_denoise` của tác giả vì chỉ dùng khi muốn đổi ngẫu nhiên phong cách.
@@ -22,22 +25,24 @@ import json
 import os
 import re
 from pathlib import Path
-from typing import Dict, Iterator, List, Optional, Tuple
+from typing import Collection, Dict, Iterator, List, Optional, Tuple
 from unicodedata import normalize
 
 import numpy as np
 
-from apps.bambu_text import encode
+from apps.bambu_text import languages as langs
 from vieneu_utils.core_utils import V3_GAP_SILENCE, pause_pad_samples
 
 MAX_CHUNK_CHARS = 400
 MAX_TOKENS = 510        # bambu_bert nhận tối đa 512 mã, trừ hai mã 0 ở hai đầu
 MIN_WORDS = 5           # câu ngắn hơn đọc riêng dễ méo tiếng (ghi chú của tác giả): đọc chung câu bên cạnh
+MIN_WORDS_FOREIGN = 3
+MAX_CHUNK_CJK = 100     # chữ Trung, Nhật: khoảng 4 mã mỗi chữ
 
 # [cười], <laugh>...: mô hình không có thẻ cảm xúc, để nguyên thì đọc thành chữ.
 _TAG_RE = re.compile(r"\[[^\]\n]*\]|<(?:laugh|breath|sigh)>", re.IGNORECASE)
-_WRAP_RE = re.compile(r"(?<=[,;])[ \t]*\n[ \t]*(?=\S)")     # xuống dòng sau dấu phẩy: vẫn cùng câu
-_SENT_END_RE = re.compile(r"(?<=[.!?…])\s+|\n+")
+_WRAP_RE = re.compile(r"(?<=[,;，、；])[ \t]*\n[ \t]*(?=\S)")     # xuống dòng sau dấu phẩy: vẫn cùng câu
+_SENT_END_RE = re.compile(r"(?<=[.!?…।])\s+|(?<=[。！？；])\s*|\n+")
 _ABBR_RE = re.compile(r"(?:^|\s)(?:[A-ZĐ][A-Za-z]{0,3}|[a-z]{1,2})\.$")   # "TP." "ThS." không phải hết câu
 _REGIONS = {"Bac": ("North", "Miền Bắc"), "Nam": ("South", "Miền Nam")}
 _GENDERS = {"F": ("female", "Nữ"), "M": ("male", "Nam")}
@@ -45,9 +50,12 @@ _GENDERS = {"F": ("female", "Nữ"), "M": ("male", "Nam")}
 _SILENT = frozenset({0, 1, 2, 3, 4, 5, 6, *range(9, 17)})
 
 
-def split_text(text: str) -> List[Tuple[str, str]]:
+def split_text(text: str, lang: str = "vi") -> List[Tuple[str, str]]:
     """``[(đoạn, loại ranh giới sau nó), ...]``, theo `split_sentences` của tác giả."""
     text = _WRAP_RE.sub(" ", _TAG_RE.sub(" ", normalize("NFC", text or "")).strip())
+    cjk = lang in ("zh", "ja")
+    min_words = 0 if cjk else MIN_WORDS if lang == "vi" else MIN_WORDS_FOREIGN
+    max_chars = MAX_CHUNK_CJK if cjk else MAX_CHUNK_CHARS
     pieces, start = [], 0
     for m in _SENT_END_RE.finditer(text):
         newline = "\n" in m.group()
@@ -61,14 +69,14 @@ def split_text(text: str) -> List[Tuple[str, str]]:
     carry = ""
     for piece, boundary in pieces:
         piece = re.sub(r"\s+", " ", f"{carry} {piece}").strip()
-        if len(piece.split()) < MIN_WORDS:
+        if len(piece.split()) < min_words:
             # Dòng ngắn không có dấu câu (tiêu đề) vẫn phải ngắt khi đọc chung dòng sau.
             carry = _close(piece) if piece else ""
             continue
         carry = ""
-        while len(piece) > MAX_CHUNK_CHARS:
-            cut = piece.rfind(",", 0, MAX_CHUNK_CHARS)
-            cut = cut if cut > 0 else piece.rfind(" ", 0, MAX_CHUNK_CHARS)
+        while len(piece) > max_chars:
+            cut = max(piece.rfind(c, 0, max_chars) for c in ",，、")
+            cut = cut if cut > 0 else piece.rfind(" ", 0, max_chars)
             if cut <= 0:
                 break
             out.append((piece[:cut + 1].strip(), "minor"))
@@ -84,12 +92,13 @@ def split_text(text: str) -> List[Tuple[str, str]]:
 
 
 def _close(piece: str) -> str:
-    return piece if piece[-1] in ".!?…,;:\"'”’)" else piece + "."
+    return piece if piece[-1] in ".!?…,;:\"'”’)。！？；，、：」』）।" else piece + "."
 
 
-def token_chunks(text: str) -> List[List[int]]:
+def token_chunks(text: str, lang: Optional[str] = "vi",
+                 available: Collection[str] = langs.BUILT_IN) -> List[List[int]]:
     """Mã âm của ``text``, cắt đôi ở khoảng trắng nếu quá dài (vd. toàn chữ số)."""
-    ids = encode(text)
+    ids = langs.encode(text, lang, available)
     if len(ids) <= MAX_TOKENS:
         return [ids] if ids else []
     half = len(text) // 2
@@ -97,7 +106,7 @@ def token_chunks(text: str) -> List[List[int]]:
     cut = cut if cut > 0 else text.find(" ", half)
     if cut <= 0:        # một "từ" dài bất thường: cắt thẳng dãy mã
         return [ids[i:i + MAX_TOKENS] for i in range(0, len(ids), MAX_TOKENS)]
-    return token_chunks(text[:cut]) + token_chunks(text[cut:])
+    return token_chunks(text[:cut], lang, available) + token_chunks(text[cut:], lang, available)
 
 
 def clean_edges(wav: np.ndarray, frames: np.ndarray, ids: List[int], sr: int = 24_000) -> np.ndarray:
@@ -172,12 +181,15 @@ def _load_torch(weights: Path, device: str):
 
 class BambuTTS:
     """``model_dir``: thư mục snapshot của BAMBU_REPO. ``weights``: đường dẫn trong đó tới file
-    trọng số PyTorch, đọc bằng ``device``; None = ONNX trên CPU."""
+    trọng số PyTorch, đọc bằng ``device``; None = ONNX trên CPU. ``languages``: các tiếng đã có bộ
+    tách âm trên máy."""
 
     sample_rate = 24_000
 
-    def __init__(self, model_dir, weights: Optional[str] = None, device: str = "cuda", sessions=None):
+    def __init__(self, model_dir, weights: Optional[str] = None, device: str = "cuda", sessions=None,
+                 languages: Collection[str] = langs.BUILT_IN):
         model_dir = Path(model_dir)
+        self.languages = {c: n for c, n in langs.NAMES.items() if c in languages}
         self._bert = self._synth = self._model = None
         if weights:
             self.backend, self.device = "pytorch", device
@@ -246,15 +258,21 @@ class BambuTTS:
             torch.from_numpy(x).to(self.device), torch.from_numpy(style).to(self.device), speed)
         return wav.float().cpu().numpy(), frames.cpu().numpy().reshape(-1)
 
+    def missing_language(self, text: str) -> Optional[str]:
+        """Tên thứ tiếng mà ``text`` chủ yếu viết bằng, nếu máy chưa cài bộ tách âm của nó."""
+        lang = langs.detect(text)
+        return None if lang in self.languages else langs.NAMES[lang]
+
     def infer_stream(self, text: str, voice: Optional[str] = None, speed: float = 1.0,
-                     **_) -> Iterator[np.ndarray]:
-        """Không stream từng khung; trả từng câu một để nghe được sớm."""
+                     lang: Optional[str] = None, **_) -> Iterator[np.ndarray]:
+        """Không stream từng khung; trả từng câu một để nghe được sớm. ``lang`` None = tự nhận
+        theo từng câu, nên văn bản xen câu tiếng Anh vẫn đọc đúng."""
         name = self.resolve_voice_name(voice or self._default_voice)
         if name is None:
             raise ValueError(f"Voice '{voice}' not found")
         previous, gap = None, 0.0
-        for chunk, boundary in split_text(text):
-            for ids in token_chunks(chunk):
+        for chunk, boundary in split_text(text, lang or langs.detect(text or "")):
+            for ids in token_chunks(chunk, lang, self.languages):
                 wav = self._speak(ids, self._styles[name], float(speed))
                 if previous is not None:
                     pad = pause_pad_samples(previous, wav, self.sample_rate, gap)
@@ -264,8 +282,9 @@ class BambuTTS:
                 previous, gap = wav, V3_GAP_SILENCE["minor"]
             gap = V3_GAP_SILENCE[boundary]
 
-    def infer(self, text: str, voice: Optional[str] = None, speed: float = 1.0, **_) -> np.ndarray:
-        parts = list(self.infer_stream(text, voice, speed))
+    def infer(self, text: str, voice: Optional[str] = None, speed: float = 1.0,
+              lang: Optional[str] = None, **_) -> np.ndarray:
+        parts = list(self.infer_stream(text, voice, speed, lang))
         return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
 
     def close(self) -> None:
