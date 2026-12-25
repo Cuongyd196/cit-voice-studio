@@ -232,6 +232,17 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 - Tự bỏ thẻ định dạng trong phụ đề (`<i>`, `{\an8}`…) và áp dụng từ điển phát âm.
 - Mẹo: câu bị đọc nhanh hoặc bị lùi nhiều thì giảm tốc độ đọc, hoặc rút gọn câu trong file phụ đề.
 
+### Tạo Video (có từ bản sau 1.1.1)
+Ghép ảnh trang chiếu với giọng đọc thành video **MP4**, khung ngang **16:9** hoặc dọc **9:16**. Hợp với bài giảng và video ngắn.
+
+1. Mở **Tạo Video**, chọn một mẫu hoặc bấm **Nhập ảnh trang chiếu từ máy** (PNG, JPG, WebP). Mỗi ảnh thành một cảnh, xếp theo tên file. Với PowerPoint, hãy lưu các trang thành ảnh trước.
+2. Gõ lời thuyết minh cho từng cảnh, chọn giọng và tốc độ. Kéo thẻ cảnh để đổi thứ tự. Cảnh dài đúng bằng giọng đọc; cảnh không có lời thì tự chọn số giây.
+3. Bấm **Xuất video**, chọn 720p hoặc 1080p. Ứng dụng tạo các giọng còn thiếu rồi ghép thành MP4. Xuất xong có thể tải kèm phụ đề **.srt**.
+
+- Dự án tự lưu trên máy, tắt ứng dụng rồi mở lại vẫn còn. Bấm **Mở dự án** để xem các dự án cũ.
+- Bật **Phụ đề trên video** để gắn chữ thẳng vào hình.
+- Chấm xanh: đã có giọng. Chấm cam: lời hoặc giọng đã đổi, cần tạo lại. Chấm xám: chưa tạo.
+
 ### Bản đã tạo
 - Các bản đã tạo được lưu trên máy và **còn nguyên sau khi tắt ứng dụng**: nghe lại, tải lại WAV/MP3/SRT, mở thư mục chứa file.
 - Không tự xoá bản nào. Tab Bản đã tạo hiện số bản, dung lượng và nhắc dọn bớt khi chiếm nhiều ổ đĩa.
@@ -456,6 +467,7 @@ Trong đó:
 | Thư mục / file | Nội dung |
 |---|---|
 | `history\` | Các bản audio và phụ đề đã tạo |
+| `tao-video\` | Các dự án Tạo Video: ảnh, lời và giọng của từng cảnh |
 | `pronunciation-dict.json` | Từ điển phát âm |
 | `remote-access.json` | Cài đặt truy cập từ máy khác và khoá API |
 | `server-settings.json` | Cổng máy chủ |

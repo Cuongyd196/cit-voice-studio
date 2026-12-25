@@ -7,6 +7,7 @@ Không cần cài đặt Node.js hay Rust khi chạy hoặc đóng gói.
 import io
 import json
 import os
+import shutil
 import socket
 import sys
 import time
@@ -474,6 +475,10 @@ class DesktopApi:
             file_types = ("Text File (*.txt)", "All files (*.*)")
         elif file_ext == ".xlsx":
             file_types = ("Excel (*.xlsx)", "All files (*.*)")
+        elif file_ext == ".mp4":
+            file_types = ("Video MP4 (*.mp4)", "All files (*.*)")
+        elif file_ext == ".srt":
+            file_types = ("SRT (*.srt)", "All files (*.*)")
         elif file_ext == ".zip":
             file_types = ("ZIP (*.zip)", "All files (*.*)")
         else:
@@ -543,6 +548,25 @@ class DesktopApi:
             out = history_store.export_audio(entry_id, save_path, "mp3" if fmt == "mp3" else "wav")
             log(f"[Desktop App] Đã lưu file thành công: {out}")
             return self._after_save(str(out))
+        except Exception as e:
+            log(f"[Desktop App] Lỗi khi lưu file: {e}")
+            return {"success": False, "error": str(getattr(e, "detail", e))}
+
+    def save_video_export(self, export_id: str, filename: str) -> dict:
+        """Lưu video vừa xuất ở "Tạo Video": chuyển thẳng file trên đĩa tới chỗ người
+        dùng chọn. Bấm Huỷ thì giữ nguyên để còn bấm lưu lại."""
+        try:
+            if not self._window:
+                return {"success": False, "error": "Cửa sổ chưa được khởi tạo"}
+            from apps import video_store
+
+            source = video_store.export_path(export_id)
+            save_path = self._ask_save_path(filename)
+            if not save_path:
+                return {"success": False, "cancelled": True}
+            shutil.move(str(source), save_path)
+            log(f"[Desktop App] Đã lưu file thành công: {save_path}")
+            return self._after_save(str(save_path))
         except Exception as e:
             log(f"[Desktop App] Lỗi khi lưu file: {e}")
             return {"success": False, "error": str(getattr(e, "detail", e))}

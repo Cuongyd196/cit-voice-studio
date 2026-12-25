@@ -258,7 +258,7 @@ export class StreamingAudioEngine {
   }
 }
 
-function sanitizeFilename(name: string): string {
+export function sanitizeFilename(name: string): string {
   // Loại bỏ các ký tự bị cấm trên Windows: \ / : * ? " < > |
   return name.replace(/[\\/:*?"<>|]/g, "_").trim();
 }

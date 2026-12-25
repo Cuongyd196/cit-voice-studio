@@ -40,6 +40,10 @@ export function setRequestLanguage(code: string | null): void {
   requestLanguage = code || null;
 }
 
+export function getRequestLanguage(): string | null {
+  return requestLanguage;
+}
+
 export interface SynthesisResult {
   blob: Blob;
   durationSeconds: number;
@@ -686,7 +690,10 @@ export async function cancelModelDownload(apiUrl: string): Promise<void> {
 // Phu de (SRT) + lich su luu tren o dia
 // ---------------------------------------------------------------------------
 
-async function detailOf(response: Response, fallback: string): Promise<string> {
+export async function detailOf(
+  response: Response,
+  fallback: string
+): Promise<string> {
   const raw = await response.text().catch(() => "");
   try {
     const body = localize(JSON.parse(raw));

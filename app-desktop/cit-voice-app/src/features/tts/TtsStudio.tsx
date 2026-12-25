@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   BookOpen,
+  Clapperboard,
   FileText,
   History,
   Info,
@@ -84,6 +85,7 @@ import type {
   PlaybackStatus,
   VoiceOption,
 } from "./types";
+import { VideoTab } from "./video/VideoTab";
 
 const getInitialApiUrl = (): string => {
   // Vite dev (cổng 1420, mở bằng localhost hay 127.0.0.1) không có backend - trước chỉ
@@ -897,6 +899,11 @@ export const TtsStudio: React.FC = () => {
                       icon: FileText,
                     },
                     {
+                      tab: "video",
+                      label: t("Tạo Video"),
+                      icon: Clapperboard,
+                    },
+                    {
                       tab: "batch",
                       label: t("Tạo hàng loạt"),
                       icon: ListOrdered,
@@ -1161,6 +1168,17 @@ export const TtsStudio: React.FC = () => {
                   onSendToTts={handleSendToTtsFromPdf}
                   speed={speed}
                   voicePace={voicePace}
+                  voices={voices}
+                />
+              </div>
+
+              {/* Tạo Video: giữ trong DOM để đổi tab không ngắt việc tạo giọng. */}
+              <div className="video-host" hidden={activeTab !== "video"}>
+                <VideoTab
+                  active={activeTab === "video"}
+                  apiUrl={settings.apiUrl}
+                  connected={connectionStatus === "connected"}
+                  defaultVoiceId={selectedVoiceId}
                   voices={voices}
                 />
               </div>

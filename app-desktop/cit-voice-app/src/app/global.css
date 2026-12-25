@@ -8,6 +8,7 @@
 @import "./settings.css";
 @import "./dictionary.css";
 @import "./sentence.css";
+@import "./video.css";
 
 @custom-variant dark (&:is(.dark *));
 

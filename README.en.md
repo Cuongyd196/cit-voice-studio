@@ -222,6 +222,17 @@ Already have a subtitle file for your video (typed by hand, exported from CapCut
 - Formatting tags in subtitles (`<i>`, `{\an8}`…) are removed and the pronunciation dictionary is applied.
 - Tip: if many lines are sped up or pushed back, lower the reading speed or shorten the lines.
 
+### Create video (in versions after 1.1.1)
+Combine slide images with a voice-over into an **MP4** video, landscape **16:9** or portrait **9:16**. Good for lessons and short videos.
+
+1. Open **Create video**, pick a template or click **Import slide images** (PNG, JPG, WebP). Each image becomes a scene, in file name order. For PowerPoint, save the slides as images first.
+2. Type the narration for each scene, then pick a voice and speed. Drag the scene cards to reorder them. A scene lasts as long as its narration; for a scene without narration, you choose the number of seconds.
+3. Click **Export video** and choose 720p or 1080p. The app generates any missing voices, then builds the MP4. You can also download **.srt** subtitles afterwards.
+
+- Projects are saved on your machine automatically and survive closing the app. Click **Open project** to see earlier ones.
+- Turn on **Captions on video** to burn the text into the picture.
+- Green dot: voice ready. Orange dot: the text or voice changed, regenerate it. Gray dot: no voice yet.
+
 ### Creations
 - Everything you generate is saved on your machine and **survives closing the app**: replay, re-download WAV/MP3/SRT, open the containing folder.
 - Nothing is deleted automatically. The Creations tab shows the count and disk usage and reminds you to clean up when it grows large.
@@ -445,6 +456,7 @@ Inside it:
 | Folder / file | Contents |
 |---|---|
 | `history\` | Generated audio and subtitles |
+| `tao-video\` | Video projects: images, narration and voices for each scene |
 | `pronunciation-dict.json` | Pronunciation dictionary |
 | `remote-access.json` | Remote access settings and API key |
 | `server-settings.json` | Server port |

@@ -8,6 +8,7 @@ quảng cáo, không gửi thống kê sử dụng hay báo lỗi về cho tác 
 Mọi thứ bạn nhập và tạo ra chỉ nằm trên máy của bạn:
 
 - Văn bản, audio và phụ đề đã tạo (tab Lịch sử);
+- Dự án Tạo Video: ảnh bạn thêm vào, lời và giọng của từng cảnh. Video được dựng ngay trên máy;
 - Giọng đã nhân bản và cam kết quyền sử dụng (nội dung xác nhận, thời điểm, nguồn
   micro/file và phiên bản điều khoản), nằm cùng file dữ liệu giọng;
 - Từ điển phát âm và các cài đặt;

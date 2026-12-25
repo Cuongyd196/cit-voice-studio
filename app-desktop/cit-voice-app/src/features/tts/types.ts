@@ -27,6 +27,7 @@ export type ActiveTab =
   | "clone"
   | "conversation"
   | "pdf"
+  | "video"
   | "batch"
   | "history"
   | "about";
