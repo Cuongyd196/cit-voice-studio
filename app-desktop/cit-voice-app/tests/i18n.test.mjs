@@ -13,8 +13,10 @@ const PLACEHOLDER = /\{\d+\}/g;
 const DATA_FILES = new Set([
   "batch-parse.ts",
   "pronunciation-csv.ts",
+  "script-samples.ts",
   "text-cleanup.ts",
   "text-tools.ts",
+  "video-script.ts",
 ]);
 
 const readJson = (file) =>

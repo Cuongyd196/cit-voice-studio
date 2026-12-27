@@ -876,6 +876,129 @@
   justify-content: flex-start;
   min-height: 40px;
 }
+/* Nhập kịch bản: ô soạn bên trái, các cảnh chia được bên phải */
+.video-dialog[data-wide] {
+  width: min(100%, 980px);
+}
+.video-script-tools,
+.video-script-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.video-script-tools > span:not(.video-push) {
+  margin-left: 6px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.video-script-images .video-note {
+  flex: 1 1 220px;
+  overflow-wrap: anywhere;
+}
+.video-script-images .studio-primary {
+  min-height: 38px;
+  padding: 0 16px;
+}
+.video-script {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: min(56dvh, 560px);
+  min-height: 260px;
+}
+.video-script > * {
+  min-width: 0;
+  min-height: 0;
+}
+.video-script > .video-field textarea {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  resize: none;
+}
+.video-script > section,
+.video-prompt-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.video-prompt-options {
+  gap: 14px;
+  padding: 0 2px;
+}
+.video-script-scenes {
+  display: grid;
+  gap: 8px;
+}
+.video-script-scenes li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.video-script-scenes i {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 118px;
+}
+.video-script-scenes canvas {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 104px;
+  border-radius: 6px;
+}
+.video-script-scenes span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.video-script-scenes b {
+  font-weight: 600;
+}
+.video-script-scenes small {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+  -webkit-box-orient: vertical;
+}
+.video-script-warnings {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.video-script-warnings li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.video-script-warnings svg {
+  flex: none;
+  color: #b45309;
+  transform: translateY(2px);
+}
+.dark .video-script-warnings svg {
+  color: #fbbf24;
+}
+@media (width < 720px) {
+  .video-script {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .video-script > .video-field textarea {
+    flex: none;
+    height: 220px;
+  }
+}
 /* Nơi lưu video xuất ra */
 .video-target {
   display: flex;

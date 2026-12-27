@@ -26,11 +26,13 @@ import {
   NewProjectForm,
   OpenProjectDialog,
 } from "./ProjectDialogs";
+import { clearScriptDraft } from "./ScriptDialog";
 import { SceneInspector } from "./SceneInspector";
 import { SceneStrip } from "./SceneStrip";
 import {
   newScene,
   newSceneId,
+  projectFromScript,
   projectFromTemplate,
   templatePictures,
 } from "./templates";
@@ -171,21 +173,36 @@ export const VideoTab: React.FC<VideoTabProps> = ({
         closeDialog();
         return;
       }
-      if (choice.template) {
+      if (choice.template || choice.script) {
         // Có đủ ảnh rồi mới tạo dự án: lỗi giữa chừng không để lại dự án thiếu ảnh.
-        const pictures = await templatePictures(choice.template);
+        const pictures = choice.template
+          ? await templatePictures(choice.template)
+          : choice.images;
         const made = await createVideoProject(
           apiUrl,
-          projectFromTemplate(choice.template, defaultVoiceId)
+          choice.template
+            ? projectFromTemplate(choice.template, defaultVoiceId)
+            : projectFromScript(
+                choice.script,
+                pictures.map(Boolean),
+                defaultVoiceId
+              )
         );
-        const images = await Promise.all(
-          pictures.map(
-            (picture) => picture && uploadVideoImage(apiUrl, made.id, picture)
-          )
-        ).catch(async (reason) => {
+        const images: (string | null)[] = [];
+        try {
+          // Lần lượt từng ảnh: máy chủ giữ trọn ảnh trong RAM lúc nhận.
+          for (const picture of pictures) {
+            images.push(
+              picture && (await uploadVideoImage(apiUrl, made.id, picture))
+            );
+          }
+        } catch (reason) {
           await deleteVideoProject(apiUrl, made.id).catch(() => undefined);
           throw reason;
-        });
+        }
+        if (choice.script) {
+          clearScriptDraft();
+        }
         show(made);
         if (images.some(Boolean)) {
           update((current) => ({
@@ -523,7 +540,11 @@ export const VideoTab: React.FC<VideoTabProps> = ({
                 "Ghép ảnh với giọng đọc thành video MP4, khung ngang 16:9 hoặc dọc 9:16."
               )}
             </p>
-            <NewProjectForm busy={busy} onCreate={createProject} />
+            <NewProjectForm
+              busy={busy}
+              error={error}
+              onCreate={createProject}
+            />
           </section>
         ) : (
           <Loader2 className="animate-spin" size={24} />
@@ -660,7 +681,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({
       {openDialog}
       {dialog === "new" && (
         <VideoDialog onClose={closeDialog} title={t("Tạo dự án video")}>
-          <NewProjectForm busy={busy} onCreate={createProject} />
+          <NewProjectForm busy={busy} error={error} onCreate={createProject} />
         </VideoDialog>
       )}
       {dialog === "rename" && (

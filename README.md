@@ -242,6 +242,30 @@ Ghép ảnh với giọng đọc thành video **MP4**, khung ngang **16:9** ho�
 4. Trong tab **Hiệu ứng**, chọn kiểu chuyển cảnh (mờ dần, qua màn đen, đẩy ngang, quét ngang, phóng tới), cho ảnh phóng to hoặc thu nhỏ dần, và thêm **nhạc nền** cho cả video (MP3, WAV, M4A, OGG, FLAC, tối đa 10 phút). Nhạc tự lặp lại và nhỏ đi khi có giọng đọc.
 5. Bấm **Xuất video**, chọn 720p hoặc 1080p. Ứng dụng tạo các giọng còn thiếu rồi ghép thành MP4. Video lưu vào thư mục của dự án, hoặc thư mục khác bạn chọn ở ô **Lưu vào**. Xuất xong có thể tải kèm phụ đề **.srt**, nằm cạnh video.
 
+**Có sẵn kịch bản?** Bấm **Nhập kịch bản, tự chia cảnh**, mở file `.txt` hoặc dán vào. Ứng dụng chia cảnh, đặt chữ lên hình, điền lời đọc và cho xem trước các cảnh.
+
+```text
+Video: Vì sao bầu trời có màu xanh?
+Khung: ngang
+
+Cảnh 1
+Nhãn: Khoa học vui
+Tiêu đề: Vì sao bầu trời có màu xanh?
+Mô tả: Câu trả lời nằm ở ánh nắng
+Lời đọc: Có bao giờ bạn ngước nhìn trời và tự hỏi vì sao trời xanh?
+
+Cảnh 2
+Tiêu đề: Nắng trắng có nhiều màu
+Nền: xanh bạc hà
+Chuyển cảnh: đẩy ngang
+Lời đọc: Ánh nắng trông có màu trắng, nhưng thật ra là nhiều màu trộn lại.
+```
+
+- Mỗi cảnh chỉ cần **Tiêu đề** hoặc **Lời đọc**. Ghi thêm được **Nhãn**, **Mô tả**, **Ảnh**, **Nền**, **Bố cục**, **Chuyển cảnh**, **Thời lượng** (giây, cho cảnh không có lời). Bỏ trống màu và bố cục thì ứng dụng tự đổi luân phiên.
+- Văn bản thường cũng nhập được: mỗi đoạn thành một cảnh, câu đầu lên hình.
+- Chọn ảnh kèm theo bằng **Chọn ảnh cho các cảnh**: đặt tên ảnh theo số cảnh (`1.png`, `2.jpg`), hoặc ghi tên file ở mục **Ảnh**.
+- Chưa có kịch bản: bấm **Bài giảng** hoặc **Video ngắn** để xem mẫu, hay bấm **Nhờ AI viết** để lấy câu lệnh dán vào ChatGPT, Gemini, Claude.
+
 - Dự án tự lưu trên máy, tắt ứng dụng rồi mở lại vẫn còn. Bấm **Mở dự án** để xem các dự án cũ, **Mở thư mục** để vào chỗ chứa ảnh, giọng, nhạc và video của dự án. Xóa dự án là xóa cả các video nằm trong đó.
 - Bật **Phụ đề trên video** để gắn chữ thẳng vào hình.
 - Chấm xanh: đã có giọng. Chấm cam: lời hoặc giọng đã đổi, cần tạo lại. Chấm xám: chưa tạo.

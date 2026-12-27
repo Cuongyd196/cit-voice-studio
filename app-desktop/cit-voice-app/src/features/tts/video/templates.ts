@@ -3,6 +3,7 @@ import { DEFAULT_TRANSITION, type TransitionId } from "./effects";
 import { DEFAULT_BACKGROUND } from "./layouts";
 import { DEFAULT_HOLD } from "./timeline";
 import type { VideoProject, VideoScene } from "./types";
+import { type ParsedScript, sceneContents } from "./video-script";
 
 export type TemplateId = "lesson" | "short" | "blank";
 
@@ -273,6 +274,22 @@ export function projectFromTemplate(
       ...fromRow(row, voiceId),
       transition: TEMPLATE_TRANSITION[id],
     })),
+  };
+}
+
+/** Dự án từ kịch bản. ``hasImage``: cảnh nào sẽ có ảnh, để chọn bố cục cho hợp. */
+export function projectFromScript(
+  script: ParsedScript,
+  hasImage: boolean[],
+  voiceId: string
+): Omit<VideoProject, "id"> {
+  return {
+    captions: script.captions,
+    name: script.name.slice(0, 100) || t("Video từ kịch bản"),
+    portrait: script.portrait,
+    scenes: sceneContents(script.scenes, hasImage).map((content) =>
+      newScene(voiceId, content)
+    ),
   };
 }
 

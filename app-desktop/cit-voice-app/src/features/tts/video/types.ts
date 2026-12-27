@@ -26,6 +26,8 @@ export interface VideoScene {
   id: string;
   /** Tên file ảnh trong dự án. */
   image?: string;
+  /** Kịch bản gợi ý nên dùng ảnh gì; hiện khi cảnh chưa có ảnh. */
+  imageHint?: string;
   /** Tên hiện trong danh sách khi cảnh không có tiêu đề ("Trang 3"). */
   label?: string;
   layout: LayoutId;

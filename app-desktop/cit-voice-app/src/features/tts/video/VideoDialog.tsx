@@ -14,7 +14,9 @@ export const VideoDialog: React.FC<{
   /** Không truyền thì không đóng được (đang xuất video). */
   onClose?: () => void;
   title: string;
-}> = ({ children, onClose, title }) => {
+  /** Hộp thoại rộng, cho nội dung chia hai cột. */
+  wide?: boolean;
+}> = ({ children, onClose, title, wide }) => {
   const boxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export const VideoDialog: React.FC<{
         aria-label={title}
         aria-modal="true"
         className="video-dialog"
+        data-wide={wide || undefined}
         onKeyDown={handleKeyDown}
         ref={boxRef}
         role="dialog"

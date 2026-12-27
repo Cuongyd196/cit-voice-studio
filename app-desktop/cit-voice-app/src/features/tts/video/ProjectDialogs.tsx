@@ -1,4 +1,5 @@
 import {
+  FileText,
   FolderOpen,
   FolderSearch,
   ImagePlus,
@@ -11,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { t, uiLocale } from "@/i18n";
 import { formatBytes } from "../components/HistoryStorageNote";
 import { SceneCanvas } from "./SceneCanvas";
+import { type ScriptChoice, ScriptDialog } from "./ScriptDialog";
 import { TEMPLATES, type TemplateId } from "./templates";
 import type { VideoProjectSummary } from "./types";
 import { VideoDialog } from "./VideoDialog";
@@ -24,17 +26,21 @@ const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
 export type NewProjectChoice =
-  | { template: TemplateId }
-  | { images: File[]; template?: undefined };
+  | { script?: undefined; template: TemplateId }
+  | { images: File[]; script?: undefined; template?: undefined }
+  | (ScriptChoice & { template?: undefined });
 
 /** Các lựa chọn tạo dự án: dùng ở màn hình bắt đầu và hộp thoại "Dự án mới". */
 export const NewProjectForm: React.FC<{
   busy: boolean;
+  /** Lỗi của lần tạo dự án vừa rồi, để hiện trong hộp thoại kịch bản. */
+  error: string;
   onCreate: (choice: NewProjectChoice) => void;
-}> = ({ busy, onCreate }) => {
-  const [choice, setChoice] = useState<NewProjectChoice>({
-    template: "lesson",
-  });
+}> = ({ busy, error, onCreate }) => {
+  const [choice, setChoice] = useState<
+    { template: TemplateId } | { images: File[]; template?: undefined }
+  >({ template: "lesson" });
+  const [scripting, setScripting] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const images = choice.template ? [] : choice.images;
 
@@ -63,6 +69,22 @@ export const NewProjectForm: React.FC<{
           </span>
         </button>
       ))}
+      <button
+        className="video-outline video-wide"
+        disabled={busy}
+        onClick={() => setScripting(true)}
+        type="button"
+      >
+        <FileText size={17} /> {t("Nhập kịch bản, tự chia cảnh")}
+      </button>
+      {scripting && (
+        <ScriptDialog
+          busy={busy}
+          error={error}
+          onClose={() => setScripting(false)}
+          onCreate={onCreate}
+        />
+      )}
       <button
         aria-pressed={images.length > 0}
         className="video-outline video-wide"

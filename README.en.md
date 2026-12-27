@@ -232,6 +232,30 @@ Combine images with a voice-over into an **MP4** video, landscape **16:9** or po
 4. In the **Effects** tab, pick a transition (fade, through black, push, wipe, zoom), let images slowly zoom in or out, and add **background music** for the whole video (MP3, WAV, M4A, OGG, FLAC, up to 10 minutes). The music loops and gets quieter under the narration.
 5. Click **Export video** and choose 720p or 1080p. The app generates any missing voices, then builds the MP4. The video goes to the project's folder, or to another folder you pick under **Save to**. You can also save **.srt** subtitles next to it.
 
+**Already have a script?** Click **Import a script, split into scenes**, then open a `.txt` file or paste the text. The app splits it into scenes, puts the text on screen, fills in the narration and shows a preview.
+
+```text
+Video: Why is the sky blue?
+Frame: landscape
+
+Scene 1
+Label: Fun science
+Title: Why is the sky blue?
+Description: The answer is in the sunlight
+Narration: Have you ever looked up and wondered why the sky is blue?
+
+Scene 2
+Title: White sunlight has many colors
+Background: mint
+Transition: push
+Narration: Sunlight looks white, but it is really many colors mixed together.
+```
+
+- A scene only needs a **Title** or a **Narration**. You can add **Label**, **Description**, **Image**, **Background**, **Layout**, **Transition** and **Duration** (seconds, for scenes without narration). Leave colors and layouts out and the app varies them.
+- Plain text works too: each paragraph becomes a scene and its first sentence goes on screen.
+- Add pictures with **Choose images for scenes**: name them by scene number (`1.png`, `2.jpg`) or write the file name in **Image**.
+- No script yet? Click **Lesson** or **Short video** for a sample, or **Write with AI** for a prompt to paste into ChatGPT, Gemini or Claude.
+
 - Projects are saved on your machine automatically and survive closing the app. Click **Open project** to see earlier ones, or **Open folder** to get to a project's images, voices, music and videos. Deleting a project also deletes the videos stored in it.
 - Turn on **Captions on video** to burn the text into the picture.
 - Green dot: voice ready. Orange dot: the text or voice changed, regenerate it. Gray dot: no voice yet.

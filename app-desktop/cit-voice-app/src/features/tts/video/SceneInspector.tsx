@@ -41,8 +41,7 @@ import { SceneCanvas } from "./SceneCanvas";
 import { VOICE_LABEL } from "./SceneStrip";
 import { FRAME_RATE, formatClock, sceneFrames, voiceState } from "./timeline";
 import type { VideoMusic, VideoScene } from "./types";
-
-const MAX_SCRIPT = 3000;
+import { MAX_SCRIPT } from "./video-script";
 
 const BACKGROUNDS: [color: string, name: string][] = [
   ["#ffffff", t("Trắng")],
@@ -443,6 +442,9 @@ function ImageTab({
         ref={inputRef}
         type="file"
       />
+      {scene.imageHint && !scene.image && (
+        <p className="video-note">{t("Gợi ý ảnh: {0}", scene.imageHint)}</p>
+      )}
       <p className="video-note">
         {scene.image
           ? t("Chọn nhiều ảnh thì mỗi ảnh tiếp theo thành một cảnh mới.")
