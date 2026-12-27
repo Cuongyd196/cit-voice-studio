@@ -224,9 +224,9 @@ Already have a subtitle file for your video (typed by hand, exported from CapCut
 - Tip: if many lines are sped up or pushed back, lower the reading speed or shorten the lines.
 
 ### Create video (in versions after 1.1.1)
-Combine slide images with a voice-over into an **MP4** video, landscape **16:9** or portrait **9:16**. Good for lessons and short videos.
+Combine images with a voice-over into an **MP4** video, landscape **16:9** or portrait **9:16**. Good for lessons and short videos.
 
-1. Open **Create video**, pick a template or click **Import slide images** (PNG, JPG, WebP). Each image becomes a scene, in file name order. For PowerPoint, save the slides as images first.
+1. Open **Create video**, pick a template or click **Import images** (PNG, JPG, WebP). Each image becomes a scene, in file name order. For PowerPoint, save the slides as images first.
 2. Type the narration for each scene, then pick a voice and speed. Drag the scene cards to reorder them. A scene lasts as long as its narration; for a scene without narration, you choose the number of seconds.
 3. In the **Image and layout** tab, give each scene its own image, background color and layout: full-bleed, image left or right, half frame, tilted photo and more. Scenes without an image get text layouts instead. The **Whole image** layout shows only the image; in the other layouts you can turn the text off with **Show text on the scene**.
 4. In the **Effects** tab, pick a transition (fade, through black, push, wipe, zoom), let images slowly zoom in or out, and add **background music** for the whole video (MP3, WAV, M4A, OGG, FLAC, up to 10 minutes). The music loops and gets quieter under the narration.

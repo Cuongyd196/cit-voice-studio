@@ -201,7 +201,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({
       const draft = projectFromTemplate("blank", defaultVoiceId);
       const created = await createVideoProject(apiUrl, {
         ...draft,
-        name: t("Bài giảng từ trang chiếu"),
+        name: t("Video từ ảnh"),
       });
       const imported: VideoScene[] = [];
       let failure: unknown = null;
@@ -520,7 +520,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({
             <h2>{t("Tạo dự án video")}</h2>
             <p>
               {t(
-                "Ghép trang chiếu với giọng đọc thành video MP4, khung ngang 16:9 hoặc dọc 9:16."
+                "Ghép ảnh với giọng đọc thành video MP4, khung ngang 16:9 hoặc dọc 9:16."
               )}
             </p>
             <NewProjectForm busy={busy} onCreate={createProject} />

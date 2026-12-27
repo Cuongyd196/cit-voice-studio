@@ -234,9 +234,9 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 - Mẹo: câu bị đọc nhanh hoặc bị lùi nhiều thì giảm tốc độ đọc, hoặc rút gọn câu trong file phụ đề.
 
 ### Tạo Video (có từ bản sau 1.1.1)
-Ghép ảnh trang chiếu với giọng đọc thành video **MP4**, khung ngang **16:9** hoặc dọc **9:16**. Hợp với bài giảng và video ngắn.
+Ghép ảnh với giọng đọc thành video **MP4**, khung ngang **16:9** hoặc dọc **9:16**. Hợp với bài giảng và video ngắn.
 
-1. Mở **Tạo Video**, chọn một mẫu hoặc bấm **Nhập ảnh trang chiếu từ máy** (PNG, JPG, WebP). Mỗi ảnh thành một cảnh, xếp theo tên file. Với PowerPoint, hãy lưu các trang thành ảnh trước.
+1. Mở **Tạo Video**, chọn một mẫu hoặc bấm **Nhập ảnh từ máy** (PNG, JPG, WebP). Mỗi ảnh thành một cảnh, xếp theo tên file. Với PowerPoint, hãy lưu các trang thành ảnh trước.
 2. Gõ lời thuyết minh cho từng cảnh, chọn giọng và tốc độ. Kéo thẻ cảnh để đổi thứ tự. Cảnh dài đúng bằng giọng đọc; cảnh không có lời thì tự chọn số giây.
 3. Trong tab **Ảnh và bố cục**, mỗi cảnh có ảnh riêng, màu nền riêng và bố cục riêng: ảnh tràn khung, ảnh bên trái hoặc bên phải, nửa khung, ảnh nghiêng… Cảnh không có ảnh thì chọn kiểu trình bày chữ. Bố cục **Nguyên ảnh** chỉ hiện ảnh; các bố cục khác tắt chữ được ở **Hiện chữ trên cảnh**.
 4. Trong tab **Hiệu ứng**, chọn kiểu chuyển cảnh (mờ dần, qua màn đen, đẩy ngang, quét ngang, phóng tới), cho ảnh phóng to hoặc thu nhỏ dần, và thêm **nhạc nền** cho cả video (MP3, WAV, M4A, OGG, FLAC, tối đa 10 phút). Nhạc tự lặp lại và nhỏ đi khi có giọng đọc.

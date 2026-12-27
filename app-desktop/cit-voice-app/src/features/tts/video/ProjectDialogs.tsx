@@ -70,7 +70,7 @@ export const NewProjectForm: React.FC<{
         onClick={() => inputRef.current?.click()}
         type="button"
       >
-        <ImagePlus size={17} /> {t("Nhập ảnh trang chiếu từ máy")}
+        <ImagePlus size={17} /> {t("Nhập ảnh từ máy")}
       </button>
       <input
         accept="image/png,image/jpeg,image/webp"
