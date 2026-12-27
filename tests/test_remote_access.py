@@ -153,14 +153,16 @@ def test_settings_api_toggle_and_regenerate(cfg):
     assert ra.current() == {"enabled": True, "api_key": new}
 
 
-@pytest.mark.parametrize(
-    "headers",
-    [
-        {"Origin": "https://evil.example"},
-        {"Origin": "http://192.168.1.50:8001"},
-        {"Host": "evil.example:8001"},  # DNS rebinding
-    ],
-)
+FOREIGN = [
+    {"Origin": "https://evil.example"},
+    {"Origin": "http://192.168.1.50:8001"},
+    {"Origin": "null"},  # iframe sandbox cua trang bat ky
+    {"Origin": "http://["},
+    {"Host": "evil.example:8001"},  # DNS rebinding
+]
+
+
+@pytest.mark.parametrize("headers", FOREIGN)
 def test_foreign_web_pages_cannot_read_or_change_key(cfg, headers):
     c = _client(LOCAL)
     assert c.get("/api/remote-access", headers=headers).status_code == 403
@@ -168,11 +170,80 @@ def test_foreign_web_pages_cannot_read_or_change_key(cfg, headers):
     assert ra.current()["enabled"] is False
 
 
+@pytest.mark.parametrize("headers", FOREIGN)
+def test_guard_works_without_middleware(cfg, headers):
+    app = FastAPI()
+    app.include_router(ra.router)
+    c = TestClient(app, client=LOCAL, base_url="http://127.0.0.1:8001")
+    assert c.get("/api/remote-access").status_code == 200
+    assert c.get("/api/remote-access", headers=headers).status_code == 403
+
+
+def _real_routes():
+    """Moi (method, path) cua server that, tru API cong khai va tai lieu."""
+    from apps import web_stream as ws
+
+    found = []
+
+    def walk(routes):
+        for r in routes:
+            inner = getattr(r, "original_router", None)
+            if inner is not None:
+                walk(inner.routes)
+            elif getattr(r, "methods", None) and r.path not in ra.PUBLIC_PATHS | ra.DOC_PATHS:
+                found.extend((m, r.path) for m in r.methods - {"HEAD", "OPTIONS"})
+
+    walk(ws.app.routes)
+    return found
+
+
+@pytest.mark.parametrize("headers", FOREIGN)
+def test_foreign_web_pages_cannot_reach_any_internal_route(cfg, headers):
+    routes = _real_routes()
+    paths = {path for _, path in routes}
+    assert {"/api/history", "/api/pronunciations", "/api/settings/server-port", "/api/remote-access"} <= paths
+
+    # Route that khong duoc chay: chi hong lop chan la bao loi, khong xoa hay doi gi tren may.
+    async def reached(scope, receive, send):
+        raise AssertionError(f"lot toi route: {scope['method']} {scope['path']}")
+
+    c = TestClient(ra.RemoteAccessMiddleware(reached), client=LOCAL, base_url="http://127.0.0.1:8001")
+    for method, path in routes:
+        assert c.request(method, path, headers=headers).status_code == 403, (method, path)
+        # Trinh duyet hoi quyen truoc khi gui PUT/DELETE/JSON: cung phai bi tu choi.
+        ask = {"Access-Control-Request-Method": method, **headers}
+        assert c.options(path, headers=ask).status_code == 403, (method, path)
+
+
+def test_real_server_uses_the_guard(cfg):
+    from apps import web_stream as ws
+
+    # Lop them sau cung nam ngoai cung.
+    assert ws.app.user_middleware[0].cls is ra.RemoteAccessMiddleware
+    c = TestClient(ws.app, client=LOCAL, base_url="http://127.0.0.1:8001")
+    for origin in ("https://evil.example", "null"):
+        assert c.get("/api/history", headers={"Origin": origin}).status_code == 403
+
+
+@pytest.mark.parametrize("origin", ["https://my-site.example", "null"])
+def test_web_pages_can_still_use_public_api(cfg, origin):
+    c = _client(LOCAL)
+    r = c.get("/health", headers={"Origin": origin})
+    assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "*"
+    assert c.post("/api/tts/generate", headers={"Origin": origin}).status_code == 200
+    ask = {"Origin": origin, "Access-Control-Request-Method": "POST"}
+    assert c.options("/api/tts/generate", headers=ask).status_code == 200
+
+
 @pytest.mark.parametrize(
-    "origin", ["http://127.0.0.1:8001", "http://localhost:1420"]
+    "origin", ["http://127.0.0.1:8001", "http://localhost:1420", "http://[::1]:8001"]
 )
 def test_app_origins_allowed(cfg, origin):
-    assert _client(LOCAL).get("/api/remote-access", headers={"Origin": origin}).status_code == 200
+    c = _client(LOCAL)
+    for path in ("/api/remote-access", "/api/history"):
+        assert c.get(path, headers={"Origin": origin}).status_code == 200
+        ask = {"Origin": origin, "Access-Control-Request-Method": "PUT"}
+        assert c.options(path, headers=ask).status_code == 200
 
 
 def test_listen_host_follows_setting(cfg):

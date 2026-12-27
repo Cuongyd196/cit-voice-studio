@@ -40,6 +40,10 @@ export function setRequestLanguage(code: string | null): void {
   requestLanguage = code || null;
 }
 
+export function getRequestLanguage(): string | null {
+  return requestLanguage;
+}
+
 export interface SynthesisResult {
   blob: Blob;
   durationSeconds: number;
@@ -161,6 +165,8 @@ export interface UiPrefs {
   allowSentenceEdit?: boolean;
   autoPlayOnGenerate?: boolean;
   defaultVoiceId?: string;
+  /** Mã các giọng yêu thích, của mọi mô hình. */
+  favoriteVoiceIds?: string[];
   /** Đã tắt gợi ý tải giọng nước ngoài. */
   foreignVoicesHintDismissed?: boolean;
   /** Ngôn ngữ giao diện; thiếu = chưa chọn, giao diện tự nhận theo máy. */
@@ -686,7 +692,10 @@ export async function cancelModelDownload(apiUrl: string): Promise<void> {
 // Phu de (SRT) + lich su luu tren o dia
 // ---------------------------------------------------------------------------
 
-async function detailOf(response: Response, fallback: string): Promise<string> {
+export async function detailOf(
+  response: Response,
+  fallback: string
+): Promise<string> {
   const raw = await response.text().catch(() => "");
   try {
     const body = localize(JSON.parse(raw));

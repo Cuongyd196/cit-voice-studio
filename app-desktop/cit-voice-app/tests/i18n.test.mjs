@@ -13,8 +13,10 @@ const PLACEHOLDER = /\{\d+\}/g;
 const DATA_FILES = new Set([
   "batch-parse.ts",
   "pronunciation-csv.ts",
+  "script-samples.ts",
   "text-cleanup.ts",
   "text-tools.ts",
+  "video-script.ts",
 ]);
 
 const readJson = (file) =>
@@ -79,7 +81,11 @@ test("mọi t() đều có bản tiếng Anh", () => {
 
 test("chữ tiếng Việt trên giao diện đều đã bọc t()", () => {
   // "Đa ngôn ngữ": chuỗi do máy chủ gửi, model-caps.tsx phải so nguyên văn.
-  assert.deepEqual(unwrapped, ["model-caps.tsx: Đa ngôn ngữ"]);
+  // draw-scene.ts: chuỗi mẫu để nạp đủ bộ chữ của phông, không hiện ra màn hình.
+  assert.deepEqual(unwrapped.sort(), [
+    "draw-scene.ts: Aa1 ăâđêôơư ạảấầẩẫậ ĂÂĐÊÔƠƯ",
+    "model-caps.tsx: Đa ngôn ngữ",
+  ]);
 });
 
 test("bản dịch giữ đủ các chỗ thay {0}, {1}…", () => {

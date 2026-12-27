@@ -44,6 +44,11 @@ bạn bấm Tải về, máy bạn tự tải nó từ PyPI vào một thư mụ
 có `phonemizer` (GPL-3.0-or-later) và espeak-ng qua `espeakng-loader` (GPL-3.0); danh
 sách đầy đủ và giấy phép từng gói ghi trong `NOTICE`.
 
+## Mediabunny: đóng gói MP4 ở menu Tạo Video
+
+Dùng nguyên bản [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8, giấy phép
+MPL-2.0, không sửa mã nguồn. Mã nguồn và giấy phép: https://github.com/Vanilagy/mediabunny.
+
 ## Các thư viện khác
 
 Ứng dụng còn dùng khoảng 90 thư viện mã nguồn mở theo giấy phép MIT, BSD, Apache-2.0,

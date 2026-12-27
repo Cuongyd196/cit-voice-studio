@@ -137,6 +137,8 @@ from starlette.background import BackgroundTask
 from apps.power import full_speed
 from apps import history_store
 app.include_router(history_store.router, include_in_schema=False)
+from apps import video_store
+app.include_router(video_store.router, include_in_schema=False)
 from apps import gpu_memory
 app.include_router(gpu_memory.router, include_in_schema=False)
 gpu_memory.engine_getter = lambda: vieneu
@@ -1622,6 +1624,50 @@ def _generate_to_history(req: TtsToHistoryReq, cancelled: Optional[threading.Eve
         "elapsed_seconds": round(elapsed, 3),
         "rtf": round(elapsed / duration_sec, 3) if duration_sec else 0,
         "srt": srt,
+    }
+
+
+class SceneVoiceReq(BaseModel):
+    text: str = Field(max_length=10_000)
+    voice_id: Optional[str] = None
+    speed: float = Field(1.0, ge=0.5, le=2.0)
+    language: Optional[str] = None
+
+
+@app.post("/api/video/projects/{project_id}/voice", include_in_schema=False,
+          dependencies=[Depends(remote_access.require_this_machine)])
+async def video_scene_voice(project_id: str, req: SceneVoiceReq, request: Request):
+    """Giọng đọc cho một cảnh của "Tạo Video", kèm mốc phụ đề đo từ audio thật."""
+    return await _run_while_connected(request, lambda cancelled: _video_scene_voice(project_id, req, cancelled))
+
+
+@_one_model
+def _video_scene_voice(project_id: str, req: SceneVoiceReq, cancelled: Optional[threading.Event] = None):
+    text = req.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Văn bản không được để trống")
+    _require_disk_space(video_store.video_dir(), _text_seconds(text, req.speed))
+    sr = _model_info().get("sample_rate", SAMPLE_RATE)
+    kwargs = {"voice": req.voice_id or None, "temperature": 0.8, **_language_kwargs(req.language)}
+    path = video_store.new_file(project_id, ".wav")
+    try:
+        samples, cues = _synthesize_with_cues_to_file(
+            text, sr, _cancellable(_tts_infer(None, **kwargs), cancelled), path, speed=req.speed,
+            infer_many=_tts_infer_many(None, cancelled, **kwargs))
+        if samples == 0:
+            raise HTTPException(status_code=500, detail="Không tạo được dữ liệu âm thanh")
+        if cancelled is not None and cancelled.is_set():
+            raise _ClientGone()
+    except (HTTPException, _ClientGone):
+        _remove_quietly(path)
+        raise
+    except Exception as e:
+        _remove_quietly(path)
+        raise HTTPException(status_code=500, detail=f"Lỗi tạo giọng nói: {e}")
+    return {
+        "file": path.name,
+        "duration": samples / sr,
+        "cues": [{"start": c.start, "end": c.end, "text": c.text.replace("\n", " ")} for c in cues],
     }
 
 

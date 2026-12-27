@@ -37,6 +37,13 @@ interface DesktopApi {
     path: string,
     reveal: boolean
   ) => Promise<{ error?: string; success: boolean }>;
+  /** Chuyển video vừa xuất vào thư mục đã chọn, "" là thư mục của dự án. */
+  save_video_export?: (
+    exportId: string,
+    filename: string,
+    projectId: string,
+    folder: string
+  ) => Promise<{ error?: string; path?: string; success: boolean }>;
   set_save_settings: (
     settings: Partial<Pick<SaveSettings, "ask" | "folder" | "open_after">>
   ) => Promise<SaveSettings & { error?: string; success: boolean }>;

@@ -52,8 +52,10 @@ export interface VoiceGroup {
   voices: VoiceOption[];
 }
 
-/** Nhom cho <optgroup>: Nữ, Nam, nhân bản, khác - bỏ nhóm rỗng, giữ thứ tự gốc trong nhóm. */
+/** Nhom cho <optgroup>: Yêu thích, Nữ, Nam, nhân bản, khác - bỏ nhóm rỗng, giữ thứ tự gốc trong nhóm. */
 export function groupVoices(voices: VoiceOption[]): VoiceGroup[] {
+  // Mỗi giọng chỉ nằm một nhóm: <select> không cho hai mục trùng giá trị.
+  const favorites: VoiceGroup = { label: t("Giọng yêu thích"), voices: [] };
   const groups: VoiceGroup[] = [
     { label: t("Giọng nữ"), voices: [] },
     { label: t("Giọng nam"), voices: [] },
@@ -61,7 +63,9 @@ export function groupVoices(voices: VoiceOption[]): VoiceGroup[] {
     { label: t("Khác"), voices: [] },
   ];
   for (const v of voices) {
-    if (v.isCloned) {
+    if (v.favorite) {
+      favorites.voices.push(v);
+    } else if (v.isCloned) {
       groups[2].voices.push(v);
     } else if (v.gender === "female") {
       groups[0].voices.push(v);
@@ -71,5 +75,5 @@ export function groupVoices(voices: VoiceOption[]): VoiceGroup[] {
       groups[3].voices.push(v);
     }
   }
-  return groups.filter((g) => g.voices.length > 0);
+  return [favorites, ...groups].filter((g) => g.voices.length > 0);
 }

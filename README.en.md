@@ -39,6 +39,13 @@ No account · No Internet needed after install · Your text and voices never lea
 | 🎧 **Podcasts, dialogues** | 🎬 **Dubbing from subtitles** | 🔌 **API for other apps** |
 | One voice per character, merged into a single audio file. | Drop in an `.srt` file and the speech lands exactly on the video's timestamps. | Call it from scripts, other software or AI agents at `http://127.0.0.1:8001`. |
 
+### What's new in 1.2.0
+
+- **Create video**: combine images, text, narration and background music into a landscape or portrait MP4. Templates, 5 scene transitions and on-screen subtitles are included, and everything is rendered on your computer. See [Create video](#create-video-since-120).
+- **Import a script, split into scenes**: paste text or open a `.txt` file and the app builds the scenes with titles, narration and layouts. Sample scripts and a prompt for AI assistants are included.
+- **Favourite voices**: click the heart next to a voice to keep it at the top of the list.
+- **Security fix, please update**: a web page open on the same computer could read your recordings' text and the API key, and change app settings. Other web pages can now reach only the public speech API. Thanks to Ugur Celik (ucsurf) for the report.
+
 ### What's new in 1.1.1
 
 - **Installing on a slow connection**: download a model package or the GPU support package in your browser, then pick the zip file or folder in **Settings → AI models**. On Windows, an interrupted GPU support download in the app now resumes.
@@ -48,16 +55,6 @@ No account · No Internet needed after install · Your text and voices never lea
 - **Excel dictionary**: a sample file is included, plus a button that adds 18 words the models often misread.
 - **Tidier AI models screen**: one card per model, with ★ on the version that suits your computer.
 - **Fixed two voices playing at once** when you played a sentence, a voice sample or a dictionary sample while a recording was playing.
-
-### What's new in 1.1.0
-
-- **8 more Vietnamese voices**: the **ZeroTTS** model by ZeroWeight AI, a one-time download (~300 MB) in **Settings → AI models** that runs on the CPU. No voice cloning or emotion tags, see [Choosing a model](#choosing-a-model).
-- **Much less RAM**: generating with Turbo INT8 now peaks at about 0.9 GB instead of 2.3 GB (speech engine on Windows, not counting the app window).
-- **Windows: no more slowdown when minimised**. Windows used to throttle the app in the background, which doubled generation time on some machines.
-- **NVIDIA cards**: podcasts, subtitles and dubbing now process several short sentences at once.
-- **Leftover temporary files are removed** at startup, the app **warns when the drive is almost full**, and it won't start a job that cannot fit.
-- Switching models midway no longer mixes two models in one recording: the running job keeps its model, the next one uses the new model.
-- Windows: opening the app again brings back the running window instead of starting a second copy.
 
 Full history: [Releases](../../releases).
 
@@ -69,10 +66,10 @@ Full history: [Releases](../../releases).
 
 | Your machine | File | Size |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.1.1-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.1.1-amd64.deb` | ~456 MB |
-| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.1.1-macos-arm64.dmg` | ~425 MB |
-| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.1.1-macos-x86_64.dmg` | ~442 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.2.0-win-x86_64.exe` | ~362 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.2.0-amd64.deb` | ~457 MB |
+| Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.2.0-macos-arm64.dmg` | ~426 MB |
+| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.2.0-macos-x86_64.dmg` | ~444 MB |
 
 Every package ships with the voice model: it works right after install, with no Internet, and all data stays on your machine.
 
@@ -92,7 +89,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 
 ### Windows
 
-1. Download `CIT-Voice-Studio-v1.1.1-win-x86_64.exe`.
+1. Download `CIT-Voice-Studio-v1.2.0-win-x86_64.exe`.
 2. Double-click it and follow the steps. The installer does not need administrator rights.
 3. Open the app from the Desktop shortcut or the Start Menu.
 
@@ -105,7 +102,7 @@ Measured speed: on an 8th-gen Intel Core i7 (4 cores), 10 minutes of audio takes
 Install the `.deb` package (Ubuntu, Debian, Linux Mint and other Debian-based distributions):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.1.1-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.2.0-amd64.deb
 ```
 
 Open **CIT Voice Studio** from the application menu, or run `cit-voice-studio` in a terminal. Uninstall: `sudo apt remove cit-voice-studio`.
@@ -129,6 +126,7 @@ The Linux and macOS packages include a detailed `HUONG-DAN.txt` guide (in Vietna
 ### Speech generation
 - **25 built-in voices**: male and female, Northern, Central and Southern accents, several styles (news, storytelling, audiobook, conversational…). The voice list shows gender, region and style.
 - **Preview each voice** right in the list before choosing it.
+- **Favourite voices**: click the heart next to a voice. Favourites come first wherever you choose a voice and have their own filter.
 - **English words inside Vietnamese text** are detected and read correctly.
 - Reading speed from 0.75x to 1.50x.
 - Export **WAV** or **MP3**; sample rate depends on the model: Turbo 48 kHz, Nano 24 kHz, Supertonic 44.1 kHz, Kokoro 24 kHz.
@@ -221,6 +219,43 @@ Already have a subtitle file for your video (typed by hand, exported from CapCut
 - When lines get pushed back, the app also gives you an **adjusted subtitle file** so the on-screen text matches the speech.
 - Formatting tags in subtitles (`<i>`, `{\an8}`…) are removed and the pronunciation dictionary is applied.
 - Tip: if many lines are sped up or pushed back, lower the reading speed or shorten the lines.
+
+### Create video (since 1.2.0)
+Combine images with a voice-over into an **MP4** video, landscape **16:9** or portrait **9:16**. Good for lessons and short videos.
+
+1. Open **Create video**, pick a template or click **Import images** (PNG, JPG, WebP). Each image becomes a scene, in file name order. For PowerPoint, save the slides as images first.
+2. Type the narration for each scene, then pick a voice and speed. Drag the scene cards to reorder them. A scene lasts as long as its narration; for a scene without narration, you choose the number of seconds.
+3. In the **Image and layout** tab, give each scene its own image, background color and layout: full-bleed, image left or right, half frame, tilted photo and more. Scenes without an image get text layouts instead. The **Whole image** layout shows only the image; in the other layouts you can turn the text off with **Show text on the scene**.
+4. In the **Effects** tab, pick a transition (fade, through black, push, wipe, zoom), let images slowly zoom in or out, and add **background music** for the whole video (MP3, WAV, M4A, OGG, FLAC, up to 10 minutes). The music loops and gets quieter under the narration.
+5. Click **Export video** and choose 720p or 1080p. The app generates any missing voices, then builds the MP4. The video goes to the project's folder, or to another folder you pick under **Save to**. You can also save **.srt** subtitles next to it.
+
+**Already have a script?** Click **Import a script, split into scenes**, then open a `.txt` file or paste the text. The app splits it into scenes, puts the text on screen, fills in the narration and shows a preview.
+
+```text
+Video: Why is the sky blue?
+Frame: landscape
+
+Scene 1
+Label: Fun science
+Title: Why is the sky blue?
+Description: The answer is in the sunlight
+Narration: Have you ever looked up and wondered why the sky is blue?
+
+Scene 2
+Title: White sunlight has many colors
+Background: mint
+Transition: push
+Narration: Sunlight looks white, but it is really many colors mixed together.
+```
+
+- A scene only needs a **Title** or a **Narration**. You can add **Label**, **Description**, **Image**, **Background**, **Layout**, **Transition** and **Duration** (seconds, for scenes without narration). Leave colors and layouts out and the app varies them.
+- Plain text works too: each paragraph becomes a scene and its first sentence goes on screen.
+- Add pictures with **Choose images for scenes**: name them by scene number (`1.png`, `2.jpg`) or write the file name in **Image**.
+- No script yet? Click **Lesson** or **Short video** for a sample, or **Write with AI** for a prompt to paste into ChatGPT, Gemini or Claude.
+
+- Projects are saved on your machine automatically and survive closing the app. Click **Open project** to see earlier ones, or **Open folder** to get to a project's images, voices, music and videos. Deleting a project also deletes the videos stored in it.
+- Turn on **Captions on video** to burn the text into the picture.
+- Green dot: voice ready. Orange dot: the text or voice changed, regenerate it. Gray dot: no voice yet.
 
 ### Creations
 - Everything you generate is saved on your machine and **survives closing the app**: replay, re-download WAV/MP3/SRT, open the containing folder.
@@ -445,6 +480,7 @@ Inside it:
 | Folder / file | Contents |
 |---|---|
 | `history\` | Generated audio and subtitles |
+| `tao-video\` | Video projects: images, narration and voices for each scene, plus exported videos |
 | `pronunciation-dict.json` | Pronunciation dictionary |
 | `remote-access.json` | Remote access settings and API key |
 | `server-settings.json` | Server port |

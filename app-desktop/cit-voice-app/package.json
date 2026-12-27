@@ -10,7 +10,7 @@
     "check": "ultracite check",
     "fix": "ultracite fix",
     "prepare": "husky",
-    "test": "node --test tests/model-families.test.mjs tests/model-operation-status.test.mjs tests/playback.test.mjs tests/ref-audio.test.mjs tests/speech-estimate.test.mjs tests/startup.test.cjs tests/i18n.test.mjs",
+    "test": "node --test tests/model-families.test.mjs tests/model-operation-status.test.mjs tests/playback.test.mjs tests/ref-audio.test.mjs tests/speech-estimate.test.mjs tests/startup.test.cjs tests/i18n.test.mjs tests/favorites.test.mjs tests/video-timeline.test.mjs tests/video-layouts.test.mjs tests/video-effects.test.mjs tests/video-script.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -22,6 +22,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.7.0",
+    "mediabunny": "^1.66.8",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-error-boundary": "^6.0.0",

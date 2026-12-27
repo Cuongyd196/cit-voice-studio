@@ -8,6 +8,7 @@
 @import "./settings.css";
 @import "./dictionary.css";
 @import "./sentence.css";
+@import "./video.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -741,6 +742,8 @@
   box-shadow: var(--shadow-sm);
 }
 .studio-voice-list {
+  /* Bấm yêu thích thì giọng lên đầu; không để danh sách cuộn theo nó. */
+  overflow-anchor: none;
   flex: 1;
   min-height: 80px;
   overflow-y: auto;
