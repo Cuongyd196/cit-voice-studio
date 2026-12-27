@@ -18,7 +18,7 @@ import { t, tServer } from "@/i18n";
 import type { AppUpdateInfo } from "../api";
 import { UpdateCheckButton } from "./AppUpdate";
 
-// Kho ma nguon cua ban CIT Voice Studio (dung o ca the nguon goc lan chan trang).
+// Kho ma nguon cua ban CIT Voice Studio (hien trong the ban quyen).
 const REPO_CIT = "https://github.com/Cuongyd196/cit-voice-studio";
 
 /** Tính năng chính của cả ứng dụng, không gắn với một mô hình nào. */
@@ -65,15 +65,12 @@ const features = () => [
   },
 ];
 
-/** Mô hình của bên thứ ba: ai làm, dùng để làm gì, giấy phép, đường dẫn. */
+/** Mô hình của bên thứ ba: ai làm, giấy phép, đường dẫn. */
 const models = () => [
   {
     name: "VieNeu-TTS",
     author: t("Phạm Nguyễn Ngọc Bảo"),
     license: "Apache 2.0",
-    text: t(
-      "Giọng tiếng Việt và nhân bản giọng, có sẵn trong bộ cài. CIT Voice Studio được phát triển từ dự án này."
-    ),
     github: "pnnbao97/VieNeu-TTS",
     huggingFace: "pnnbao-ump/VieNeu-TTS",
   },
@@ -81,16 +78,12 @@ const models = () => [
     name: "VieNeu-TTS d3",
     author: "Blaze AI",
     license: "Apache 2.0",
-    text: t(
-      "Bản cải tiến của VieNeu-TTS, tải thêm khi cần. Phân phối lại với sự cho phép của tác giả."
-    ),
     huggingFace: "blaze-voice-ai/vienue-v3-turbo-enhanced",
   },
   {
     name: "ZeroTTS",
     author: "ZeroWeight AI",
     license: "MIT",
-    text: t("Giọng tiếng Việt, tải thêm khi cần."),
     github: "zeroweight-ai/ZeroTTS",
     huggingFace: "zeroweight-ai/ZeroTTS",
   },
@@ -98,7 +91,6 @@ const models = () => [
     name: "Bambu Breeze",
     author: "Biubiu82",
     license: "Apache 2.0",
-    text: t("Giọng tiếng Việt, tải thêm khi cần."),
     github: "Biubiu82/bambu-breeze",
     huggingFace: "Achilles822/bambu-breeze",
   },
@@ -106,9 +98,6 @@ const models = () => [
     name: "Supertonic 3",
     author: "Supertone Inc.",
     license: "OpenRAIL-M",
-    text: t(
-      "Đọc 31 ngôn ngữ, tải thêm khi cần. Giấy phép cấm mạo danh, lừa đảo và đăng nội dung AI mà không ghi rõ."
-    ),
     github: "supertone-oss-archive/supertonic",
     huggingFace: "supertone-oss-archive/supertonic-3",
   },
@@ -116,9 +105,6 @@ const models = () => [
     name: "Kokoro-82M",
     author: "hexgrad",
     license: "Apache 2.0",
-    text: t(
-      "Giọng bản xứ của 8 ngôn ngữ, tải thêm khi cần. Bộ tách âm tải kèm có phần GPL-3.0, không nằm trong bộ cài."
-    ),
     github: "hexgrad/kokoro",
     huggingFace: "hexgrad/Kokoro-82M",
   },
@@ -274,18 +260,15 @@ export const AboutTab: React.FC<AboutTabProps> = ({
         </p>
       </div>
 
-      {/* 4. Bản quyền: ứng dụng trước, rồi từng mô hình của ai và giấy phép gì. */}
-      <div className="space-y-4 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
+      {/* 4. Bản quyền và lời cảm ơn: mỗi mô hình một dòng. */}
+      <div className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs">
         <div>
-          <h3 className="font-bold text-foreground text-sm">
-            {t("Bản quyền")}
-          </h3>
-          <p className="mt-1.5 text-foreground/90 text-sm leading-relaxed">
+          <p className="text-foreground/90 text-sm leading-relaxed">
             {t(
               "CIT Voice Studio do Cường IT phát triển, mã nguồn mở theo giấy phép Apache 2.0."
             )}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
             <a
               className={LINK_CLASS}
               href={REPO_CIT}
@@ -309,69 +292,55 @@ export const AboutTab: React.FC<AboutTabProps> = ({
           </div>
         </div>
 
-        <div className="border-border/50 border-t pt-4">
-          <h3 className="font-bold text-foreground text-sm">
-            {t("Các mô hình giọng nói")}
-          </h3>
-          <p className="mt-1.5 text-muted-foreground text-xs leading-relaxed">
-            {t(
-              "Mỗi mô hình thuộc bản quyền của tác giả đó. CIT Voice Studio là ứng dụng độc lập, không phải sản phẩm chính thức của họ."
-            )}
-          </p>
-          <ul className="mt-2 divide-y divide-border/50">
-            {models().map((model) => (
-              <li className="py-2.5 text-xs" key={model.name}>
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <strong className="text-foreground text-sm">
-                    {model.name}
-                  </strong>
-                  <span className="text-muted-foreground">
-                    {model.author} · {model.license}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-foreground/90 leading-relaxed">
-                  {model.text}
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-                  {model.github && (
-                    <a
-                      className={LINK_CLASS}
-                      href={`https://github.com/${model.github}`}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      <Code2 className="h-3.5 w-3.5" />
-                      <span>{model.github}</span>
-                      <ExternalLink className="h-3 w-3 opacity-70" />
-                    </a>
-                  )}
-                  <a
-                    className={LINK_CLASS}
-                    href={`https://huggingface.co/${model.huggingFace}`}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    <span>Hugging Face</span>
-                    <ExternalLink className="h-3 w-3 opacity-70" />
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+        <p className="border-border/50 border-t pt-3 text-foreground/90 text-sm leading-relaxed">
+          {t(
+            "Ứng dụng dùng nhiều mô hình giọng nói khác nhau. Xin cảm ơn các tác giả đã xây dựng và chia sẻ:"
+          )}
+        </p>
 
-      {/* 5. Footer */}
-      <div className="pt-1 text-center">
-        <a
-          className="inline-flex items-center gap-1.5 font-bold text-muted-foreground text-xs transition-colors hover:text-sky-500"
-          href={REPO_CIT}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <span>{t("Cường IT")}</span>
-          <ExternalLink className="h-3 w-3 opacity-70" />
-        </a>
+        <ul className="space-y-1.5 text-xs">
+          {models().map((model) => (
+            <li
+              className="flex flex-wrap items-center gap-x-3 gap-y-0.5"
+              key={model.name}
+            >
+              <strong className="w-28 shrink-0 text-foreground">
+                {model.name}
+              </strong>
+              <span className="w-64 shrink-0 text-muted-foreground">
+                {model.author} · {model.license}
+              </span>
+              {model.github && (
+                <a
+                  className={LINK_CLASS}
+                  href={`https://github.com/${model.github}`}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <span>GitHub</span>
+                  <ExternalLink className="h-3 w-3 opacity-70" />
+                </a>
+              )}
+              <a
+                className={LINK_CLASS}
+                href={`https://huggingface.co/${model.huggingFace}`}
+                rel="noreferrer"
+                target="_blank"
+              >
+                <span>Hugging Face</span>
+                <ExternalLink className="h-3 w-3 opacity-70" />
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {/* Apache 2.0 buộc giữ thông báo bản quyền trong bản phát hành (LICENSE + NOTICE
+            đi kèm bộ cài), không buộc hiển thị đầy đủ trong giao diện. */}
+        <p className="border-border/50 border-t pt-2 text-[12px] text-muted-foreground leading-relaxed">
+          {t(
+            "Ứng dụng độc lập, không phải sản phẩm chính thức của các tác giả trên. VieNeu-TTS d3 được phân phối lại với sự cho phép của Blaze AI. Supertonic 3 cấm mạo danh, lừa đảo và đăng nội dung AI mà không ghi rõ. Bộ tách âm tải kèm Kokoro có phần GPL-3.0, không nằm trong bộ cài."
+          )}
+        </p>
       </div>
     </div>
   );

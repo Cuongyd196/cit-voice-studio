@@ -1090,16 +1090,10 @@
   "Ghép ảnh, chữ, giọng đọc và nhạc nền thành video MP4, ngang hoặc dọc.": "Combine images, text, narration and background music into an MP4 video, landscape or portrait.",
   "Riêng tư trên máy bạn": "Private, on your computer",
   "Văn bản, giọng nói và video được xử lý ngay trên máy, không gửi ra ngoài. Không cần tài khoản.": "Text, voices and video are processed on your computer and never sent out. No account needed.",
-  "Giọng tiếng Việt và nhân bản giọng, có sẵn trong bộ cài. CIT Voice Studio được phát triển từ dự án này.": "Vietnamese voices and voice cloning, included in the installer. CIT Voice Studio was built on this project.",
-  "Bản cải tiến của VieNeu-TTS, tải thêm khi cần. Phân phối lại với sự cho phép của tác giả.": "An enhanced version of VieNeu-TTS, optional download. Redistributed with the author's permission.",
-  "Giọng tiếng Việt, tải thêm khi cần.": "Vietnamese voices, optional download.",
-  "Đọc 31 ngôn ngữ, tải thêm khi cần. Giấy phép cấm mạo danh, lừa đảo và đăng nội dung AI mà không ghi rõ.": "Speaks 31 languages, optional download. The license forbids impersonation, fraud and undisclosed AI content.",
-  "Giọng bản xứ của 8 ngôn ngữ, tải thêm khi cần. Bộ tách âm tải kèm có phần GPL-3.0, không nằm trong bộ cài.": "Native voices for 8 languages, optional download. The phonemizer downloaded with it includes GPL-3.0 parts and is not in the installer.",
   "Mô hình đang dùng": "Model in use",
-  "Bản quyền": "Copyright",
-  "CIT Voice Studio do Cường IT phát triển, mã nguồn mở theo giấy phép Apache 2.0.": "CIT Voice Studio is developed by Cường IT and is open source under the Apache 2.0 license.",
-  "Các mô hình giọng nói": "Voice models",
-  "Mỗi mô hình thuộc bản quyền của tác giả đó. CIT Voice Studio là ứng dụng độc lập, không phải sản phẩm chính thức của họ.": "Each model belongs to its author. CIT Voice Studio is an independent app, not an official product of theirs.",
   "Người dùng tự chịu trách nhiệm trước pháp luật về nội dung mình tạo ra. Tác giả CIT Voice Studio và tác giả các mô hình giọng nói không chịu trách nhiệm với việc sử dụng sai mục đích.": "You are legally responsible for the content you create. The authors of CIT Voice Studio and of the voice models are not liable for misuse.",
-  "Ứng dụng miễn phí. Muốn ủng hộ tác giả, mời bạn xem": "The app is free. To support the author, visit"
+  "Ứng dụng miễn phí. Muốn ủng hộ tác giả, mời bạn xem": "The app is free. To support the author, visit",
+  "Ứng dụng độc lập, không phải sản phẩm chính thức của các tác giả trên. VieNeu-TTS d3 được phân phối lại với sự cho phép của Blaze AI. Supertonic 3 cấm mạo danh, lừa đảo và đăng nội dung AI mà không ghi rõ. Bộ tách âm tải kèm Kokoro có phần GPL-3.0, không nằm trong bộ cài.": "This is an independent app, not an official product of the authors above. VieNeu-TTS d3 is redistributed with Blaze AI's permission. Supertonic 3 forbids impersonation, fraud and undisclosed AI content. The phonemizer downloaded with Kokoro includes GPL-3.0 parts and is not in the installer.",
+  "CIT Voice Studio do Cường IT phát triển, mã nguồn mở theo giấy phép Apache 2.0.": "CIT Voice Studio is developed by Cường IT and is open source under the Apache 2.0 license.",
+  "Ứng dụng dùng nhiều mô hình giọng nói khác nhau. Xin cảm ơn các tác giả đã xây dựng và chia sẻ:": "The app uses several different voice models. Thank you to the authors who built and shared them:"
 }
