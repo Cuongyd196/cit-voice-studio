@@ -54,6 +54,32 @@ def test_bo_ma_giong_khong_hop_le(sai):
     assert ui_prefs.update({"defaultVoiceId": sai}) == {}
 
 
+def test_giong_yeu_thich_luu_va_bo_het_duoc():
+    ui_prefs.update({"favoriteVoiceIds": ["Trúc Ly", "af_heart"]})
+    ui_prefs.update({"theme": "dark"})
+    assert ui_prefs.load() == {"favoriteVoiceIds": ["Trúc Ly", "af_heart"], "theme": "dark"}
+    ui_prefs.update({"favoriteVoiceIds": []})
+    assert ui_prefs.load()["favoriteVoiceIds"] == []
+
+
+@pytest.mark.parametrize("sai", ["Trúc Ly", [1], [""], ["x" * 201], ["a"] * 501, None])
+def test_giong_yeu_thich_sai_thi_giu_danh_sach_cu(sai):
+    ui_prefs.update({"favoriteVoiceIds": ["Trúc Ly"]})
+    assert ui_prefs.update({"favoriteVoiceIds": sai}) == {"favoriteVoiceIds": ["Trúc Ly"]}
+
+
+def test_luu_cung_luc_khong_mat_thay_doi():
+    from concurrent.futures import ThreadPoolExecutor
+
+    changes = [{"theme": "dark"}, {"withSubtitles": True}, {"stableVoice": True},
+               {"favoriteVoiceIds": ["Trúc Ly"]}, {"playbackSpeed": 1.25}]
+    for _ in range(5):
+        ui_prefs.settings_path().unlink(missing_ok=True)
+        with ThreadPoolExecutor(5) as pool:
+            list(pool.map(ui_prefs.update, changes))
+        assert len(ui_prefs.load()) == 5
+
+
 def test_file_hong_thi_rong():
     p = ui_prefs.settings_path()
     p.parent.mkdir(parents=True)

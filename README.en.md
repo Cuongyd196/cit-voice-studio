@@ -129,6 +129,7 @@ The Linux and macOS packages include a detailed `HUONG-DAN.txt` guide (in Vietna
 ### Speech generation
 - **25 built-in voices**: male and female, Northern, Central and Southern accents, several styles (news, storytelling, audiobook, conversational…). The voice list shows gender, region and style.
 - **Preview each voice** right in the list before choosing it.
+- **Favourite voices**: click the heart next to a voice. Favourites come first wherever you choose a voice and have their own filter.
 - **English words inside Vietnamese text** are detected and read correctly.
 - Reading speed from 0.75x to 1.50x.
 - Export **WAV** or **MP3**; sample rate depends on the model: Turbo 48 kHz, Nano 24 kHz, Supertonic 44.1 kHz, Kokoro 24 kHz.

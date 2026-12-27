@@ -165,6 +165,8 @@ export interface UiPrefs {
   allowSentenceEdit?: boolean;
   autoPlayOnGenerate?: boolean;
   defaultVoiceId?: string;
+  /** Mã các giọng yêu thích, của mọi mô hình. */
+  favoriteVoiceIds?: string[];
   /** Đã tắt gợi ý tải giọng nước ngoài. */
   foreignVoicesHintDismissed?: boolean;
   /** Ngôn ngữ giao diện; thiếu = chưa chọn, giao diện tự nhận theo máy. */

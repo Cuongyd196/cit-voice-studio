@@ -65,6 +65,7 @@ import { TermsGate } from "./components/TermsGate";
 import { TextEditor } from "./components/TextEditor";
 import { VoiceCloningTab } from "./components/VoiceCloningTab";
 import { VoiceSelector } from "./components/VoiceSelector";
+import { markFavorites, toggleFavorite } from "./favorites";
 import {
   downloadHistoryAudio,
   entryBlob,
@@ -186,6 +187,13 @@ export const TtsStudio: React.FC = () => {
 
   // Dữ liệu đọc văn bản
   const [voices, setVoices] = useState<VoiceOption[]>([]);
+  // undefined = chưa đọc xong tuỳ chọn đã lưu: chưa cho bấm, khỏi ghi đè danh sách cũ.
+  const [favoriteIds, setFavoriteIds] = useState<string[] | undefined>();
+  const latestFavorites = useRef<string[]>([]);
+  const markedVoices = useMemo(
+    () => markFavorites(voices, favoriteIds ?? []),
+    [voices, favoriteIds]
+  );
   // Kha nang cua mo hinh dang chay (tu /health): ngon ngu doc duoc, co nhan ban khong.
   const [modelLanguages, setModelLanguages] = useState<LanguageOption[]>([]);
   const [supportsCloning, setSupportsCloning] = useState(true);
@@ -275,10 +283,13 @@ export const TtsStudio: React.FC = () => {
           setIsDark(prefs.theme === "dark");
         }
         setVoicesHintDismissed(prefs.foreignVoicesHintDismissed ?? false);
+        latestFavorites.current = prefs.favoriteVoiceIds ?? [];
+        setFavoriteIds(latestFavorites.current);
         const {
           theme: _theme,
           language: _language,
           foreignVoicesHintDismissed: _hint,
+          favoriteVoiceIds: _favorites,
           withSubtitles: savedSubtitles,
           allowSentenceEdit: savedSentenceEdit,
           stableVoice: savedStable,
@@ -311,6 +322,20 @@ export const TtsStudio: React.FC = () => {
     },
     [settings.apiUrl]
   );
+
+  // Mỗi lần ghi cả danh sách nên phải ghi lần lượt: bấm nhanh hai giọng mà lần trước
+  // tới sau thì mất lần bấm cuối.
+  const favoriteSave = useRef<Promise<unknown>>(Promise.resolve());
+  const handleToggleFavorite = (voiceId: string) => {
+    const next = toggleFavorite(latestFavorites.current, voiceId);
+    latestFavorites.current = next;
+    setFavoriteIds(next);
+    favoriteSave.current = favoriteSave.current.then(() =>
+      saveUiPrefs(settings.apiUrl, { favoriteVoiceIds: next }).catch(() => {
+        // Không lưu được thì vẫn dùng được trong phiên này.
+      })
+    );
+  };
 
   // Lần đầu mở: ghi lại ngôn ngữ tự nhận, để cài đặt của máy có đổi thì app vẫn giữ.
   useEffect(() => {
@@ -574,6 +599,10 @@ export const TtsStudio: React.FC = () => {
   // chuyển về giọng đầu danh sách; các tab khác nhận danh sách mới qua `voices`.
   const handleDeleteCustomVoice = async (voiceId: string) => {
     await deleteCustomVoice(settings.apiUrl, voiceId);
+    // Giọng mới đặt trùng tên không được tự thành yêu thích.
+    if (latestFavorites.current.includes(voiceId)) {
+      handleToggleFavorite(voiceId);
+    }
     const voiceList = await fetchVoices(settings.apiUrl);
     setVoices(voiceList);
     setSelectedVoiceId((previous) =>
@@ -1005,6 +1034,7 @@ export const TtsStudio: React.FC = () => {
                       <VoiceSelector
                         apiUrl={settings.apiUrl}
                         disabled={isGenerating}
+                        favoriteIds={favoriteIds}
                         onChangeSpeed={(s) => {
                           setSpeed(s);
                           audioEngineRef.current.setPlaybackRate(s);
@@ -1012,9 +1042,10 @@ export const TtsStudio: React.FC = () => {
                         onCloneVoice={() => setActiveTab("clone")}
                         onDeleteVoice={handleDeleteCustomVoice}
                         onSelectVoice={setSelectedVoiceId}
+                        onToggleFavorite={handleToggleFavorite}
                         selectedVoiceId={selectedVoiceId}
                         speed={speed}
-                        voices={voices}
+                        voices={markedVoices}
                       />
                     </div>
                     <details className="studio-generation-options">
@@ -1153,7 +1184,7 @@ export const TtsStudio: React.FC = () => {
                   apiUrl={settings.apiUrl}
                   onAddHistory={handleAddHistory}
                   restoredScript={restoredConversation}
-                  voices={voices}
+                  voices={markedVoices}
                 />
               </div>
 
@@ -1168,7 +1199,7 @@ export const TtsStudio: React.FC = () => {
                   onSendToTts={handleSendToTtsFromPdf}
                   speed={speed}
                   voicePace={voicePace}
-                  voices={voices}
+                  voices={markedVoices}
                 />
               </div>
 
@@ -1179,7 +1210,7 @@ export const TtsStudio: React.FC = () => {
                   apiUrl={settings.apiUrl}
                   connected={connectionStatus === "connected"}
                   defaultVoiceId={selectedVoiceId}
-                  voices={voices}
+                  voices={markedVoices}
                 />
               </div>
 
@@ -1189,7 +1220,7 @@ export const TtsStudio: React.FC = () => {
                 <BatchTab
                   apiUrl={settings.apiUrl}
                   defaultVoiceId={selectedVoiceId}
-                  voices={voices}
+                  voices={markedVoices}
                 />
               </div>
 
@@ -1413,7 +1444,7 @@ export const TtsStudio: React.FC = () => {
           }}
           onUpdateChecked={handleUpdateChecked}
           settings={settings}
-          voices={voices}
+          voices={markedVoices}
         />
 
         {/* Màn hình chờ khi khởi động */}

@@ -1,5 +1,6 @@
 import {
   Check,
+  Heart,
   Loader2,
   Play,
   Sliders,
@@ -10,6 +11,7 @@ import {
 import React, { useEffect, useRef, useState } from "react";
 import { t, uiLocale } from "@/i18n";
 import { fetchVoicePreview } from "../api";
+import { favoritesFirst } from "../favorites";
 import { describeVoice, useModelCaps } from "../model-caps";
 import { claimPlayback } from "../playback";
 import type { VoiceOption } from "../types";
@@ -83,6 +85,33 @@ function DeleteVoiceButton({
   );
 }
 
+interface FavoriteVoiceButtonProps {
+  active: boolean;
+  name: string;
+  onToggle: () => void;
+}
+
+function FavoriteVoiceButton({
+  active,
+  name,
+  onToggle,
+}: FavoriteVoiceButtonProps) {
+  return (
+    <button
+      aria-label={t("Yêu thích giọng {0}", name)}
+      aria-pressed={active}
+      className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-rose-500/10 hover:text-rose-500 ${
+        active ? "text-rose-500" : "text-muted-foreground"
+      }`}
+      onClick={onToggle}
+      title={active ? t("Bỏ yêu thích") : t("Thêm vào giọng yêu thích")}
+      type="button"
+    >
+      <Heart className={`h-3.5 w-3.5 ${active ? "fill-current" : ""}`} />
+    </button>
+  );
+}
+
 interface PreviewVoiceButtonProps {
   disabled?: boolean;
   name: string;
@@ -136,11 +165,14 @@ interface VoiceSelectorProps {
   /** Có thì hiện nút nghe thử trên từng giọng. */
   apiUrl?: string;
   disabled?: boolean;
+  /** Không truyền (chưa đọc xong tuỳ chọn đã lưu) thì ẩn nút yêu thích. */
+  favoriteIds?: string[];
   onChangeSpeed: (speed: number) => void;
   onCloneVoice?: () => void;
   /** Xoá giọng nhân bản đã lưu; không truyền thì không hiện nút xoá. */
   onDeleteVoice?: (voiceId: string) => Promise<void>;
   onSelectVoice: (voiceId: string) => void;
+  onToggleFavorite?: (voiceId: string) => void;
   selectedVoiceId: string;
   speed: number;
   voices: VoiceOption[];
@@ -156,6 +188,8 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
   onChangeSpeed,
   onDeleteVoice,
   disabled,
+  favoriteIds,
+  onToggleFavorite,
 }) => {
   // Giong Supertonic doc moi ngon ngu: the giong ghi ngon ngu dang chon.
   const { language, languageName, languages, setLanguage } = useModelCaps();
@@ -311,7 +345,14 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
   };
   // Tách khỏi vòng map để giữ độ phức tạp của component trong ngưỡng lint.
   const renderActions = (voice: VoiceOption, isSelected: boolean) => (
-    <div className="flex items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-1">
+      {favoriteIds && onToggleFavorite && (
+        <FavoriteVoiceButton
+          active={favoriteIds.includes(voice.id)}
+          name={voice.name}
+          onToggle={() => onToggleFavorite(voice.id)}
+        />
+      )}
       {apiUrl && (
         <PreviewVoiceButton
           disabled={disabled}
@@ -337,7 +378,7 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
   );
 
   const [filterGender, setFilterGender] = useState<
-    "all" | "female" | "male" | "cloned"
+    "all" | "female" | "male" | "cloned" | "favorite"
   >("all");
 
   // Ô nhập giữ bản nháp dạng chuỗi trong lúc gõ. Nếu ép kiểu số ngay từng phím thì
@@ -360,21 +401,26 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
     setSpeedDraft(next.toFixed(2));
   };
 
-  const filteredVoices = voices.filter((v) => {
-    if (!matchesLanguage(v)) {
-      return false;
+  const filteredVoices = favoritesFirst(voices, favoriteIds ?? []).filter(
+    (v) => {
+      if (!matchesLanguage(v)) {
+        return false;
+      }
+      if (filterGender === "favorite") {
+        return favoriteIds?.includes(v.id);
+      }
+      if (filterGender === "cloned") {
+        return v.isCloned;
+      }
+      if (filterGender === "female") {
+        return v.gender === "female";
+      }
+      if (filterGender === "male") {
+        return v.gender === "male";
+      }
+      return true;
     }
-    if (filterGender === "cloned") {
-      return v.isCloned;
-    }
-    if (filterGender === "female") {
-      return v.gender === "female";
-    }
-    if (filterGender === "male") {
-      return v.gender === "male";
-    }
-    return true;
-  });
+  );
 
   const selectedRowRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -415,6 +461,18 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
             {filter.label}
           </button>
         ))}
+        {favoriteIds && (
+          <button
+            aria-label={t("Giọng yêu thích")}
+            aria-pressed={filterGender === "favorite"}
+            className="flex items-center justify-center"
+            onClick={() => setFilterGender("favorite")}
+            title={t("Giọng yêu thích")}
+            type="button"
+          >
+            <Heart className="h-4 w-4" />
+          </button>
+        )}
       </fieldset>
 
       {deleteError && (
@@ -454,8 +512,14 @@ export const VoiceSelector: React.FC<VoiceSelectorProps> = ({
       {/* Danh sách giọng đọc */}
       <div className="studio-voice-list">
         {filteredVoices.length === 0 ? (
-          <div className="flex h-20 flex-col items-center justify-center text-muted-foreground text-xs">
-            <span>{t("Không tìm thấy giọng đọc phù hợp")}</span>
+          <div className="flex h-20 flex-col items-center justify-center px-3 text-center text-muted-foreground text-xs">
+            <span>
+              {filterGender === "favorite"
+                ? t(
+                    "Mô hình này chưa có giọng yêu thích. Bấm hình trái tim cạnh tên giọng để thêm."
+                  )
+                : t("Không tìm thấy giọng đọc phù hợp")}
+            </span>
           </div>
         ) : (
           filteredVoices.map((voice) => {

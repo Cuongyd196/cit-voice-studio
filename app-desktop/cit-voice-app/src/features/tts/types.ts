@@ -1,6 +1,8 @@
 export interface VoiceOption {
   avatar?: string;
   description?: string;
+  /** Người dùng đánh dấu yêu thích (khác `featured`). */
+  favorite?: boolean;
   /** Giọng tác giả VieNeu chọn (xếp đầu danh sách). */
   featured?: boolean;
   gender?: "male" | "female" | "neutral";

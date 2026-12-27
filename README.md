@@ -138,6 +138,7 @@ Bản Linux và macOS có file `HUONG-DAN.txt` đi kèm, hướng dẫn chi ti�
 ### Tạo giọng nói
 - **25 giọng có sẵn**: nam và nữ, giọng Bắc, Trung, Nam, nhiều phong cách (tin tức, kể chuyện, đọc truyện, tự nhiên…). Danh sách chọn giọng ghi rõ giới tính, vùng miền và phong cách.
 - **Nghe thử từng giọng** ngay trong danh sách trước khi chọn.
+- **Giọng yêu thích**: bấm hình trái tim cạnh tên giọng. Giọng yêu thích đứng đầu trong các ô chọn giọng và có bộ lọc riêng.
 - **Đọc tiếng Anh xen tiếng Việt**: tự nhận ra từ tiếng Anh và đọc đúng.
 - Chỉnh tốc độ đọc từ 0.75x đến 1.50x.
 - Xuất **WAV** hoặc **MP3**; tần số theo mô hình: Turbo 48 kHz, Nano 24 kHz, Supertonic 44,1 kHz, Kokoro 24 kHz.

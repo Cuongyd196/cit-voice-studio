@@ -18,6 +18,7 @@ import json
 import logging
 import os
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any, Dict
 
@@ -28,6 +29,8 @@ from apps.remote_access import require_this_machine
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+# Đọc - gộp - ghi: hai lần lưu cùng lúc không được làm mất thay đổi của nhau.
+_lock = threading.Lock()
 
 
 def _is_number(lo: float, hi: float):
@@ -51,6 +54,9 @@ _FIELDS = {
     "silenceDuration": _is_number(0.0, 10.0),
     # Rỗng = dùng giọng mặc định của mô hình.
     "defaultVoiceId": lambda v: isinstance(v, str) and len(v) <= 200,
+    # Mã các giọng yêu thích, của mọi mô hình.
+    "favoriteVoiceIds": lambda v: isinstance(v, list) and len(v) <= 500
+    and all(isinstance(x, str) and 0 < len(x) <= 200 for x in v),
 }
 
 
@@ -73,6 +79,11 @@ def load() -> Dict[str, Any]:
 
 def update(changes: Any) -> Dict[str, Any]:
     """Gộp các khoá hợp lệ vào file (ghi nguyên tử) và trả toàn bộ tuỳ chọn."""
+    with _lock:
+        return _update(changes)
+
+
+def _update(changes: Any) -> Dict[str, Any]:
     prefs = {**load(), **_clean(changes)}
     path = settings_path()
     path.parent.mkdir(parents=True, exist_ok=True)
