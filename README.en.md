@@ -66,10 +66,10 @@ Full history: [Releases](../../releases).
 
 | Your machine | File | Size |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.2.0-win-x86_64.exe` | ~365 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.2.0-win-x86_64.exe` | ~362 MB |
 | Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.2.0-amd64.deb` | ~457 MB |
 | Mac with Apple chip (M1, M2, M3…, arm64), macOS 14 or later | `CIT-Voice-Studio-v1.2.0-macos-arm64.dmg` | ~426 MB |
-| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.2.0-macos-x86_64.dmg` | ~443 MB |
+| Mac with Intel chip (x86_64), macOS 13 or later | `CIT-Voice-Studio-v1.2.0-macos-x86_64.dmg` | ~444 MB |
 
 Every package ships with the voice model: it works right after install, with no Internet, and all data stays on your machine.
 
