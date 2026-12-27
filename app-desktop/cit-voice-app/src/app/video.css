@@ -963,13 +963,13 @@
 }
 .video-script-scenes small {
   display: -webkit-box;
+  -webkit-box-orient: vertical;
   margin-top: 2px;
   overflow: hidden;
   -webkit-line-clamp: 3;
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--muted-foreground);
-  -webkit-box-orient: vertical;
 }
 .video-script-warnings {
   display: grid;

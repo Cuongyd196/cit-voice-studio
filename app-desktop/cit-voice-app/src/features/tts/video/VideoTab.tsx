@@ -26,9 +26,9 @@ import {
   NewProjectForm,
   OpenProjectDialog,
 } from "./ProjectDialogs";
-import { clearScriptDraft } from "./ScriptDialog";
 import { SceneInspector } from "./SceneInspector";
 import { SceneStrip } from "./SceneStrip";
+import { clearScriptDraft } from "./ScriptDialog";
 import {
   newScene,
   newSceneId,
