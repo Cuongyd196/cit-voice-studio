@@ -1,8 +1,9 @@
 """Cho máy khác (LAN / Internet) gọi API tạo giọng, có khoá API. Mặc định TẮT.
 
 Quy tắc:
-- Request từ chính máy này (loopback, không qua proxy) không bị đụng tới - giao diện
-  của app và phần mềm cục bộ vẫn chạy như cũ, không cần khoá.
+- Request từ chính máy này (loopback, không qua proxy) không cần khoá - giao diện của
+  app và phần mềm cục bộ vẫn chạy như cũ. Riêng TRANG WEB LẠ mở trên máy này chỉ gọi
+  được API công khai; mọi đường dẫn khác -> 403 (xem `from_this_app`).
 - Request từ máy khác, hoặc mang header chuyển tiếp của proxy/tunnel (ngrok,
   Cloudflare Tunnel, nginx... đều kết nối từ 127.0.0.1 nên phải nhận ra bằng header):
     * tính năng đang tắt       -> 403
@@ -26,6 +27,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
+from starlette.datastructures import Headers
 
 # Khớp danh sách API công khai trong cit-voice-studio.md / tests/test_public_api_docs.py.
 PUBLIC_PATHS = frozenset({
@@ -44,6 +46,7 @@ DOC_PATHS = frozenset({
 _FORWARD_HEADERS = (b"x-forwarded-for", b"forwarded", b"x-real-ip", b"cf-connecting-ip", b"x-forwarded-host")
 _LOCAL_HOSTNAMES = {"127.0.0.1", "localhost", "::1"}
 LISTEN_ENV = "CIT_LISTEN_HOST"
+NOT_THIS_APP = "Chỉ đổi được từ ứng dụng trên máy này."
 
 _lock = threading.Lock()
 _state: dict | None = None
@@ -193,17 +196,48 @@ def _key_from(scope) -> str:
     return (query.get("api_key") or [""])[0].strip()
 
 
+def from_this_app(scope) -> bool:
+    """False nếu request do TRANG WEB LẠ mở trên chính máy này gửi. CORS đang mở "*" (cho
+    API công khai) nên trang nào cũng fetch được 127.0.0.1: kiểm tra Origin, và Host để
+    chống DNS rebinding - nếu không, trang lạ đọc được lịch sử, khoá API rồi gửi đi.
+
+    Origin "null" cũng là trang lạ: iframe sandbox của trang bất kỳ gửi đúng giá trị này.
+    Phần mềm cục bộ (curl, script) không gửi Origin nên không bị ảnh hưởng."""
+    headers = Headers(scope=scope)
+    host = headers.get("host", "").rsplit(":", 1)[0].strip("[]").lower()
+    # Host mặc định của Starlette TestClient; socket thật không bao giờ có client "testclient".
+    in_test = host == "testserver" and (scope.get("client") or ("",))[0] == "testclient"
+    if host not in _LOCAL_HOSTNAMES and not in_test:
+        return False
+    origin = headers.get("origin")
+    if not origin:
+        return True
+    try:
+        parts = urlsplit(origin)
+        return parts.scheme in ("http", "https") and (parts.hostname or "").lower() in _LOCAL_HOSTNAMES
+    except ValueError:  # Origin méo, ví dụ "http://[".
+        return False
+
+
 class RemoteAccessMiddleware:
-    """Chặn request từ máy khác theo quy tắc ở đầu file. Phải là middleware ngoài cùng."""
+    """Chặn request từ máy khác và từ trang web lạ theo quy tắc ở đầu file. Phải là
+    middleware ngoài cùng."""
 
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] not in ("http", "websocket") or not is_remote(scope):
+        if scope["type"] not in ("http", "websocket"):
             await self.app(scope, receive, send)
             return
         path = scope.get("path", "")
+        if not is_remote(scope):
+            # Chặn theo mặc định: API nội bộ thêm sau này tự được bảo vệ.
+            if path not in PUBLIC_PATHS and path not in DOC_PATHS and not from_this_app(scope):
+                await _deny(scope, send, 403, NOT_THIS_APP)
+                return
+            await self.app(scope, receive, send)
+            return
         state = current()
         if not state["enabled"]:
             await _deny(scope, send, 403, "Truy cập từ máy khác đang tắt. Bật trong Cài đặt của CIT Voice Studio.")
@@ -242,17 +276,9 @@ router = APIRouter()
 
 
 def require_this_machine(request: Request) -> None:
-    """Middleware đã chặn máy khác. Ở đây chặn thêm TRANG WEB LẠ mở trên chính máy này
-    (CORS đang mở "*" nên trang nào cũng fetch được 127.0.0.1): kiểm tra Origin, và
-    Host để chống DNS rebinding - nếu không, trang lạ đọc được khoá rồi gửi đi."""
-    host = (request.headers.get("host") or "").rsplit(":", 1)[0].strip("[]").lower()
-    if host not in _LOCAL_HOSTNAMES:
-        raise HTTPException(status_code=403, detail="Chỉ đổi được từ ứng dụng trên máy này.")
-    origin = request.headers.get("origin")
-    if origin and origin != "null":
-        parts = urlsplit(origin)
-        if parts.scheme not in ("http", "https") or (parts.hostname or "").lower() not in _LOCAL_HOSTNAMES:
-            raise HTTPException(status_code=403, detail="Chỉ đổi được từ ứng dụng trên máy này.")
+    """Lớp chặn thứ hai cho route nhạy cảm, phòng khi router chạy không qua middleware."""
+    if not from_this_app(request.scope):
+        raise HTTPException(status_code=403, detail=NOT_THIS_APP)
 
 
 def _status(request: Request) -> dict:
