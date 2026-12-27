@@ -46,6 +46,16 @@ def test_du_an_con_nguyen_khi_mo_lai(client):
     assert [(s["id"], s["scene_count"]) for s in summary] == [(p["id"], 1)]
 
 
+def test_danh_sach_bao_dung_luong_tung_du_an(client, tmp_path):
+    small, big = create(client, name="Nhỏ"), create(client, name="Lớn")
+    data = PNG + b"x" * 5000
+    client.post(f"/api/video/projects/{big['id']}/images", files={"image": ("a.png", data)})
+    sizes = {p["id"]: p["bytes"] for p in client.get("/api/video/projects").json()["projects"]}
+    root = tmp_path / "tao-video"
+    assert sizes[small["id"]] == (root / small["id"] / "project.json").stat().st_size
+    assert sizes[big["id"]] == (root / big["id"] / "project.json").stat().st_size + len(data)
+
+
 def test_sua_doi_ten_xoa(client, tmp_path):
     a, b = create(client, name="A"), create(client, name="B")
     time.sleep(0.01)
@@ -143,20 +153,114 @@ def test_o_dia_day_bao_ngay_truoc_khi_xuat(client, monkeypatch):
     assert r.status_code == 507 and "không đủ để xuất video" in r.json()["detail"]
 
 
-def test_luu_video_ra_thu_muc_nguoi_dung(client, tmp_path, monkeypatch):
+def _exported(client, data=b"mp4"):
+    export = client.post("/api/video/exports", json={"expected_bytes": 1}).json()["id"]
+    client.put(f"/api/video/exports/{export}?position=0", content=data)
+    return export
+
+
+@pytest.fixture
+def desktop(monkeypatch):
     from apps.desktop_app import DesktopApi
 
     api = DesktopApi()
     api.set_window(Mock())
     monkeypatch.setattr(api, "_after_save", lambda path: {"success": True, "path": path})
-    export = client.post("/api/video/exports", json={"expected_bytes": 1}).json()["id"]
-    client.put(f"/api/video/exports/{export}?position=0", content=b"mp4")
-    monkeypatch.setattr(api, "_ask_save_path", lambda name: None)
-    assert api.save_video_export(export, "a.mp4") == {"success": False, "cancelled": True}
-    target = tmp_path / "Bài giảng.mp4"
-    monkeypatch.setattr(api, "_ask_save_path", lambda name: str(target))
-    assert api.save_video_export(export, "a.mp4")["success"] and target.read_bytes() == b"mp4"
-    assert api.save_video_export(export, "a.mp4")["success"] is False  # đã chuyển đi
+    monkeypatch.setattr(api, "_ask_save_path", lambda name: pytest.fail("không được hỏi chỗ lưu"))
+    return api
+
+
+def test_video_mac_dinh_luu_vao_thu_muc_du_an(client, desktop, tmp_path):
+    p = create(client)
+    folder = tmp_path / "tao-video" / p["id"] / "video"
+    first, second = (_exported(client, data) for data in (b"mot", b"hai!"))
+    assert desktop.save_video_export(first, "Bài giảng.mp4", p["id"])["success"]
+    assert desktop.save_video_export(second, "Bài giảng.mp4", p["id"], "")["success"]
+    # Xuất lần nữa không ghi đè bản trước.
+    assert {f.name: f.read_bytes() for f in folder.iterdir()} == {"Bài giảng.mp4": b"mot", "Bài giảng (1).mp4": b"hai!"}
+    assert desktop.save_video_export(first, "Bài giảng.mp4", p["id"])["success"] is False  # đã chuyển đi
+    # Phụ đề nằm cạnh video, không tính là video.
+    assert desktop.save_file("Bài giảng.srt", "data:;base64,c3J0", str(folder))["success"]
+    assert (folder / "Bài giảng.srt").read_bytes() == b"srt"
+    [summary] = client.get("/api/video/projects").json()["projects"]
+    assert summary["videos"] == 2
+    assert summary["bytes"] == (folder.parent / "project.json").stat().st_size + 10
+    client.get(f"/api/video/projects/{p['id']}")  # mở lại không dọn mất video
+    assert len(list(folder.iterdir())) == 3
+
+
+def test_luu_video_ra_thu_muc_nguoi_dung(client, desktop, tmp_path, monkeypatch):
+    p, export, usb = create(client), _exported(client), tmp_path / "USB"
+    failed = desktop.save_video_export(export, "a.mp4", p["id"], str(usb))
+    assert not failed["success"] and "thư mục" in failed["error"]
+    usb.mkdir()
+
+    def disk_full(source, target):
+        target.write_bytes(b"m")
+        raise OSError("đầy")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("apps.desktop_app.shutil.move", disk_full)
+        assert desktop.save_video_export(export, "a.mp4", p["id"], str(usb))["success"] is False
+    assert list(usb.iterdir()) == []  # không để lại file dở, video vẫn còn để lưu lại
+    assert desktop.save_video_export(export, "a.mp4", p["id"], str(usb))["success"]
+    assert (usb / "a.mp4").read_bytes() == b"mp4"
+    assert not (tmp_path / "tao-video" / p["id"] / "video").exists()
+
+
+def test_du_an_da_xoa_thi_khong_luu_video_vao_do(client, desktop, tmp_path):
+    p, export = create(client), _exported(client)
+    client.delete(f"/api/video/projects/{p['id']}")
+    assert desktop.save_video_export(export, "a.mp4", p["id"])["success"] is False
+    assert not (tmp_path / "tao-video" / p["id"]).exists() and vs.export_path(export).is_file()
+
+
+def test_nhac_nen_luu_trong_du_an(client, tmp_path):
+    p = create(client)
+    url = f"/api/video/projects/{p['id']}/music"
+    kinds = {
+        ".mp3": (b"ID3" + b"x" * 20, "audio/mpeg"), ".wav": (b"RIFF1234WAVE" + b"x" * 20, "audio/wav"),
+        ".m4a": (b"\0\0\0\x20ftypM4A " + b"x" * 20, "audio/mp4"), ".ogg": (b"OggS" + b"x" * 20, "audio/ogg"),
+        ".flac": (b"fLaC" + b"x" * 20, "audio/flac"),
+    }
+    names = {}
+    for suffix, (data, media) in kinds.items():
+        # Tên file sai đuôi vẫn nhận đúng loại.
+        names[suffix] = client.post(url, files={"music": ("nhạc.bin", data)}).json()["file"]
+        assert names[suffix].endswith(suffix)
+        got = client.get(f"/api/video/projects/{p['id']}/files/{names[suffix]}")
+        assert got.content == data and got.headers["content-type"] == media
+    assert client.post(url, files={"music": ("a.mp3", b"\xff\xfb\x90\x00" + b"x" * 9)}).json()["file"].endswith(".mp3")
+    for bad in (PNG, b"\xff\xd8\xff\xe0", b"", b"abc"):
+        assert client.post(url, files={"music": ("a.mp3", bad)}).status_code == 415
+
+    music = {"file": names[".mp3"], "name": "Nhạc.mp3", "volume": 0.3}
+    client.put(f"/api/video/projects/{p['id']}", json={**BODY, "music": music})
+    files = tmp_path / "tao-video" / p["id"] / "files"
+    for f in files.iterdir():
+        os.utime(f, (time.time() - 7200,) * 2)
+    # Mở lại: còn nhạc đang dùng, các bản nhạc đã đổi thì dọn.
+    assert client.get(f"/api/video/projects/{p['id']}").json()["music"] == music
+    assert [f.name for f in files.iterdir()] == [names[".mp3"]]
+
+
+def test_nhac_nen_qua_lon(client, monkeypatch):
+    monkeypatch.setattr(vs, "MAX_MUSIC_BYTES", 10)
+    p = create(client)
+    r = client.post(f"/api/video/projects/{p['id']}/music", files={"music": ("a.mp3", b"ID3" + b"x" * 20)})
+    assert r.status_code == 413
+
+
+def test_mo_thu_muc_du_an(client, tmp_path, monkeypatch):
+    p, opened = create(client), Mock()
+    monkeypatch.setattr(vs.save_settings, "open_path", opened)
+    assert client.post(f"/api/video/projects/{p['id']}/open-folder").status_code == 200
+    opened.assert_called_once_with(tmp_path / "tao-video" / p["id"])
+    for unknown in ("0" * 32, "..%5C..", "abc"):
+        assert client.post(f"/api/video/projects/{unknown}/open-folder").status_code == 404
+    assert opened.call_count == 1
+    opened.side_effect = OSError("không có trình quản lý file")
+    assert client.post(f"/api/video/projects/{p['id']}/open-folder").status_code == 500
 
 
 def test_cau_bao_loi_deu_co_ban_tieng_anh():

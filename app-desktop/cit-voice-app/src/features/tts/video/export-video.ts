@@ -1,6 +1,9 @@
 import { t } from "@/i18n";
-import { drawScene, loadFonts, loadPicture } from "./draw-scene";
+import { drawFrame, loadFonts, loadPicture, type Shot } from "./draw-scene";
+import { mixAt, motionOf } from "./effects";
+import { mixMusic, musicGain, voiceSpans } from "./music";
 import {
+  buildTimeline,
   captionAt,
   FRAME_RATE,
   sceneFrames,
@@ -49,6 +52,43 @@ function breathe(): Promise<void> {
   });
 }
 
+/** Giải mã file tiếng về 48 kHz. Mỗi mô hình một tần số mẫu (24, 44,1, 48 kHz), nhạc
+ *  cũng vậy: decodeAudioData đổi hết. */
+const decode = async (response: Response) =>
+  new OfflineAudioContext(1, 1, SAMPLE_RATE).decodeAudioData(
+    await response.arrayBuffer()
+  );
+
+/** Trả hàm trộn nhạc vào một đoạn giọng, ``from`` là mẫu đầu của đoạn trong video. */
+async function musicMixer(
+  { music, scenes }: VideoProject,
+  url: (file: string) => string,
+  signal: AbortSignal
+) {
+  if (!music) {
+    return null;
+  }
+  const response = await fetch(url(music.file), { signal });
+  if (!response.ok) {
+    throw new Error(t("File nhạc nền không còn trên ổ đĩa. Hãy chọn lại."));
+  }
+  const decoded = await decode(response).catch(() => {
+    throw new Error(t("Không đọc được file nhạc này. Hãy thử file MP3 khác."));
+  });
+  const left = decoded.getChannelData(0);
+  const right = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : left;
+  const timeline = buildTimeline(scenes);
+  const spans = voiceSpans(scenes, timeline);
+  return (voice: Float32Array, from: number) =>
+    mixMusic(
+      voice,
+      { left, right },
+      from,
+      (sample) =>
+        music.volume * musicGain(sample / SAMPLE_RATE, spans, timeline.total)
+    );
+}
+
 /** Tiếng của cả cảnh, dài đúng số khung hình; cảnh không lời là im lặng. */
 async function sceneSamples(
   scene: VideoScene,
@@ -64,13 +104,7 @@ async function sceneSamples(
   if (!response.ok) {
     throw new Error(t("Giọng của cảnh không còn trên ổ đĩa. Hãy tạo lại."));
   }
-  // Mỗi mô hình một tần số mẫu (24, 44,1, 48 kHz): decodeAudioData đổi hết về 48 kHz.
-  const decoded = await new OfflineAudioContext(
-    1,
-    1,
-    SAMPLE_RATE
-  ).decodeAudioData(await response.arrayBuffer());
-  const voice = decoded.getChannelData(0);
+  const voice = (await decode(response)).getChannelData(0);
   const lead = Math.round(VOICE_LEAD * SAMPLE_RATE);
   samples.set(voice.subarray(0, Math.max(0, samples.length - lead)), lead);
   return samples;
@@ -95,13 +129,15 @@ export async function exportVideo({
   const media = await import("mediabunny");
   const { width, height } = videoSize(project.portrait, quality);
   const bitrate = quality === 1080 ? 5_000_000 : 3_000_000;
+  const channels = project.music ? 2 : 1;
+  const url = (file: string) => videoFileUrl(apiUrl, project.id, file);
   const supported =
     typeof VideoEncoder !== "undefined" &&
     typeof AudioEncoder !== "undefined" &&
     (await media.canEncodeVideo("avc", { bitrate, height, width })) &&
     (await media.canEncodeAudio("aac", {
       bitrate: AUDIO_BITRATE,
-      numberOfChannels: 1,
+      numberOfChannels: channels,
       sampleRate: SAMPLE_RATE,
     }));
   if (!supported) {
@@ -115,10 +151,12 @@ export async function exportVideo({
   const frameCounts = project.scenes.map(sceneFrames);
   const totalFrames = frameCounts.reduce((sum, frames) => sum + frames, 0);
   const seconds = totalFrames / FRAME_RATE;
+  const addMusic = await musicMixer(project, url, signal);
   // Hình tĩnh nén nhỏ hơn mức bitrate nhiều, nên chỉ giữ chỗ một nửa.
+  const moving = project.scenes.some((scene) => motionOf(scene) !== "none");
   const exportId = await startVideoExport(
     apiUrl,
-    ((bitrate / 2 + AUDIO_BITRATE) / 8) * seconds
+    ((bitrate / (moving ? 1 : 2) + AUDIO_BITRATE) / 8) * seconds
   );
 
   let writeError: unknown;
@@ -163,31 +201,27 @@ export async function exportVideo({
     await loadFonts();
     await output.start();
     let done = 0;
+    let previous: Shot | null = null;
     for (const [index, scene] of project.scenes.entries()) {
       signal.throwIfAborted();
       const frames = frameCounts[index];
-      const picture = await loadPicture(
-        scene,
-        project.portrait,
-        "full",
-        scene.image ? videoFileUrl(apiUrl, project.id, scene.image) : null
-      );
-      const samples = await sceneSamples(
-        scene,
-        frames,
-        (file) => videoFileUrl(apiUrl, project.id, file),
-        signal
-      );
+      const picture = scene.image
+        ? await loadPicture(url(scene.image), "full")
+        : null;
+      const samples = await sceneSamples(scene, frames, url, signal);
+      const still = motionOf(scene) === "none";
       const cues = project.captions ? screenCues(scene, project.portrait) : [];
       let shown: string | null = null;
       for (let frame = 0; frame < frames; frame++) {
         if (frame % FRAME_RATE === 0) {
           signal.throwIfAborted();
           const from = frame * SAMPLES_PER_FRAME;
+          const voice = samples.slice(from, from + SAMPLE_RATE);
           const second = new media.AudioSample({
-            data: samples.slice(from, from + SAMPLE_RATE),
-            format: "f32",
-            numberOfChannels: 1,
+            data:
+              addMusic?.(voice, (done + frame) * SAMPLES_PER_FRAME) ?? voice,
+            format: "f32-planar",
+            numberOfChannels: channels,
             sampleRate: SAMPLE_RATE,
             timestamp: (done + frame) / FRAME_RATE,
           });
@@ -197,17 +231,28 @@ export async function exportVideo({
           await breathe();
         }
         const caption = captionAt(cues, frame / FRAME_RATE);
-        if (caption !== shown) {
-          drawScene(canvas, scene, {
-            caption,
-            picture,
-            portrait: project.portrait,
-          });
-          shown = caption;
+        const mix = mixAt(scene, previous !== null, frame / FRAME_RATE);
+        // Khung giống hệt khung trước thì không vẽ lại.
+        const state = `${still ? "" : frame}|${mix}|${caption}`;
+        if (state !== shown) {
+          drawFrame(
+            canvas,
+            { picture, progress: frame / frames, scene },
+            {
+              caption,
+              captions: project.captions,
+              mix,
+              portrait: project.portrait,
+              previous,
+              reuse: true,
+            }
+          );
+          shown = state;
         }
         await video.add((done + frame) / FRAME_RATE, 1 / FRAME_RATE);
       }
       done += frames;
+      previous = { picture, progress: 1, scene };
     }
     signal.throwIfAborted();
     await output.finalize();

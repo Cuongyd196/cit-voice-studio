@@ -282,7 +282,9 @@ function blobToBase64(blob: Blob): Promise<string> {
  */
 export async function downloadBlobAsFile(
   blob: Blob,
-  filename: string
+  filename: string,
+  /** App desktop: lưu thẳng vào thư mục này, không hỏi. */
+  folder = ""
 ): Promise<boolean> {
   const safeFilename = sanitizeFilename(filename);
 
@@ -295,7 +297,11 @@ export async function downloadBlobAsFile(
   ) {
     try {
       const base64Data = await blobToBase64(blob);
-      const res = await pywebview.api.save_file(safeFilename, base64Data);
+      const res = await pywebview.api.save_file(
+        safeFilename,
+        base64Data,
+        folder
+      );
       if (res && res.cancelled) {
         return false;
       }
@@ -394,7 +400,7 @@ export class ReferenceTooLongError extends Error {
 }
 
 /** Độ dài file qua thẻ <audio> (chỉ đọc metadata); null nếu không đo được. */
-function mediaDuration(file: Blob): Promise<number | null> {
+export function mediaDuration(file: Blob): Promise<number | null> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
     const audio = new Audio();

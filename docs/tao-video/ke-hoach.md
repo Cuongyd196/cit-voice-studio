@@ -1,15 +1,17 @@
 # Kế hoạch menu Tạo Video
 
-**Đã duyệt và làm xong đợt 1 ngày 25/12/2026.** Đợt 2 chưa làm.
+**Đã duyệt và làm xong đợt 1 ngày 25/12/2026.** Đợt 2 đang làm: đã có chuyển cảnh, chuyển động ảnh và nhạc nền.
 
 Xem giao diện: mở [xem-thu.html](xem-thu.html) bằng trình duyệt, bấm thử được. Ảnh chụp: [ngang 16:9](ngang-16-9.png), [dọc 9:16](doc-9-16.png), [dự án mới](du-an-moi.png), [xuất video](xuat-video.png), [giao diện tối](giao-dien-toi.png).
+
+**Thay đổi ngày 27/12/2026:** bỏ các hình minh họa vẽ sẵn (hồ, mây, mưa…). Mỗi cảnh có màu nền, ảnh riêng và bố cục: 4 bố cục cho cảnh chỉ có chữ, 6 bố cục cho cảnh có ảnh. Dự án cũ mở lên tự chuyển sang màu nền. Hai mẫu khởi đầu có ảnh sẵn: bài giảng "HTML là gì?" (7 cảnh, 16:9) và video ngắn giới thiệu CIT Voice Studio (6 cảnh, 9:16). Ảnh minh họa dựng từ [anh-mau.html](anh-mau.html), ảnh giao diện là ảnh chụp thật của ứng dụng. Bản xem thử và ảnh chụp ở trên là giao diện trước thay đổi này.
 
 ## Người dùng làm được gì
 
 Giáo viên đưa ảnh trang chiếu vào, gõ lời giảng cho từng trang, chọn giọng rồi xuất MP4. Người làm nội dung dùng đúng luồng đó với khung dọc 9:16.
 
 1. **Dự án mới**: chọn Bài giảng, Video ngắn, Dự án trống, hoặc nhập nhiều ảnh trang chiếu cùng lúc (mỗi ảnh một cảnh, xếp theo tên tệp).
-2. **Soạn từng cảnh**: tiêu đề, lời thuyết minh, giọng, tốc độ, hình. Kéo thẻ để đổi thứ tự.
+2. **Soạn từng cảnh**: tiêu đề, lời thuyết minh, giọng, tốc độ, ảnh, bố cục, màu nền. Kéo thẻ để đổi thứ tự.
 3. **Tạo giọng**: thời lượng cảnh lấy theo audio thật. Chấm xanh là đã có giọng, cam là đã sửa nên cần tạo lại, xám là chưa tạo.
 4. **Đổi khung 16:9 và 9:16** bất cứ lúc nào. Chữ tự xếp lại, ảnh giữ nguyên tỷ lệ.
 5. **Xuất video**: app tự tạo các giọng còn thiếu, rồi ghép thành MP4. Dừng giữa chừng vẫn giữ các giọng đã tạo.
@@ -44,6 +46,7 @@ Giáo viên đưa ảnh trang chiếu vào, gõ lời giảng cho từng trang, 
 - [x] Tạo giọng từng cảnh và cả bài, phát thử có tiếng
 - [x] Phụ đề gắn trên hình, xuất kèm tệp SRT
 - [x] Xuất MP4 720p và 1080p, có tiến độ và nút Dừng
+- [x] Video lưu mặc định vào thư mục dự án, chọn được thư mục khác; nút mở thư mục dự án
 - [x] Kiểm thử tự động; thử với 30 cảnh, ổ đĩa đầy, dừng giữa chừng
 
 **Đạt khi** nhập 10 ảnh trang chiếu, gõ lời, xuất được MP4 ở cả hai khung, hình khớp tiếng. Tắt app mở lại, dự án còn nguyên.
@@ -51,8 +54,9 @@ Giáo viên đưa ảnh trang chiếu vào, gõ lời giảng cho từng trang, 
 ### Đợt 2: đỡ công cho giáo viên
 
 - [ ] Nhập thẳng PDF, mỗi trang một cảnh (cần thêm bộ hiển thị PDF)
-- [ ] Nhạc nền, tự nhỏ lại khi có giọng đọc
-- [ ] Chuyển cảnh mờ dần, phóng nhẹ ảnh
+- [x] Nhạc nền, tự nhỏ lại khi có giọng đọc, lặp lại cho đủ video
+- [x] Chuyển cảnh (5 kiểu, chọn cho từng cảnh hoặc mọi cảnh), phóng to hoặc thu nhỏ ảnh dần. Chuyển cảnh nằm trong 0,6 giây đầu của cảnh mới nên video không dài thêm
+- [x] Bố cục Nguyên ảnh không để chữ đè lên ảnh, bật tắt được chữ trên từng cảnh
 - [ ] Logo trường và màu chủ đạo
 
 **Chưa làm:** đọc trực tiếp PowerPoint (xuất ra ảnh hoặc PDF trước), tạo hình bằng AI, dựng phim nhiều lớp.

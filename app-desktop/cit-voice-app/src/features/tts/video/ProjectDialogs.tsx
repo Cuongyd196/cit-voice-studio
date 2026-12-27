@@ -1,12 +1,24 @@
-import { FolderOpen, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import {
+  FolderOpen,
+  FolderSearch,
+  ImagePlus,
+  Loader2,
+  Search,
+  Trash2,
+} from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { t, uiLocale } from "@/i18n";
+import { formatBytes } from "../components/HistoryStorageNote";
 import { SceneCanvas } from "./SceneCanvas";
 import { TEMPLATES, type TemplateId } from "./templates";
 import type { VideoProjectSummary } from "./types";
 import { VideoDialog } from "./VideoDialog";
-import { deleteVideoProject, listVideoProjects } from "./video-api";
+import {
+  deleteVideoProject,
+  listVideoProjects,
+  openVideoFolder,
+} from "./video-api";
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -37,12 +49,14 @@ export const NewProjectForm: React.FC<{
           onClick={() => setChoice({ template: template.id })}
           type="button"
         >
-          <SceneCanvas
-            imageUrl={null}
-            portrait={false}
-            scene={template.cover}
-            size="thumb"
-          />
+          <i className="video-choice-cover">
+            <SceneCanvas
+              imageUrl={template.picture}
+              portrait={template.portrait}
+              scene={template.cover}
+              size="thumb"
+            />
+          </i>
           <span>
             {template.name}
             <small>{template.note}</small>
@@ -102,6 +116,22 @@ export const NewProjectForm: React.FC<{
   );
 };
 
+/** Ít dự án thì nhìn là thấy, chưa cần ô tìm. */
+const SEARCH_FROM = 8;
+const MEGABYTE = 1024 ** 2;
+
+const sizeText = (bytes: number) =>
+  bytes < MEGABYTE ? "< 1 MB" : formatBytes(bytes);
+
+/** Bỏ dấu và chữ hoa: gõ "dia ly" vẫn tìm ra "Địa lý". */
+const plain = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/\u0111/g, "d")
+    .trim();
+
 export const OpenProjectDialog: React.FC<{
   apiUrl: string;
   currentId: string | null;
@@ -111,6 +141,11 @@ export const OpenProjectDialog: React.FC<{
 }> = ({ apiUrl, currentId, onClose, onDeleted, onOpen }) => {
   const [projects, setProjects] = useState<VideoProjectSummary[] | null>(null);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const searchable = (projects?.length ?? 0) >= SEARCH_FROM;
+  const shown = searchable
+    ? projects?.filter((project) => plain(project.name).includes(plain(query)))
+    : projects;
 
   useEffect(() => {
     listVideoProjects(apiUrl)
@@ -122,7 +157,13 @@ export const OpenProjectDialog: React.FC<{
     if (
       // biome-ignore lint/suspicious/noAlert: xác nhận trước khi xoá hẳn khỏi ổ đĩa
       !window.confirm(
-        t('Xóa dự án "{0}" cùng ảnh và giọng của nó?', project.name)
+        project.videos > 0
+          ? t(
+              'Xóa dự án "{0}" cùng ảnh, giọng và {1} video đã xuất trong thư mục của nó?',
+              project.name,
+              project.videos
+            )
+          : t('Xóa dự án "{0}" cùng ảnh và giọng của nó?', project.name)
       )
     ) {
       return;
@@ -151,12 +192,30 @@ export const OpenProjectDialog: React.FC<{
       {projects?.length === 0 && (
         <p className="video-note">{t("Chưa có dự án nào.")}</p>
       )}
+      {searchable && (
+        <label className="video-search">
+          <Search aria-hidden="true" size={16} />
+          <input
+            aria-label={t("Tìm dự án")}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("Tìm theo tên dự án...")}
+            type="search"
+            value={query}
+          />
+        </label>
+      )}
+      {searchable && shown?.length === 0 && (
+        <p className="video-note" role="status">
+          {t("Không có dự án nào khớp.")}
+        </p>
+      )}
       <ul className="video-projects">
-        {projects?.map((project) => (
+        {shown?.map((project) => (
           <li key={project.id}>
             <button
               aria-current={project.id === currentId}
               onClick={() => onOpen(project.id)}
+              title={project.name}
               type="button"
             >
               <FolderOpen size={18} />
@@ -168,9 +227,26 @@ export const OpenProjectDialog: React.FC<{
                   {new Date(project.updated_at).toLocaleString(uiLocale, {
                     dateStyle: "short",
                     timeStyle: "short",
-                  })}
+                  })}{" "}
+                  · {sizeText(project.bytes)}
                 </small>
               </span>
+              {project.id === currentId && (
+                <b className="video-badge">{t("Đang mở")}</b>
+              )}
+            </button>
+            <button
+              aria-label={t("Mở thư mục dự án {0}", project.name)}
+              className="video-icon"
+              onClick={() =>
+                openVideoFolder(apiUrl, project.id).catch((reason) =>
+                  setError(errorText(reason))
+                )
+              }
+              title={t("Mở thư mục")}
+              type="button"
+            >
+              <FolderSearch size={16} />
             </button>
             <button
               aria-label={t("Xóa dự án {0}", project.name)}

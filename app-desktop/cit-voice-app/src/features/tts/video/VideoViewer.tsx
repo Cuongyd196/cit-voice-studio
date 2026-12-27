@@ -11,13 +11,17 @@ import {
   SkipForward,
 } from "lucide-react";
 import type React from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t } from "@/i18n";
+import { loadPicture } from "./draw-scene";
+import { mixAt, motionOf } from "./effects";
 import { videoSize } from "./export-video";
 import { SceneCanvas } from "./SceneCanvas";
 import {
   captionAt,
+  FRAME_RATE,
   formatClock,
+  sceneFrames,
   sceneIndexAt,
   screenCues,
   type Timeline,
@@ -41,6 +45,8 @@ interface VideoViewerProps {
   onPortrait: (portrait: boolean) => void;
   project: VideoProject;
   timeline: Timeline;
+  /** Đổi mỗi khi người dùng chọn hiệu ứng: chạy thử chừng đó giây của cảnh. */
+  tryout: { seconds: number } | null;
 }
 
 const isTyping = (target: EventTarget | null) =>
@@ -60,11 +66,13 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
   onPortrait,
   project,
   timeline,
+  tryout,
 }) => {
   const [safeArea, setSafeArea] = useState(false);
   const { captions, portrait, scenes } = project;
-  const { pause, play, playing, position, seek } = usePlayback({
+  const { pause, play, playing, position, seek, tryOut } = usePlayback({
     fileUrl,
+    music: project.music ?? null,
     onSceneChange: onIndex,
     scenes,
     timeline,
@@ -78,11 +86,28 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     seek(timeline.starts[index] ?? 0);
   }, [jump, timeline, seek]);
 
+  // Phải nằm sau phần trên: đổi hiệu ứng cũng làm dừng phát và về đầu cảnh.
+  const triedRef = useRef(tryout);
+  useEffect(() => {
+    if (tryout && tryout !== triedRef.current) {
+      tryOut(tryout.seconds);
+    }
+    triedRef.current = tryout;
+  }, [tryout, tryOut]);
+
   useEffect(() => {
     if (!active) {
       pause();
     }
   }, [active, pause]);
+
+  // Nạp sẵn ảnh cảnh kế tiếp, không thì phần chuyển cảnh trôi qua trong lúc chờ ảnh.
+  const upcoming = scenes[index + 1]?.image;
+  useEffect(() => {
+    if (upcoming) {
+      loadPicture(fileUrl(upcoming), "full").catch(() => undefined);
+    }
+  }, [fileUrl, upcoming]);
 
   const toggle = useCallback(() => {
     if (playing) {
@@ -119,6 +144,10 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
     playing ? local : Math.max(local, VOICE_LEAD + 0.01)
   );
   const size = videoSize(portrait, 1080);
+  // Đang dừng thì hiện trọn cảnh đang chỉnh, không lẫn cảnh trước.
+  const before = playing ? scenes[index - 1] : undefined;
+  const progress =
+    motionOf(scene) === "none" ? 0 : (local * FRAME_RATE) / sceneFrames(scene);
 
   return (
     <section aria-label={t("Xem trước video")} className="video-viewer">
@@ -167,8 +196,17 @@ export const VideoViewer: React.FC<VideoViewerProps> = ({
         <div className="video-frame" data-portrait={portrait || undefined}>
           <SceneCanvas
             caption={caption}
+            captions={captions}
             imageUrl={scene.image ? fileUrl(scene.image) : null}
+            mix={mixAt(scene, before !== undefined, local)}
             portrait={portrait}
+            previous={
+              before && {
+                imageUrl: before.image ? fileUrl(before.image) : null,
+                scene: before,
+              }
+            }
+            progress={progress}
             scene={scene}
             size="full"
           />

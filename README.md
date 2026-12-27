@@ -237,9 +237,11 @@ Ghép ảnh trang chiếu với giọng đọc thành video **MP4**, khung ngang
 
 1. Mở **Tạo Video**, chọn một mẫu hoặc bấm **Nhập ảnh trang chiếu từ máy** (PNG, JPG, WebP). Mỗi ảnh thành một cảnh, xếp theo tên file. Với PowerPoint, hãy lưu các trang thành ảnh trước.
 2. Gõ lời thuyết minh cho từng cảnh, chọn giọng và tốc độ. Kéo thẻ cảnh để đổi thứ tự. Cảnh dài đúng bằng giọng đọc; cảnh không có lời thì tự chọn số giây.
-3. Bấm **Xuất video**, chọn 720p hoặc 1080p. Ứng dụng tạo các giọng còn thiếu rồi ghép thành MP4. Xuất xong có thể tải kèm phụ đề **.srt**.
+3. Trong tab **Ảnh và bố cục**, mỗi cảnh có ảnh riêng, màu nền riêng và bố cục riêng: ảnh tràn khung, ảnh bên trái hoặc bên phải, nửa khung, ảnh nghiêng… Cảnh không có ảnh thì chọn kiểu trình bày chữ. Bố cục **Nguyên ảnh** chỉ hiện ảnh; các bố cục khác tắt chữ được ở **Hiện chữ trên cảnh**.
+4. Trong tab **Hiệu ứng**, chọn kiểu chuyển cảnh (mờ dần, qua màn đen, đẩy ngang, quét ngang, phóng tới), cho ảnh phóng to hoặc thu nhỏ dần, và thêm **nhạc nền** cho cả video (MP3, WAV, M4A, OGG, FLAC, tối đa 10 phút). Nhạc tự lặp lại và nhỏ đi khi có giọng đọc.
+5. Bấm **Xuất video**, chọn 720p hoặc 1080p. Ứng dụng tạo các giọng còn thiếu rồi ghép thành MP4. Video lưu vào thư mục của dự án, hoặc thư mục khác bạn chọn ở ô **Lưu vào**. Xuất xong có thể tải kèm phụ đề **.srt**, nằm cạnh video.
 
-- Dự án tự lưu trên máy, tắt ứng dụng rồi mở lại vẫn còn. Bấm **Mở dự án** để xem các dự án cũ.
+- Dự án tự lưu trên máy, tắt ứng dụng rồi mở lại vẫn còn. Bấm **Mở dự án** để xem các dự án cũ, **Mở thư mục** để vào chỗ chứa ảnh, giọng, nhạc và video của dự án. Xóa dự án là xóa cả các video nằm trong đó.
 - Bật **Phụ đề trên video** để gắn chữ thẳng vào hình.
 - Chấm xanh: đã có giọng. Chấm cam: lời hoặc giọng đã đổi, cần tạo lại. Chấm xám: chưa tạo.
 
@@ -467,7 +469,7 @@ Trong đó:
 | Thư mục / file | Nội dung |
 |---|---|
 | `history\` | Các bản audio và phụ đề đã tạo |
-| `tao-video\` | Các dự án Tạo Video: ảnh, lời và giọng của từng cảnh |
+| `tao-video\` | Các dự án Tạo Video: ảnh, lời, giọng của từng cảnh và video đã xuất |
 | `pronunciation-dict.json` | Từ điển phát âm |
 | `remote-access.json` | Cài đặt truy cập từ máy khác và khoá API |
 | `server-settings.json` | Cổng máy chủ |

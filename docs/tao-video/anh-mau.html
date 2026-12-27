@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- Nguồn của ảnh mẫu trong menu Tạo Video (src/features/tts/video/template-images).
+     Mở bằng trình duyệt để xem; thêm ?lang=en cho bản tiếng Anh. Mỗi <section> là một
+     ảnh, chụp ở tỷ lệ 2x rồi lưu WebP. Ảnh cit-2..cit-5 là ảnh chụp thật của ứng dụng. -->
+<html lang="vi">
+<meta charset="utf-8">
+<title>Ảnh mẫu Tạo Video</title>
+<link rel="stylesheet" href="../../app-desktop/cit-voice-app/node_modules/@fontsource/be-vietnam-pro/700.css">
+<link rel="stylesheet" href="../../app-desktop/cit-voice-app/node_modules/@fontsource-variable/inter/index.css">
+<style>
+*{box-sizing:border-box;margin:0;font-variant-ligatures:none}
+body{display:flex;flex-wrap:wrap;gap:30px;padding:30px;background:#777;font:500 22px/1.5 "Inter Variable",sans-serif;color:#0b2530}
+section{position:relative;overflow:hidden;flex:none}
+b,h1,h2{font-family:"Be Vietnam Pro",sans-serif;font-weight:700}
+.code{font:600 23px/1.65 "Cascadia Code",Consolas,monospace;color:#d7e3f4;white-space:pre}
+.t{color:#5eead4}.a{color:#fbbf77}.s{color:#a5e887}.c{color:#7f93ad}
+.win{position:absolute;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgb(2 12 27/.45)}
+.bar{display:flex;gap:9px;align-items:center;height:44px;padding:0 18px;font-size:16px}
+.bar i{width:13px;height:13px;border-radius:50%;background:#ff6b5e}.bar i+i{background:#ffc24b}.bar i+i+i{background:#3ecf6b}
+.bar span{flex:1;margin-left:12px;padding:3px 14px;border-radius:20px}
+.dark{background:#0f2036}.dark .bar{background:#182d49;color:#9fb3cc}.dark .bar span{background:#0f2036;flex:none}
+.light{background:#fff}.light .bar{background:#e8eef5;color:#516579}.light .bar span{background:#fff}
+.hill{display:block;width:100%;border-radius:12px}
+.btn{display:inline-block;padding:9px 22px;border-radius:10px;background:#0f766e;color:#fff;font-weight:700}
+.wave{display:flex;align-items:center;gap:var(--g,10px)}.wave i{width:var(--w,12px);border-radius:20px;background:currentColor}
+
+#html-1{width:960px;height:540px;background:radial-gradient(circle at 78% 20%,#1f8f86 0,transparent 46%),radial-gradient(circle at 20% 10%,#3557a8 0,transparent 48%),#0b1a2e}
+#html-1 .big{position:absolute;left:52px;top:14px;font:700 190px/1.2 "Be Vietnam Pro";letter-spacing:-12px;color:#fff;opacity:.13}
+#html-2{width:600px;height:500px;background:linear-gradient(150deg,#2563a8,#0f766e)}
+.mark{position:relative;border:3px dashed var(--k);border-radius:12px;padding:10px 14px;margin-bottom:15px}
+.mark em{position:absolute;right:12px;top:-15px;padding:1px 12px;border-radius:14px;background:var(--k);color:#fff;font:700 17px/1.5 "Cascadia Code",Consolas,monospace}
+#html-3{width:600px;height:500px;background:radial-gradient(circle at 50% 45%,#1d3f63,#0d1f35)}
+#html-3 .row{position:absolute;left:0;right:0;top:182px;display:flex;justify-content:center;gap:8px;font:700 45px/1 "Cascadia Code",Consolas,monospace}
+#html-3 .row span{padding:20px 14px;border-radius:14px}
+#html-3 .lb{position:absolute;text-align:center;font:700 25px/1.3 "Be Vietnam Pro";width:200px}
+#html-3 .ln{position:absolute;width:3px;border-radius:3px}
+#html-4{width:500px;height:540px;background:linear-gradient(160deg,#12263f,#0a1626)}
+#html-4 .code{position:absolute;left:34px;top:98px;font-size:24.5px;line-height:1.66}
+#html-5{width:600px;height:500px;background:linear-gradient(150deg,#0f766e,#134e6b);padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#html-5 div{display:flex;flex-direction:column;justify-content:center;padding:0 22px;border-radius:18px;background:#fff}
+#html-5 code{font:700 32px/1.3 "Cascadia Code",Consolas,monospace;color:var(--k)}
+#html-5 div span{font-weight:600;font-size:22px;color:#38505f}
+#html-6{width:600px;height:450px;background:linear-gradient(150deg,#ffb86b,#f0718a)}
+#cit-1{width:540px;height:960px;background:radial-gradient(circle at 80% 8%,#34d399 0,transparent 42%),radial-gradient(circle at 5% 45%,#0e7490 0,transparent 55%),linear-gradient(170deg,#0f8f7e,#083344)}
+#cit-6{width:540px;height:480px;background:radial-gradient(circle at 15% 10%,#34d399 0,transparent 50%),linear-gradient(160deg,#0f8f7e,#0e5a78)}
+.chip{padding:9px 20px;border-radius:30px;background:rgb(255 255 255/.16);border:1.5px solid rgb(255 255 255/.4);color:#fff;font-weight:700;font-size:21px}
+.bubble{position:absolute;padding:13px 22px;border-radius:22px;background:#fff;font-weight:650;font-size:23px;box-shadow:0 14px 34px rgb(2 30 40/.32)}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="pic" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice"><rect width="320" height="130" fill="#a9dcf5"/><circle cx="250" cy="38" r="19" fill="#ffd166"/><path d="M0 130 80 45l62 66 40-36 70 55z" fill="#3b8f86"/><path d="M0 130 62 88l66 42z" fill="#256d69"/><path d="M170 130l80-46 70 40v6z" fill="#2f7f78"/></symbol></svg>
+
+<section id="html-1"><div class="big">&lt;/&gt;</div>
+<div class="win dark" style="left:395px;top:52px;width:530px;height:232px;transform:rotate(-3deg)"><div class="bar"><i></i><i></i><i></i><span>index.html</span></div><div class="code" style="padding:16px 26px;font-size:24px"><span class="t">&lt;h1&gt;</span>{Xin chào!|Hello!}<span class="t">&lt;/h1&gt;</span>
+<span class="t">&lt;p&gt;</span>{Trang web đầu tiên|My first web page}<span class="t">&lt;/p&gt;</span>
+<span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"{anh|photo}.jpg"</span><span class="t">&gt;</span>
+<span class="t">&lt;a</span> <span class="a">href</span>=<span class="s">"/{bai-hoc|lessons}"</span><span class="t">&gt;</span>{Học tiếp|Next}<span class="t">&lt;/a&gt;</span></div></div></section>
+
+<section id="html-2"><div class="win light" style="left:36px;top:32px;width:528px;height:436px"><div class="bar"><i></i><i></i><i></i><span>index.html</span></div><div style="padding:28px 26px">
+<div class="mark" style="--k:#d9480f"><em>h1</em><h2 style="font-size:32px;line-height:1.3">{Lớp học của em|My classroom}</h2></div>
+<div class="mark" style="--k:#1d6fb8"><em>p</em>{Chào mừng bạn đến với lớp!|Welcome to our class!}</div>
+<div class="mark" style="--k:#6d4bb5;padding:8px;margin:0"><em>img</em><svg class="hill" height="158"><use href="#pic"/></svg></div></div></div></section>
+
+<section id="html-3"><div class="row"><span style="background:#0f766e;color:#fff">&lt;p&gt;</span><span style="background:#fff;color:#0b2530;font-family:'Be Vietnam Pro';padding:20px 20px">{Xin chào|Hello}</span><span style="background:#c2410c;color:#fff">&lt;/p&gt;</span></div>
+<div class="ln" style="left:103px;top:120px;height:52px;background:#5eead4"></div><div class="lb" style="left:4px;top:78px;color:#5eead4">{Thẻ mở|Opening tag}</div>
+<div class="ln" style="left:291px;top:282px;height:52px;background:#fff"></div><div class="lb" style="left:192px;top:344px;color:#fff">{Nội dung|Content}</div>
+<div class="ln" style="left:478px;top:120px;height:52px;background:#fdba74"></div><div class="lb" style="left:379px;top:78px;color:#fdba74">{Thẻ đóng|Closing tag}</div>
+<div class="lb" style="left:0;width:600px;top:424px;font:600 22px 'Inter Variable';color:#a9bfd6">{Thẻ đóng có thêm dấu|The closing tag adds a} <b style="color:#fdba74">/</b></div></section>
+
+<section id="html-4"><div class="bar" style="position:absolute;top:0;left:0;right:0;height:62px;background:#1a3150;color:#c3d3e6;font-size:20px"><i></i><i></i><i></i><span style="background:#0f2036;flex:none">index.html</span></div>
+<div class="code"><span class="c">&lt;!DOCTYPE html&gt;</span>
+<span class="t">&lt;html&gt;</span>
+  <span class="a">&lt;head&gt;</span>
+    <span class="t">&lt;title&gt;</span>{Lớp em|My class}<span class="t">&lt;/title&gt;</span>
+  <span class="a">&lt;/head&gt;</span>
+  <span class="s">&lt;body&gt;</span>
+    <span class="t">&lt;h1&gt;</span>{Xin chào!|Hello!}<span class="t">&lt;/h1&gt;</span>
+    <span class="t">&lt;p&gt;</span>{Bài học đầu|Lesson one}<span class="t">&lt;/p&gt;</span>
+  <span class="s">&lt;/body&gt;</span>
+<span class="t">&lt;/html&gt;</span></div></section>
+
+<section id="html-5"><div style="--k:#d9480f"><code>&lt;h1&gt;</code><span>{Tiêu đề|Heading}</span></div><div style="--k:#1d6fb8"><code>&lt;p&gt;</code><span>{Đoạn văn|Paragraph}</span></div><div style="--k:#6d4bb5"><code>&lt;img&gt;</code><span>{Hình ảnh|Image}</span></div><div style="--k:#0f766e"><code>&lt;a&gt;</code><span>{Liên kết|Link}</span></div><div style="--k:#a8226b"><code>&lt;ul&gt;</code><span>{Danh sách|List}</span></div><div style="--k:#8a5a00"><code>&lt;button&gt;</code><span>{Nút bấm|Button}</span></div></section>
+
+<section id="html-6"><div class="win dark" style="left:22px;top:22px;width:372px;height:238px"><div class="bar"><i></i><i></i><i></i></div><div class="code" style="padding:12px 20px;font-size:20px"><span class="t">&lt;h1&gt;</span>{Lớp em|My class}<span class="t">&lt;/h1&gt;</span>
+<span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"{nui|hill}.jpg"</span><span class="t">&gt;</span>
+<span class="t">&lt;button&gt;</span>
+  {Vào học|Start}
+<span class="t">&lt;/button&gt;</span></div></div>
+<div class="win light" style="left:268px;top:158px;width:310px;height:272px"><div class="bar"><i></i><i></i><i></i></div><div style="padding:8px 20px"><h2 style="font-size:27px;margin-bottom:6px">{Lớp em|My class}</h2><svg class="hill" height="92" style="margin-bottom:12px"><use href="#pic"/></svg><span class="btn" style="font-size:19px;padding:7px 20px">{Vào học|Start}</span></div></div></section>
+
+<section id="cit-1"><img src="../../assets/brand/cit-logo.png" style="position:absolute;left:168px;top:84px;width:204px;filter:drop-shadow(0 20px 40px rgb(2 30 40/.45))">
+<div class="wave" id="w1" style="position:absolute;left:0;right:0;top:312px;height:130px;justify-content:center;color:#d5fff3"></div>
+<div class="bubble" style="left:42px;top:466px;border-bottom-left-radius:5px">{Xin chào các bạn!|Hello, everyone!}</div></section>
+
+<section id="cit-6"><img src="../../assets/brand/cit-logo.png" style="position:absolute;left:190px;top:72px;width:160px;filter:drop-shadow(0 16px 32px rgb(2 30 40/.45))">
+<div class="wave" id="w6" style="--w:8px;--g:8px;position:absolute;left:0;right:0;top:252px;height:84px;justify-content:center;color:#d5fff3"></div>
+<div style="position:absolute;left:0;right:0;top:366px;display:flex;gap:12px;justify-content:center"><span class="chip">Windows</span><span class="chip">macOS</span><span class="chip">Linux</span></div></section>
+<script>
+const en=new URLSearchParams(location.search).get("lang")==="en";
+const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+for(let n;(n=walk.nextNode());)n.data=n.data.replace(/\{([^|}]*)\|([^}]*)\}/g,(_,v,e)=>en?e:v);
+for(const [id,count] of [["w1",21],["w6",25]]){const box=document.getElementById(id);for(let i=0;i<count;i++){const x=(i-(count-1)/2)/count*2;const bar=document.createElement("i");bar.style.height=`${Math.max(10,100*(1-x*x)*(.35+.65*Math.abs(Math.sin(i*1.9+.6))))}%`;box.append(bar)}}
+// Vạch và nhãn đặt theo tâm từng ô: chữ hai thứ tiếng dài ngắn khác nhau.
+document.fonts.ready.then(()=>{const s=document.getElementById("html-3"),x0=s.getBoundingClientRect().left;const cell=s.querySelectorAll(".row span"),line=s.querySelectorAll(".ln"),label=s.querySelectorAll(".lb");
+cell.forEach((c,i)=>{const r=c.getBoundingClientRect(),x=r.left-x0+r.width/2;line[i].style.left=`${x-1.5}px`;label[i].style.left=`${x-100}px`})});
+</script>

@@ -227,9 +227,11 @@ Combine slide images with a voice-over into an **MP4** video, landscape **16:9**
 
 1. Open **Create video**, pick a template or click **Import slide images** (PNG, JPG, WebP). Each image becomes a scene, in file name order. For PowerPoint, save the slides as images first.
 2. Type the narration for each scene, then pick a voice and speed. Drag the scene cards to reorder them. A scene lasts as long as its narration; for a scene without narration, you choose the number of seconds.
-3. Click **Export video** and choose 720p or 1080p. The app generates any missing voices, then builds the MP4. You can also download **.srt** subtitles afterwards.
+3. In the **Image and layout** tab, give each scene its own image, background color and layout: full-bleed, image left or right, half frame, tilted photo and more. Scenes without an image get text layouts instead. The **Whole image** layout shows only the image; in the other layouts you can turn the text off with **Show text on the scene**.
+4. In the **Effects** tab, pick a transition (fade, through black, push, wipe, zoom), let images slowly zoom in or out, and add **background music** for the whole video (MP3, WAV, M4A, OGG, FLAC, up to 10 minutes). The music loops and gets quieter under the narration.
+5. Click **Export video** and choose 720p or 1080p. The app generates any missing voices, then builds the MP4. The video goes to the project's folder, or to another folder you pick under **Save to**. You can also save **.srt** subtitles next to it.
 
-- Projects are saved on your machine automatically and survive closing the app. Click **Open project** to see earlier ones.
+- Projects are saved on your machine automatically and survive closing the app. Click **Open project** to see earlier ones, or **Open folder** to get to a project's images, voices, music and videos. Deleting a project also deletes the videos stored in it.
 - Turn on **Captions on video** to burn the text into the picture.
 - Green dot: voice ready. Orange dot: the text or voice changed, regenerate it. Gray dot: no voice yet.
 
@@ -456,7 +458,7 @@ Inside it:
 | Folder / file | Contents |
 |---|---|
 | `history\` | Generated audio and subtitles |
-| `tao-video\` | Video projects: images, narration and voices for each scene |
+| `tao-video\` | Video projects: images, narration and voices for each scene, plus exported videos |
 | `pronunciation-dict.json` | Pronunciation dictionary |
 | `remote-access.json` | Remote access settings and API key |
 | `server-settings.json` | Server port |

@@ -6,6 +6,7 @@ import {
   Copy,
   FolderOpen,
   FolderPlus,
+  FolderSearch,
   Loader2,
   Pencil,
   Trash2,
@@ -15,8 +16,11 @@ import {
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t } from "@/i18n";
+import { mediaDuration } from "../audio-engine";
 import type { VoiceOption } from "../types";
 import { ExportDialog } from "./ExportDialog";
+import { withImage } from "./layouts";
+import { DEFAULT_MUSIC_VOLUME } from "./music";
 import {
   type NewProjectChoice,
   NewProjectForm,
@@ -24,18 +28,26 @@ import {
 } from "./ProjectDialogs";
 import { SceneInspector } from "./SceneInspector";
 import { SceneStrip } from "./SceneStrip";
-import { newScene, newSceneId, projectFromTemplate } from "./templates";
+import {
+  newScene,
+  newSceneId,
+  projectFromTemplate,
+  templatePictures,
+} from "./templates";
 import { buildTimeline, needsVoice, voiceKey } from "./timeline";
-import type { VideoProject, VideoScene } from "./types";
+import type { VideoMusic, VideoProject, VideoScene } from "./types";
 import { useVideoProject } from "./use-video-project";
 import { VideoDialog } from "./VideoDialog";
 import { VideoViewer } from "./VideoViewer";
 import {
   createSceneVoice,
   createVideoProject,
+  deleteVideoProject,
   listVideoProjects,
+  openVideoFolder,
   openVideoProject,
   uploadVideoImage,
+  uploadVideoMusic,
   videoFileUrl,
 } from "./video-api";
 
@@ -48,6 +60,25 @@ interface VideoTabProps {
 }
 
 type DialogName = "new" | "open" | "rename" | "scene" | "export";
+
+const MAX_MUSIC_MINUTES = 10;
+
+/** Báo ngay lúc chọn nếu file không phát được hoặc quá dài: lúc xuất, cả bản nhạc
+ *  được giải nén vào RAM, 10 phút đã là khoảng 230 MB. */
+async function checkMusic(file: File): Promise<void> {
+  const seconds = await mediaDuration(file);
+  if (seconds === null) {
+    throw new Error(t("Không đọc được file nhạc này. Hãy thử file MP3 khác."));
+  }
+  if (seconds > MAX_MUSIC_MINUTES * 60) {
+    throw new Error(
+      t(
+        "Nhạc nền dài tối đa {0} phút. Nhạc tự lặp lại nên chỉ cần một đoạn ngắn.",
+        MAX_MUSIC_MINUTES
+      )
+    );
+  }
+}
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -70,6 +101,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({
   const [index, setIndex] = useState(0);
   const [jump, setJump] = useState(0);
   const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [tryout, setTryout] = useState<{ seconds: number } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [voicing, setVoicing] = useState<string | null>(null);
@@ -140,12 +172,30 @@ export const VideoTab: React.FC<VideoTabProps> = ({
         return;
       }
       if (choice.template) {
-        show(
-          await createVideoProject(
-            apiUrl,
-            projectFromTemplate(choice.template, defaultVoiceId)
-          )
+        // Có đủ ảnh rồi mới tạo dự án: lỗi giữa chừng không để lại dự án thiếu ảnh.
+        const pictures = await templatePictures(choice.template);
+        const made = await createVideoProject(
+          apiUrl,
+          projectFromTemplate(choice.template, defaultVoiceId)
         );
+        const images = await Promise.all(
+          pictures.map(
+            (picture) => picture && uploadVideoImage(apiUrl, made.id, picture)
+          )
+        ).catch(async (reason) => {
+          await deleteVideoProject(apiUrl, made.id).catch(() => undefined);
+          throw reason;
+        });
+        show(made);
+        if (images.some(Boolean)) {
+          update((current) => ({
+            ...current,
+            scenes: current.scenes.map((scene, i) => ({
+              ...scene,
+              image: images[i] ?? undefined,
+            })),
+          }));
+        }
         return;
       }
       const draft = projectFromTemplate("blank", defaultVoiceId);
@@ -161,6 +211,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({
             newScene(defaultVoiceId, {
               image: await uploadVideoImage(apiUrl, created.id, image),
               label: t("Trang {0}", i + 1),
+              layout: "full",
             })
           );
         } catch (reason) {
@@ -247,10 +298,11 @@ export const VideoTab: React.FC<VideoTabProps> = ({
       insertAfter(
         index,
         newScene(scene.voiceId, {
-          art: scene.art,
+          background: scene.background,
           speed: scene.speed,
           tag: scene.tag,
           title: t("Cảnh mới"),
+          transition: scene.transition,
         })
       );
     }
@@ -281,13 +333,17 @@ export const VideoTab: React.FC<VideoTabProps> = ({
             return;
           }
           if (i === 0) {
-            changeScene(scene.id, { image });
+            changeScene(scene.id, withImage(scene, image));
             continue;
           }
           const added = newScene(scene.voiceId, {
+            background: scene.background,
             image,
             label: file.name.replace(/\.[^.]+$/, ""),
+            layout: "full",
+            motion: scene.motion,
             speed: scene.speed,
+            transition: scene.transition,
           });
           const previous = after;
           setScenes((list) =>
@@ -376,18 +432,54 @@ export const VideoTab: React.FC<VideoTabProps> = ({
   );
   const stopVoices = useCallback(() => voiceAbort.current?.abort(), []);
 
-  const voiceForAll = useCallback(() => {
-    const source = projectRef.current?.scenes[index];
-    if (source) {
-      setScenes((list) =>
-        list.map((scene) => ({
-          ...scene,
-          speed: source.speed,
-          voiceId: source.voiceId,
-        }))
-      );
-    }
-  }, [index, projectRef, setScenes]);
+  /** Chép các mục này của cảnh đang chọn sang mọi cảnh. */
+  const copyToAll = useCallback(
+    (...fields: (keyof VideoScene)[]) => {
+      const source = projectRef.current?.scenes[index];
+      if (source) {
+        const copied = Object.fromEntries(
+          fields.map((field) => [field, source[field]])
+        );
+        setScenes((list) => list.map((scene) => ({ ...scene, ...copied })));
+      }
+    },
+    [index, projectRef, setScenes]
+  );
+
+  const setMusic = useCallback(
+    (music: VideoMusic | null) => update((current) => ({ ...current, music })),
+    [update]
+  );
+  const addMusic = useCallback(
+    async (file: File) => {
+      const current = projectRef.current;
+      if (!current) {
+        return;
+      }
+      setBusy(true);
+      setError("");
+      try {
+        await checkMusic(file);
+        const stored = await uploadVideoMusic(apiUrl, current.id, file);
+        if (projectRef.current?.id === current.id) {
+          setMusic({
+            file: stored,
+            name: file.name,
+            volume: projectRef.current.music?.volume ?? DEFAULT_MUSIC_VOLUME,
+          });
+        }
+      } catch (reason) {
+        showError(reason);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [apiUrl, projectRef, setMusic, showError]
+  );
+  const tryEffect = useCallback(
+    (seconds: number) => setTryout({ seconds }),
+    []
+  );
 
   const openSceneMenu = useCallback(() => setDialog("scene"), []);
   const errorBar = error && (
@@ -444,6 +536,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({
   // Dự án vừa đổi thì index có thể còn trỏ quá số cảnh trong một lượt vẽ.
   const at = Math.min(index, project.scenes.length - 1);
   const scene = project.scenes[at];
+  const previousImage = project.scenes[at - 1]?.image;
   const canGenerate = connected && voicing === null;
 
   return (
@@ -472,6 +565,14 @@ export const VideoTab: React.FC<VideoTabProps> = ({
               : t("Chưa lưu được")}
         </span>
         <span className="video-push" />
+        <button
+          className="video-outline"
+          onClick={() => openVideoFolder(apiUrl, project.id).catch(showError)}
+          title={t("Mở thư mục chứa ảnh, giọng và video đã xuất của dự án")}
+          type="button"
+        >
+          <FolderSearch size={16} /> <span>{t("Mở thư mục")}</span>
+        </button>
         <button
           className="video-outline"
           onClick={() => setDialog("open")}
@@ -512,18 +613,29 @@ export const VideoTab: React.FC<VideoTabProps> = ({
           onPortrait={setPortrait}
           project={project}
           timeline={timeline}
+          tryout={tryout}
         />
         <SceneInspector
           canGenerate={canGenerate}
           captions={project.captions}
+          imageUrl={scene.image ? fileUrl(scene.image) : null}
           index={at}
+          missing={project.scenes.filter(needsVoice).length}
+          music={project.music ?? null}
+          onAddMusic={addMusic}
           onCaptions={setCaptions}
           onChange={changeScene}
+          onCopyToAll={copyToAll}
           onGenerate={generateOne}
+          onGenerateAll={generateAll}
           onImages={addImages}
           onMenu={openSceneMenu}
-          onVoiceForAll={voiceForAll}
+          onMusic={setMusic}
+          onStop={stopVoices}
+          onTryEffect={tryEffect}
           portrait={project.portrait}
+          previous={at > 0 ? project.scenes[at - 1] : null}
+          previousUrl={previousImage ? fileUrl(previousImage) : null}
           scene={scene}
           sceneCount={project.scenes.length}
           uploading={busy}

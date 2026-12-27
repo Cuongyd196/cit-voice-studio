@@ -2,7 +2,8 @@
 
 Bố cục: ``%LOCALAPPDATA%/CitVoiceStudio/tao-video/``
     <id>/project.json   nội dung dự án do giao diện gửi, ghi nguyên tử
-    <id>/files/<hex>.*  ảnh trang chiếu và giọng đọc từng cảnh
+    <id>/files/<hex>.*  ảnh trang chiếu, giọng đọc từng cảnh và nhạc nền
+    <id>/video/*.mp4    video đã xuất, khi không chọn thư mục khác
     .exports/<hex>.mp4  video đang xuất; lưu xong thì chuyển đi
 
 Giao diện dựng và mã hoá video (WebCodecs) rồi gửi MP4 xuống từng phần: video dài
@@ -23,12 +24,13 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from apps import history_store
+from apps import history_store, save_settings
 from apps.remote_access import require_this_machine
 
 router = APIRouter(dependencies=[Depends(require_this_machine)])
 
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
+MAX_MUSIC_BYTES = 50 * 1024 * 1024
 MAX_PROJECT_BYTES = 5 * 1024 * 1024
 MAX_SCENES = 300
 MAX_CHUNK_BYTES = 32 * 1024 * 1024
@@ -38,8 +40,9 @@ DISK_RESERVE_BYTES = 200 * 1024 * 1024
 _ORPHAN_AGE = 3600
 
 _ID_RE = re.compile(r"^[0-9a-f]{32}$")
-_FILE_RE = re.compile(r"^[0-9a-f]{32}\.(png|jpg|webp|wav)$")
-_MEDIA = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".wav": "audio/wav"}
+_FILE_RE = re.compile(r"^[0-9a-f]{32}\.(png|jpg|webp|wav|mp3|m4a|ogg|flac)$")
+_MEDIA = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".wav": "audio/wav",
+          ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".flac": "audio/flac"}
 _lock = threading.Lock()
 
 
@@ -108,10 +111,26 @@ def _remove_unused(project_id: str, data: dict) -> None:
             pass  # đang bị giữ: để lần sau
 
 
+def _disk_usage(project_id: str) -> dict:
+    """Số byte dự án chiếm trên ổ đĩa (ảnh, giọng, video) và số video đã xuất."""
+    total, videos, folder = 0, 0, _project_dir(project_id)
+    for place in (folder, folder / "files", folder / "video"):
+        try:
+            with os.scandir(place) as entries:
+                for entry in entries:
+                    if entry.is_file():
+                        total += entry.stat().st_size
+                        videos += place.name == "video" and entry.name.lower().endswith(".mp4")
+        except OSError:
+            pass  # chưa có thư mục con, hoặc vừa bị xoá
+    return {"bytes": total, "videos": videos}
+
+
 class ProjectBody(BaseModel):
     name: str = Field(max_length=200)
     portrait: bool = False
     captions: bool = False
+    music: dict[str, Any] | None = None
     scenes: list[dict[str, Any]] = Field(min_length=1, max_length=MAX_SCENES)
 
 
@@ -127,6 +146,7 @@ def list_projects():
         found.append({
             "id": data["id"], "name": str(data.get("name", "")), "portrait": bool(data.get("portrait")),
             "scene_count": len(data["scenes"]), "updated_at": data.get("updated_at") or 0,
+            **_disk_usage(data["id"]),
         })
     return {"projects": sorted(found, key=lambda p: p["updated_at"], reverse=True)}
 
@@ -166,6 +186,19 @@ def delete_project(project_id: str):
     return {"status": "ok"}
 
 
+@router.post("/api/video/projects/{project_id}/open-folder")
+def open_project_folder(project_id: str):
+    """Mở thư mục của dự án trong trình quản lý file (trên máy chạy server)."""
+    folder = _project_dir(project_id)
+    if not folder.is_dir():
+        raise HTTPException(status_code=404, detail="Không tìm thấy dự án video.")
+    try:
+        save_settings.open_path(folder)
+    except OSError as e:
+        raise HTTPException(status_code=500, detail="Không mở được thư mục dự án.") from e
+    return {"status": "ok"}
+
+
 def _image_suffix(data: bytes) -> str:
     """Nhận dạng theo nội dung, không tin tên file."""
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -175,6 +208,21 @@ def _image_suffix(data: bytes) -> str:
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return ".webp"
     raise HTTPException(status_code=415, detail="Chỉ nhận ảnh PNG, JPG hoặc WebP.")
+
+
+def _music_suffix(data: bytes) -> str:
+    """Nhận dạng theo nội dung, không tin tên file."""
+    if data.startswith(b"ID3") or (len(data) > 1 and data[0] == 0xFF and data[1] & 0xE0 == 0xE0 and data[1] & 0x06):
+        return ".mp3"
+    if data[:4] == b"RIFF" and data[8:12] == b"WAVE":
+        return ".wav"
+    if data[4:8] == b"ftyp":
+        return ".m4a"
+    if data.startswith(b"OggS"):
+        return ".ogg"
+    if data.startswith(b"fLaC"):
+        return ".flac"
+    raise HTTPException(status_code=415, detail="Chỉ nhận nhạc MP3, WAV, M4A, OGG hoặc FLAC.")
 
 
 def new_file(project_id: str, suffix: str) -> Path:
@@ -196,6 +244,20 @@ async def add_image(project_id: str, image: UploadFile = File(...)):
     except OSError as e:
         path.unlink(missing_ok=True)
         raise HTTPException(status_code=500, detail="Không lưu được ảnh. Hãy kiểm tra dung lượng ổ đĩa.") from e
+    return {"file": path.name}
+
+
+@router.post("/api/video/projects/{project_id}/music")
+async def add_music(project_id: str, music: UploadFile = File(...)):
+    data = await music.read(MAX_MUSIC_BYTES + 1)
+    if len(data) > MAX_MUSIC_BYTES:
+        raise HTTPException(status_code=413, detail="File nhạc quá lớn, tối đa 50 MB.")
+    path = new_file(project_id, _music_suffix(data))
+    try:
+        path.write_bytes(data)
+    except OSError as e:
+        path.unlink(missing_ok=True)
+        raise HTTPException(status_code=500, detail="Không lưu được nhạc nền. Hãy kiểm tra dung lượng ổ đĩa.") from e
     return {"file": path.name}
 
 
@@ -224,6 +286,14 @@ def export_path(export_id: str) -> Path:
     if not _ID_RE.match(export_id or "") or not path.is_file():
         raise HTTPException(status_code=404, detail="Video đã xuất không còn. Hãy xuất lại.")
     return path
+
+
+def export_folder(project_id: str) -> Path:
+    """Chỗ lưu video mặc định: thư mục "video" trong dự án (dự án phải còn tồn tại)."""
+    _read(project_id)
+    folder = _project_dir(project_id) / "video"
+    folder.mkdir(exist_ok=True)
+    return folder
 
 
 @router.post("/api/video/exports")

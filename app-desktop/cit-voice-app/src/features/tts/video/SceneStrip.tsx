@@ -51,7 +51,7 @@ export const SceneStrip: React.FC<SceneStripProps> = memo(
     timeline,
     voicing,
   }) => {
-    const { portrait, scenes } = project;
+    const { captions, portrait, scenes } = project;
     const [dragged, setDragged] = useState<number | null>(null);
     const listRef = useRef<HTMLUListElement | null>(null);
     const missing = scenes.filter(needsVoice).length;
@@ -111,6 +111,7 @@ export const SceneStrip: React.FC<SceneStripProps> = memo(
                     data-portrait={portrait || undefined}
                   >
                     <SceneCanvas
+                      captions={captions}
                       imageUrl={scene.image ? fileUrl(scene.image) : null}
                       portrait={portrait}
                       scene={scene}
@@ -150,10 +151,10 @@ export const SceneStrip: React.FC<SceneStripProps> = memo(
                 className="video-chip"
                 disabled={!canGenerate}
                 onClick={onGenerateAll}
-                title={t("Tạo giọng cho mọi cảnh còn thiếu")}
+                title={t("Tạo giọng cho {0} cảnh chưa có giọng", missing)}
                 type="button"
               >
-                <AudioLines size={16} /> {t("Tạo {0} giọng", missing)}
+                <AudioLines size={16} /> {t("Tạo giọng toàn bộ cảnh")}
               </button>
             )
           )}

@@ -1,8 +1,9 @@
-import { CheckCircle2, Download } from "lucide-react";
+import { CheckCircle2, Download, FolderOpen } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { t } from "@/i18n";
+import { t, tServer } from "@/i18n";
 import { downloadBlobAsFile, sanitizeFilename } from "../audio-engine";
+import { desktopApi } from "../desktop-files";
 import { srtBlob } from "../history";
 import { exportVideo, type VideoQuality, videoSize } from "./export-video";
 import { buildTimeline, formatClock, needsVoice, projectSrt } from "./timeline";
@@ -13,7 +14,14 @@ import { discardVideoExport, saveVideoExport } from "./video-api";
 type Step =
   | { name: "options"; error?: string }
   | { name: "running"; fraction: number; label: string }
-  | { name: "done"; error?: string; exportId: string; saved: boolean };
+  | {
+      name: "done";
+      error?: string;
+      exportId: string;
+      /** Nơi đã lưu; "" khi chưa lưu, hoặc trình duyệt tự tải xuống. */
+      path: string;
+      saved: boolean;
+    };
 
 interface ExportDialogProps {
   apiUrl: string;
@@ -38,6 +46,10 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
 }) => {
   const [quality, setQuality] = useState<VideoQuality>(1080);
   const [step, setStep] = useState<Step>({ name: "options" });
+  /** "" là thư mục của dự án. */
+  const [folder, setFolder] = useState("");
+  const [folderError, setFolderError] = useState("");
+  const [desktop, setDesktop] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
   const exportIdRef = useRef<string | null>(null);
   const project = getProject();
@@ -54,22 +66,84 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
     []
   );
 
+  // Trình duyệt thường tự quyết định chỗ tải xuống, không chọn được thư mục.
+  useEffect(() => {
+    let current = true;
+    desktopApi().then((api) => current && setDesktop(Boolean(api)));
+    return () => {
+      current = false;
+    };
+  }, []);
+
   const save = async (exportId: string) => {
     try {
-      const saved = await saveVideoExport(apiUrl, exportId, `${filename}.mp4`);
-      if (saved) {
-        exportIdRef.current = null;
-      }
-      setStep({ exportId, name: "done", saved });
+      const path = await saveVideoExport(
+        apiUrl,
+        exportId,
+        `${filename}.mp4`,
+        project.id,
+        folder
+      );
+      exportIdRef.current = null;
+      setStep({ exportId, name: "done", path, saved: true });
     } catch (error) {
       setStep({
         error: errorText(error),
         exportId,
         name: "done",
+        path: "",
         saved: false,
       });
     }
   };
+
+  // Phụ đề nằm cạnh video và cùng tên thì trình phát tự nhận.
+  const saveSubtitles = (path: string) => {
+    const [, place = "", name = filename] =
+      path.match(/^(.*)[\\/]([^\\/]+)\.mp4$/i) ?? [];
+    downloadBlobAsFile(
+      srtBlob(projectSrt(getProject().scenes)),
+      `${name}.srt`,
+      place
+    );
+  };
+
+  const chooseFolder = async () => {
+    const result = await (await desktopApi())?.choose_save_folder();
+    if (result?.folder) {
+      setFolder(result.folder);
+    }
+    setFolderError(result?.error ? tServer(result.error) : "");
+  };
+
+  const target = desktop && (
+    <div className="video-field">
+      {t("Lưu vào")}
+      <div className="video-target">
+        <span title={folder || undefined}>
+          <FolderOpen aria-hidden="true" size={16} />
+          <b>{folder || t("Thư mục dự án")}</b>
+        </span>
+        <button className="video-outline" onClick={chooseFolder} type="button">
+          {t("Chọn thư mục…")}
+        </button>
+      </div>
+      {folder && (
+        <button
+          className="video-link"
+          onClick={() => setFolder("")}
+          type="button"
+        >
+          {t("Dùng lại thư mục dự án")}
+        </button>
+      )}
+      {folderError && (
+        <p className="video-error" role="alert">
+          {folderError}
+        </p>
+      )}
+    </div>
+  );
 
   const start = async () => {
     const controller = new AbortController();
@@ -148,16 +222,24 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
             {step.error}
           </p>
         )}
+        {step.path && <p className="video-note video-path">{step.path}</p>}
+        {!step.saved && target}
         <div className="video-dialog-actions">
+          {step.path && (
+            <button
+              className="video-outline"
+              onClick={async () =>
+                (await desktopApi())?.open_saved(step.path, true)
+              }
+              type="button"
+            >
+              <FolderOpen size={16} /> {t("Mở thư mục")}
+            </button>
+          )}
           {hasSubtitles && (
             <button
               className="video-outline"
-              onClick={() =>
-                downloadBlobAsFile(
-                  srtBlob(projectSrt(getProject().scenes)),
-                  `${filename}.srt`
-                )
-              }
+              onClick={() => saveSubtitles(step.path)}
               type="button"
             >
               <Download size={16} /> {t("Tải phụ đề SRT")}
@@ -206,6 +288,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
           <option value={720}>HD · {sizeLabel(720)}</option>
         </select>
       </label>
+      {target}
       <ul className="video-summary">
         <li>
           {project.captions

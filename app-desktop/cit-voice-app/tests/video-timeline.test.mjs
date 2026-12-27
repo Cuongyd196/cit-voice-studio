@@ -33,10 +33,11 @@ const {
 } = await import(toUrl(timelineCode.replace("../speech-estimate", estimate)));
 
 const scene = (change = {}) => ({
-  art: "plain",
+  background: "#ffffff",
   desc: "",
   hold: 5,
   id: "a",
+  layout: "center",
   script: "",
   speed: 1,
   tag: "",

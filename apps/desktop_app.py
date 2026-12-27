@@ -507,15 +507,21 @@ class DesktopApi:
             return None
         return (result if isinstance(result, str) else result[0]) or None
 
-    def save_file(self, filename: str, base64_data: str) -> dict:
+    def save_file(self, filename: str, base64_data: str, folder: str = "") -> dict:
         """
         Hiển thị hộp thoại Save As của Windows để người dùng chọn thư mục và đặt tên file,
-        sau đó ghi trực tiếp dữ liệu nhị phân vào ổ đĩa.
+        sau đó ghi trực tiếp dữ liệu nhị phân vào ổ đĩa. Có ``folder`` thì lưu thẳng vào
+        đó (phụ đề đi cùng video), không hỏi và không ghi đè.
         """
         try:
             if not self._window:
                 return {"success": False, "error": "Cửa sổ chưa được khởi tạo"}
-            save_path = self._ask_save_path(filename)
+            if folder:
+                from apps import save_settings
+
+                save_path = str(save_settings.unique_path(Path(folder), filename))
+            else:
+                save_path = self._ask_save_path(filename)
             if not save_path:
                 return {"success": False, "cancelled": True}
 
@@ -552,19 +558,26 @@ class DesktopApi:
             log(f"[Desktop App] Lỗi khi lưu file: {e}")
             return {"success": False, "error": str(getattr(e, "detail", e))}
 
-    def save_video_export(self, export_id: str, filename: str) -> dict:
-        """Lưu video vừa xuất ở "Tạo Video": chuyển thẳng file trên đĩa tới chỗ người
-        dùng chọn. Bấm Huỷ thì giữ nguyên để còn bấm lưu lại."""
+    def save_video_export(self, export_id: str, filename: str, project_id: str, folder: str = "") -> dict:
+        """Lưu video vừa xuất ở "Tạo Video": chuyển thẳng file trên đĩa vào thư mục đã
+        chọn, không chọn thì vào thư mục của dự án. Lỗi thì giữ nguyên để còn lưu lại."""
         try:
             if not self._window:
                 return {"success": False, "error": "Cửa sổ chưa được khởi tạo"}
-            from apps import video_store
+            from apps import save_settings, video_store
 
             source = video_store.export_path(export_id)
-            save_path = self._ask_save_path(filename)
-            if not save_path:
-                return {"success": False, "cancelled": True}
-            shutil.move(str(source), save_path)
+            target_folder = Path(folder) if folder else video_store.export_folder(project_id)
+            if not target_folder.is_dir():
+                return {"success": False, "error": "Không tìm thấy thư mục đã chọn. Hãy chọn thư mục khác."}
+            save_path = save_settings.unique_path(target_folder, filename)
+            try:
+                shutil.move(str(source), save_path)
+            except OSError:
+                # Sang ổ đĩa khác là chép: ổ đầy giữa chừng thì bỏ phần chép dở.
+                if source.exists():
+                    save_path.unlink(missing_ok=True)
+                raise
             log(f"[Desktop App] Đã lưu file thành công: {save_path}")
             return self._after_save(str(save_path))
         except Exception as e:

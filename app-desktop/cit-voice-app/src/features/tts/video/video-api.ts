@@ -1,6 +1,7 @@
 import { localize, t, tServer } from "@/i18n";
 import { detailOf, getRequestLanguage } from "../api";
 import { desktopApi, notifySaved } from "../desktop-files";
+import { upgradeScene } from "./layouts";
 import type {
   SceneVoice,
   VideoProject,
@@ -28,8 +29,15 @@ const jsonInit = (method: string, body: unknown): RequestInit => ({
   method,
 });
 
-const contentOf = ({ captions, name, portrait, scenes }: VideoProject) => ({
+const contentOf = ({
   captions,
+  music,
+  name,
+  portrait,
+  scenes,
+}: VideoProject) => ({
+  captions,
+  music: music ?? null,
   name,
   portrait,
   scenes,
@@ -68,7 +76,8 @@ export async function openVideoProject(
     { cache: "no-store" },
     t("Không mở được dự án video.")
   );
-  return response.json();
+  const project: VideoProject = await response.json();
+  return { ...project, scenes: project.scenes.map(upgradeScene) };
 }
 
 export async function saveVideoProject(
@@ -96,6 +105,18 @@ export async function deleteVideoProject(
   );
 }
 
+/** Mở thư mục chứa ảnh, giọng và video đã xuất của dự án. */
+export async function openVideoFolder(
+  apiUrl: string,
+  id: string
+): Promise<void> {
+  await send(
+    `${root(apiUrl)}/projects/${id}/open-folder`,
+    { method: "POST" },
+    t("Không mở được thư mục dự án.")
+  );
+}
+
 export async function uploadVideoImage(
   apiUrl: string,
   projectId: string,
@@ -107,6 +128,21 @@ export async function uploadVideoImage(
     `${root(apiUrl)}/projects/${projectId}/images`,
     { body: form, method: "POST" },
     t("Không thêm được ảnh.")
+  );
+  return (await response.json()).file;
+}
+
+export async function uploadVideoMusic(
+  apiUrl: string,
+  projectId: string,
+  music: File
+): Promise<string> {
+  const form = new FormData();
+  form.append("music", music);
+  const response = await send(
+    `${root(apiUrl)}/projects/${projectId}/music`,
+    { body: form, method: "POST" },
+    t("Không thêm được nhạc nền.")
   );
   return (await response.json()).file;
 }
@@ -170,21 +206,26 @@ export async function discardVideoExport(
   }).catch(() => undefined); // máy chủ tự dọn file quá một ngày
 }
 
-/** Lưu video đã xuất. Trả false khi người dùng bấm Huỷ ở hộp thoại lưu file. */
+/** Lưu video đã xuất vào `folder`, "" là thư mục của dự án. Trả đường dẫn file;
+ *  trong trình duyệt thường thì tải xuống và trả "". */
 export async function saveVideoExport(
   apiUrl: string,
   exportId: string,
-  filename: string
-): Promise<boolean> {
+  filename: string,
+  projectId: string,
+  folder: string
+): Promise<string> {
   const api = await desktopApi();
   if (api?.save_video_export) {
-    const result = await api.save_video_export(exportId, filename);
+    const result = await api.save_video_export(
+      exportId,
+      filename,
+      projectId,
+      folder
+    );
     if (result.success) {
       notifySaved(result);
-      return true;
-    }
-    if (result.cancelled) {
-      return false;
+      return result.path ?? "";
     }
     throw new Error(
       result.error ? tServer(result.error) : t("Không lưu được video.")
@@ -195,5 +236,5 @@ export async function saveVideoExport(
   link.href = `${root(apiUrl)}/exports/${exportId}?filename=${encodeURIComponent(filename)}`;
   link.download = filename;
   link.click();
-  return true;
+  return "";
 }

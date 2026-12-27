@@ -283,5 +283,10 @@
   "Ổ đĩa {0} chỉ còn trống {1} MB, không đủ để xuất video (cần khoảng {2} MB). Hãy xoá bớt file rồi thử lại.": "Drive {0} has only {1} MB free, not enough to export the video (about {2} MB needed). Free up some space and try again.",
   "Phần video gửi lên quá lớn.": "The video chunk is too large.",
   "Không ghi được video. Hãy kiểm tra dung lượng ổ đĩa.": "Could not write the video. Please check your disk space.",
-  "Vị trí ghi video không hợp lệ.": "Invalid video write position."
+  "Vị trí ghi video không hợp lệ.": "Invalid video write position.",
+  "Không mở được thư mục dự án.": "Could not open the project folder.",
+  "Không tìm thấy thư mục đã chọn. Hãy chọn thư mục khác.": "The chosen folder was not found. Please choose another folder.",
+  "File nhạc quá lớn, tối đa 50 MB.": "The music file is too large, 50 MB maximum.",
+  "Chỉ nhận nhạc MP3, WAV, M4A, OGG hoặc FLAC.": "Only MP3, WAV, M4A, OGG or FLAC music is accepted.",
+  "Không lưu được nhạc nền. Hãy kiểm tra dung lượng ổ đĩa.": "Could not save the background music. Please check your disk space."
 }
