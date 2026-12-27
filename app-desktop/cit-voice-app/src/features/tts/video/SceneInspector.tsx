@@ -309,7 +309,7 @@ function ContentTab({
           </label>
           {sceneCount > 1 && (
             <button
-              className="video-link"
+              className="video-outline video-wide video-minor"
               onClick={() => onCopyToAll("voiceId", "speed")}
               type="button"
             >
@@ -541,7 +541,7 @@ function ImageTab({
       </div>
       {sceneCount > 1 && (
         <button
-          className="video-link"
+          className="video-outline video-wide video-minor"
           onClick={() => onCopyToAll("background")}
           type="button"
         >
@@ -620,7 +620,7 @@ function EffectsTab(props: SceneInspectorProps) {
             ))}
           </div>
           <button
-            className="video-link"
+            className="video-outline video-wide video-minor"
             onClick={() => onCopyToAll("transition")}
             type="button"
           >
@@ -665,7 +665,7 @@ function EffectsTab(props: SceneInspectorProps) {
           )}
           {sceneCount > 1 && (
             <button
-              className="video-link"
+              className="video-outline video-wide video-minor"
               onClick={() => onCopyToAll("motion")}
               type="button"
             >

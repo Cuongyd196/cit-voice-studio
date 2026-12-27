@@ -80,21 +80,19 @@
   padding: 0 9px;
   font-weight: 500;
 }
-.video-tab .video-link,
-.video-dialog .video-link {
-  align-self: flex-start;
-  min-height: 0;
-  padding: 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .video-wide {
   flex: none;
   width: 100%;
   min-height: 38px;
+}
+.video-tab .video-minor,
+.video-dialog .video-minor {
+  min-height: 34px;
+  padding: 5px 4px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
 }
 
 /* Hàng trên cùng */
@@ -449,8 +447,9 @@
   grid-template-columns: repeat(3, 1fr);
 }
 .video-tab .video-motions button {
-  flex: 1;
-  padding: 0 4px;
+  flex: auto;
+  padding: 0 1px;
+  font-size: 12.5px;
 }
 .video-section {
   padding-top: 12px;

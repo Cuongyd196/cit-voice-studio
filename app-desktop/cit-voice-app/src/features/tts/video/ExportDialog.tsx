@@ -130,7 +130,7 @@ export const ExportDialog: React.FC<ExportDialogProps> = ({
       </div>
       {folder && (
         <button
-          className="video-link"
+          className="video-outline video-wide video-minor"
           onClick={() => setFolder("")}
           type="button"
         >

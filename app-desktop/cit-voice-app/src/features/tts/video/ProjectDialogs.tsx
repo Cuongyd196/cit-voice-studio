@@ -95,9 +95,7 @@ export const NewProjectForm: React.FC<{
               images.length,
               images[0].name
             )
-          : t(
-              "Mỗi ảnh PNG, JPG hoặc WebP thành một cảnh. Với PowerPoint, hãy lưu các trang thành ảnh trước."
-            )}
+          : t("Chọn nhiều ảnh cùng lúc, mỗi ảnh thành một cảnh.")}
       </p>
       <div className="video-dialog-actions">
         <button

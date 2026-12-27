@@ -851,7 +851,7 @@
   "Xuất MP4": "Export MP4",
   "Nhập ảnh trang chiếu từ máy": "Import slide images",
   "{0} ảnh theo thứ tự tên tệp, bắt đầu bằng {1}.": "{0} images in file name order, starting with {1}.",
-  "Mỗi ảnh PNG, JPG hoặc WebP thành một cảnh. Với PowerPoint, hãy lưu các trang thành ảnh trước.": "Each PNG, JPG or WebP image becomes a scene. For PowerPoint, save the slides as images first.",
+  "Chọn nhiều ảnh cùng lúc, mỗi ảnh thành một cảnh.": "Select several images at once; each one becomes a scene.",
   "Tạo {0} cảnh": "Create scenes ({0})",
   "Tạo dự án": "Create project",
   "Xóa dự án \"{0}\" cùng ảnh và giọng của nó?": "Delete the project \"{0}\" with its images and voices?",
