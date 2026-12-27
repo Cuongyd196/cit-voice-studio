@@ -37,6 +37,13 @@ Không cần tài khoản · Không cần Internet sau khi cài · Văn bản v�
 | 🎧 **Podcast, hội thoại** | 🎬 **Lồng tiếng theo phụ đề** | 🔌 **API cho phần mềm khác** |
 | Mỗi nhân vật một giọng, ghép thành một file audio. | Thả file `.srt`, giọng đọc khớp đúng mốc thời gian của video. | Gọi từ script, phần mềm khác hay AI Agent qua `http://127.0.0.1:8001`. |
 
+### Có gì mới ở 1.2.0
+
+- **Tạo Video**: ghép ảnh, chữ, giọng đọc và nhạc nền thành MP4 ngang hoặc dọc. Có sẵn mẫu, 5 kiểu chuyển cảnh, phụ đề gắn vào hình; dựng ngay trên máy. Xem [Tạo Video](#tạo-video-có-từ-bản-120).
+- **Nhập kịch bản, tự chia cảnh**: dán hoặc mở file `.txt`, ứng dụng tách thành từng cảnh kèm tiêu đề, lời đọc và bố cục. Có kịch bản mẫu và câu lệnh để nhờ AI viết.
+- **Giọng yêu thích**: bấm hình trái tim cạnh tên giọng để giọng đó đứng đầu danh sách.
+- **Sửa lỗi bảo mật, nên cập nhật**: trước đây một trang web lạ mở trên cùng máy có thể đọc nội dung đã tạo, đọc khoá API và đổi cài đặt của ứng dụng. Nay trang web khác chỉ gọi được API tạo giọng công khai. Cảm ơn Ugur Celik (ucsurf) đã báo lỗi.
+
 ### Có gì mới ở 1.1.1
 
 - **Cài khi mạng chậm**: tải sẵn gói mô hình hoặc bộ hỗ trợ GPU bằng trình duyệt, rồi chọn file zip hoặc thư mục trong **Cài đặt → Mô hình AI**. Trên Windows, tải bộ hỗ trợ GPU trong ứng dụng bị đứt mạng thì lần sau tải tiếp.
@@ -46,16 +53,6 @@ Không cần tài khoản · Không cần Internet sau khi cài · Văn bản v�
 - **Từ điển bằng Excel**: có file mẫu, và nút nạp sẵn 18 từ hay bị đọc sai.
 - **Màn hình Mô hình AI gọn hơn**: mỗi mô hình một thẻ, đánh dấu ★ bản hợp với máy.
 - **Sửa lỗi hai tiếng phát chồng nhau** khi nghe từng câu, nghe thử giọng hoặc nghe thử từ điển lúc bài đang phát.
-
-### Có gì mới ở 1.1.0
-
-- **Thêm 8 giọng tiếng Việt**: mô hình **ZeroTTS** của ZeroWeight AI, tải một lần (~300 MB) trong **Cài đặt → Mô hình AI**, chạy bằng CPU. Không nhân bản giọng và không có thẻ cảm xúc, xem [Chọn mô hình theo máy](#chọn-mô-hình-theo-máy).
-- **Tốn ít RAM hơn nhiều**: lúc tạo giọng bằng Turbo INT8, phần xử lý dùng cao nhất khoảng 0,9 GB thay vì 2,3 GB (đo trên Windows, chưa tính cửa sổ giao diện).
-- **Windows: thu nhỏ cửa sổ không còn bị chậm**. Trước đây Windows giảm tốc ứng dụng chạy nền, có máy lâu gấp đôi.
-- **Card NVIDIA**: podcast, phụ đề và lồng tiếng đọc nhiều câu ngắn cùng lúc.
-- **Dọn file tạm** còn sót khi mở ứng dụng, **cảnh báo khi ổ đĩa gần đầy**, và không chạy những bài chắc chắn không đủ chỗ lưu.
-- Đổi mô hình giữa chừng không còn làm một bài bị lẫn hai mô hình: bài đang chạy giữ mô hình cũ, bài sau mới dùng mô hình mới.
-- Windows: mở ứng dụng lần nữa thì hiện lại cửa sổ đang chạy, không mở thêm bản thứ hai.
 
 Chi tiết từng phiên bản: [trang Releases](../../releases).
 
@@ -67,10 +64,10 @@ Chi tiết từng phiên bản: [trang Releases](../../releases).
 
 | Máy của bạn | File tải | Dung lượng |
 |---|---|---|
-| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.1.1-win-x86_64.exe` | ~361 MB |
-| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.1.1-amd64.deb` | ~456 MB |
-| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.1.1-macos-arm64.dmg` | ~425 MB |
-| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.1.1-macos-x86_64.dmg` | ~442 MB |
+| Windows 10/11 64-bit | `CIT-Voice-Studio-v1.2.0-win-x86_64.exe` | ~365 MB |
+| Linux 64-bit: Ubuntu, Debian, Linux Mint… | `CIT-Voice-Studio-v1.2.0-amd64.deb` | ~457 MB |
+| Mac chip Apple (M1, M2, M3…, arm64), macOS 14 trở lên | `CIT-Voice-Studio-v1.2.0-macos-arm64.dmg` | ~426 MB |
+| Mac chip Intel (x86_64), macOS 13 trở lên | `CIT-Voice-Studio-v1.2.0-macos-x86_64.dmg` | ~443 MB |
 
 Mọi bản đều kèm sẵn mô hình giọng nói: cài xong dùng được ngay, không cần Internet, dữ liệu lưu trực tiếp trên máy bạn.
 
@@ -101,7 +98,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 
 ### Windows
 
-1. Tải file `CIT-Voice-Studio-v1.1.1-win-x86_64.exe`.
+1. Tải file `CIT-Voice-Studio-v1.2.0-win-x86_64.exe`.
 2. Bấm đúp và làm theo hướng dẫn. Bộ cài không đòi quyền quản trị (Administrator).
 3. Mở ứng dụng từ biểu tượng ngoài Desktop hoặc trong Start Menu.
 
@@ -114,7 +111,7 @@ Tốc độ thử nghiệm: máy Intel Core i7 thế hệ 8 (4 nhân) - 10 phút
 Cài file `.deb` (Ubuntu, Debian, Linux Mint và các bản dựa trên Debian):
 
 ```bash
-sudo apt install ./CIT-Voice-Studio-v1.1.1-amd64.deb
+sudo apt install ./CIT-Voice-Studio-v1.2.0-amd64.deb
 ```
 
 Mở bằng mục **CIT Voice Studio** trong menu ứng dụng, hoặc gõ `cit-voice-studio` trong Terminal. Gỡ: `sudo apt remove cit-voice-studio`.
@@ -233,7 +230,7 @@ Mới ở 1.0.9, hợp với bài dài: sai câu nào thì đọc lại riêng c
 - Tự bỏ thẻ định dạng trong phụ đề (`<i>`, `{\an8}`…) và áp dụng từ điển phát âm.
 - Mẹo: câu bị đọc nhanh hoặc bị lùi nhiều thì giảm tốc độ đọc, hoặc rút gọn câu trong file phụ đề.
 
-### Tạo Video (có từ bản sau 1.1.1)
+### Tạo Video (có từ bản 1.2.0)
 Ghép ảnh với giọng đọc thành video **MP4**, khung ngang **16:9** hoặc dọc **9:16**. Hợp với bài giảng và video ngắn.
 
 1. Mở **Tạo Video**, chọn một mẫu hoặc bấm **Nhập ảnh từ máy** (PNG, JPG, WebP). Mỗi ảnh thành một cảnh, xếp theo tên file. Với PowerPoint, hãy lưu các trang thành ảnh trước.
